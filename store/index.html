@@ -318,6 +318,76 @@ details.sg .in{padding:0 16px 16px;display:grid;gap:10px;font-size:14px}
 .ordid b{font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
 .saved-note{font-size:13px;color:var(--good)}
 @media (max-width:760px){.hlinks{gap:0}.hlink{padding:8px 5px;gap:4px}.lang button{padding:6px 8px}.hbar .logo{width:104px}.hbar{gap:10px 8px}}
+
+/* ---- Design 3 "Bright Catalogue" (Dec 2026) ---- */
+:root:not([data-theme="dark"]){--bg:#FFFFFF;--tile:#F4F1EC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#131211;--tile:#252220}}
+.notice{background:var(--orange);color:#fff;font-weight:500}
+.notice b{color:#fff;font-weight:700}
+header{border-bottom:0}
+.search{background:var(--tile);border:1.5px solid transparent;border-radius:12px;max-width:none}
+.search button{border-radius:9px}
+.cats{border-top:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:6px max(16px,env(safe-area-inset-left,0px)) 6px;gap:2px;border-bottom:1px solid var(--line)}
+.cats a{border-radius:8px;color:var(--ink)}
+.cats a.on{background:none;color:var(--orange-ink);box-shadow:inset 0 -2px 0 var(--orange);border-radius:0}
+.hero3{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding-block:24px 8px}
+.h3big{position:relative;border-radius:18px;overflow:hidden;background:#EDE6DA;min-height:440px;color:#111}
+.h3big .im{position:absolute;right:0;top:0;bottom:0;width:62%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.h3big .im img,.h3sm .im img{mix-blend-mode:multiply}
+.h3big .tx{position:relative;z-index:1;max-width:48%;padding:clamp(28px,4vw,48px);display:grid;gap:14px;align-content:center;min-height:440px}
+.h3big h1{font-size:clamp(32px,3.6vw,46px);font-weight:800;letter-spacing:-.03em}
+.h3big p{color:#555}
+.h3big .eyebrow{color:#C2360D}
+.h3big .btns{display:flex;gap:10px;flex-wrap:wrap}.h3big .btn{background:#111;border-color:#111;color:#fff;border-radius:10px}.h3big .btn.ghost{background:rgb(255 255 255 / .7);color:#111}
+.h3sm .eyebrow{font-size:11px;color:#C2360D}.h3sm.o .eyebrow{color:#FF7A4F}
+.h3side{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.h3sm{position:relative;border-radius:18px;overflow:hidden;background:#EFEDE8;color:#111;min-height:200px}
+.h3sm .im{position:absolute;right:0;bottom:0;top:0;width:60%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.h3sm .tx{position:relative;z-index:1;padding:22px 24px;display:grid;gap:4px;max-width:56%}
+.h3sm b{font:700 22px/1.1 var(--display)}
+.h3sm span{font-size:13.5px;color:#666}
+.h3sm.o{background:#111;color:#fff;border:1px solid #333}
+.offer-strip{border:0;background:#FFF1EB;color:#111}.offer-strip .muted{color:#666}
+.ctile.soon{border:0;background:var(--tile)}.h3sm.o span{color:#bbb}
+.h3sm.o .im{-webkit-mask-image:none;mask-image:none;top:auto;right:16px;bottom:16px;width:42%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff}
+.h3sm.o .im img{mix-blend-mode:normal}
+.h3sm:hover,.h3big:hover{box-shadow:0 10px 28px rgb(0 0 0 / .08)}
+.circ{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.circ a{display:grid;gap:10px;text-align:center;font-weight:600;font-size:14px;min-width:0}
+.circ .cim{aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--tile);display:grid;place-items:center;transition:transform .15s}
+.circ .cim img{mix-blend-mode:multiply}
+.circ .cim svg{width:58%}
+.circ a:hover .cim{transform:scale(1.04)}
+.circ small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.trust3{background:#F6F2EA;color:#111;margin-top:24px}
+.trust3 .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:22px;font-size:14px}
+.trust3 span{display:flex;align-items:center;gap:10px}.trust3 b{display:block;font-size:14px}.trust3 small{font-size:12.5px;color:#666}
+.trust3 svg{color:#C2360D}
+.pc{border-color:#ECE8E1}
+.pc .art{background:var(--tile)}
+.pc .art img{mix-blend-mode:multiply}
+.pc h3{font-weight:500;font-size:15px}
+.pc .delv{font-size:12.5px;font-weight:600;color:var(--good)}
+.pc .add{background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:10px}
+.pc .add:hover{background:var(--ink);color:var(--bg)}
+.tag{font-size:10.5px;padding:3px 7px;border-radius:5px;background:#111;color:#fff}
+.pc .art:has(img),.pd-art:has(img),.thumb:has(img){background:var(--tile)}
+.pd-art img,.thumb img{mix-blend-mode:multiply}
+.wa-float{width:50px;height:50px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pc .art img,:root:not([data-theme="light"]) .circ .cim img,:root:not([data-theme="light"]) .pd-art img{mix-blend-mode:normal}}
+:root[data-theme="dark"] .pc .art img,:root[data-theme="dark"] .circ .cim img,:root[data-theme="dark"] .pd-art img{mix-blend-mode:normal}
+@media (max-width:860px){
+  .hero3{grid-template-columns:1fr}
+  .h3big{min-height:570px}.h3big .tx{max-width:none;min-height:0;padding:26px 22px}
+  .h3big .im{width:100%;top:auto;height:44%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 25%);mask-image:linear-gradient(180deg,transparent,#000 25%)}
+  .h3side{grid-template-rows:none;gap:12px}
+  .h3sm{min-height:170px}.h3sm .tx{padding:18px;max-width:58%}.h3sm b{font-size:20px}
+  .h3sm .im{width:48%}
+  .h3sm.o .im{width:38%;right:12px;bottom:12px}
+  .circ{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px;margin-inline:-16px;padding-inline:16px;scroll-snap-type:x mandatory;scroll-padding-inline:16px}.circ::-webkit-scrollbar{display:none}
+  .circ a{flex:0 0 27%;scroll-snap-align:start;font-size:13px}
+  .trust3 .wrap span{width:calc(50% - 12px)}
+}
 </style>
 
 <div class="notice" id="notice"></div>
@@ -563,46 +633,46 @@ const crumbs=(...xs)=>`<div class="crumbs"><a href="#home">${t("home")}</a>${xs.
 function home(){
   const best=PRODUCTS.filter(p=>p.tag).slice(0,4);
   const c0=COUPONS[0];
+  const hasImg=p=>p&&(p.images||[]).length&&!oos(p);
+  const find=(ids,fn)=>ids.map(pById).find(hasImg)||PRODUCTS.find(p=>fn(p)&&hasImg(p))||PRODUCTS.find(fn);
+  const bag=find(["office-laptop-bag","laptop-backpack"],p=>p.cat==="bags");
+  const cov=find(["wm-cover-front","wm-cover-top"],p=>p.cat==="covers");
+  const others=PRODUCTS.filter(p=>p.cat!=="bags"&&p.cat!=="covers");
+  const tote=find(["tote-bag","shoulder-bag"],p=>p.cat==="bags"&&p!==bag);
+  const minP=l=>l.length?rs(Math.min(...l.map(p=>ppl(p).price))):"";
+  const im=p=>p?pic(p,0):"";
+  const order=[...PRODUCTS.filter(p=>p.cat==="bags"),...PRODUCTS.filter(p=>p.cat==="covers"),...others];
+  const types=[...new Set(order.map(p=>p.type))];
+  const tl=ty=>"#t-"+ty.toLowerCase().replace(/ /g,"-");
   return `<div class="wrap">
-  <section class="hero">
-    <div class="hero-main">
-      <span class="eyebrow">${t("heroEy")}</span>
-      <h1>${t("heroH")}</h1>
-      <p>${t("heroP")}</p>
-      <div class="btns"><a class="btn solid" href="#shop">${t("shopNow")}</a><a class="btn" href="#contact">${t("bulk")}</a></div>
-      <svg class="hero-blade" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 90 L44 10 H66 L26 90 Z" fill="#F6F2EA" opacity=".14"/><path d="M52 52 L64 28 L96 90 H72 Z" fill="#FF4D1A"/></svg>
+  <section class="hero3">
+    <div class="h3big"><div class="im">${im(bag)}</div>
+      <div class="tx"><span class="eyebrow">${t("heroEy")}</span><h1>${t("heroH")}</h1><p>${t("heroP")}</p><div class="btns"><a class="btn" href="#shop">${t("shopNow")}</a><a class="btn ghost" href="#contact">${t("bulk")}</a></div></div></div>
+    <div class="h3side">
+      <a class="h3sm o" href="#c-bags"><div class="im">${im(tote)}</div><div class="tx"><span class="eyebrow">${t("upto")}</span><b>${t("bags")}</b><span>${t("bagsSub")}</span></div></a>
+      <a class="h3sm" href="#c-covers"><div class="im">${im(cov)}</div><div class="tx"><span class="eyebrow">${t("from")} ${minP(PRODUCTS.filter(p=>p.cat==="covers"))}</span><b>${t("covers")}</b><span>${t("coversSub")}</span></div></a>
     </div>
-    <div class="hero-side">
-      <a class="promo o" href="#c-bags"><div><span class="eyebrow" style="color:#111;opacity:.7">${t("upto")}</span><h3>${t("bags")}</h3><p>${t("bagsSub")}</p></div>${art("backpack","#111111")}</a>
-      <a class="promo c" href="#c-covers"><div><span class="eyebrow">${t("from")} ${rs(Math.min(...PRODUCTS.filter(p=>p.cat==="covers").map(p=>ppl(p).price)))}</span><h3>${t("covers")}</h3><p>${t("coversSub")}</p></div>${art("ac-split","#7A7F86")}</a>
-    </div>
-  </section>
-  <section class="trust">
-    <div><span class="ico">${icons.factory}</span><p><b>${t("t1")}</b><span>${t("t1s")}</span></p></div>
-    <div><span class="ico">${icons.bill}</span><p><b>${t("t2")}</b><span>${t("t2s")}</span></p></div>
-    <div><span class="ico">${icons.truck}</span><p><b>${t("t3")}</b><span>${t("t3s",{free:rs(STORE.freeShipAbove)})}</span></p></div>
-    <div><span class="ico">${icons.ret}</span><p><b>${t("t4",{days:STORE.returnDays})}</b><span>${t("t4s")}</span></p></div>
   </section>
   <section class="sec">
+    <div class="sec-head"><div><span class="eyebrow">${t("browse")}</span><h2>${t("byCat")}</h2></div></div>
+    <div class="circ">${types.map(ty=>{const ps=PRODUCTS.filter(p=>p.type===ty);const p=ps.find(hasImg)||ps[0];
+      return `<a href="${tl(ty)}"><span class="cim">${p&&(p.images||[]).length?pic(p,0):art(p&&p.art||"gatelight","#1A1A1A")}</span><span>${esc(ptype(ty))}<small>${t("nProducts",{n:ps.length})}</small></span></a>`}).join("")}</div>
+  </section>
+  <section class="sec" style="padding-top:8px">
     <div class="sec-head"><div><span class="eyebrow">${t("popular")}</span><h2>${t("best")}</h2></div><a class="link" href="#shop">${t("seeAll")}</a></div>
     <div class="grid">${best.map(card).join("")}</div>
   </section>
   ${c0?`<div class="offer-strip"><div style="display:grid;gap:4px"><span class="eyebrow">${t("offerT")}</span><b>${esc(c0[LANG])}</b><span class="muted" style="font-size:14px">${t("useCode")}</span></div><span class="code">${c0.code}</span></div>`:""}
-  <section class="sec">
-    <div class="sec-head"><div><span class="eyebrow">${t("browse")}</span><h2>${t("byCat")}</h2></div></div>
-    <div class="ctiles">
-      ${[["Laptop bags","laptop","#1A1A1A"],["Hand bags","tote","#B57B4C"],["Washing machine covers","wm-top","#2E5C8A"],["AC covers","ac-split","#7A7F86"],...[...new Set(PRODUCTS.filter(p=>p.cat!=="bags"&&p.cat!=="covers").map(p=>p.type))].map(ty=>[ty,(PRODUCTS.find(p=>p.type===ty)||{}).art||"gatelight","#1A1A1A"])].map(([ty,a,col])=>{
-        const n=PRODUCTS.filter(p=>p.type===ty).length;
-        return `<a class="ctile" href="#t-${ty.toLowerCase().replace(/ /g,"-")}"><span class="mini">${art(a,col)}</span><span><b>${ptype(ty)}</b><span>${t("nProducts",{n})}</span></span></a>`}).join("")}
-    </div>
-  </section>
   <section class="sec" style="padding-top:8px">
     <div class="sec-head"><div><span class="eyebrow">${t("newArr")}</span><h2>${t("fresh")}</h2></div><a class="link" href="#shop">${t("shopAll")}</a></div>
     <div class="grid">${PRODUCTS.filter(p=>!p.tag).slice(0,4).map(card).join("")}</div>
     <div class="ctile soon" style="margin-top:16px"><span class="mini">${icons.box}</span><span><b>${t("soon")}</b><span>${t("soonS")}</span></span></div>
   </section>
   ${recent.length?`<section class="sec" style="padding-top:8px"><div class="sec-head"><div><h2>${t("recent")}</h2></div></div><div class="grid">${recent.slice(0,4).map(pById).map(card).join("")}</div></section>`:""}
-  </div>`;
+  </div>
+  <section class="trust3"><div class="wrap">
+    <span>${icons.factory}<p><b>${t("t1")}</b><small>${t("t1s")}</small></p></span><span>${icons.bill}<p><b>${t("t2")}</b><small>${t("t2s")}</small></p></span><span>${icons.truck}<p><b>${t("t3")}</b><small>${t("t3s",{free:rs(STORE.freeShipAbove)})}</small></p></span><span>${icons.ret}<p><b>${t("t4",{days:STORE.returnDays})}</b><small>${t("t4s")}</small></p></span>
+  </div></section>`;
 }
 function shop(){
   const f=shopFilter;
