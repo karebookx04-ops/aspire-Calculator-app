@@ -165,6 +165,16 @@ select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px soli
 .sizes{display:flex;gap:8px;flex-wrap:wrap}
 .sz{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .sz.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.vc{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;cursor:pointer;color:var(--ink)}
+.vc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.vc b{font-size:15px}.vc .vh{font-size:13px;color:var(--muted)}
+.vc .vp{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:6px}.vc .vp b{font-family:var(--display);font-size:19px}.vc .vp s{font-size:12px;color:var(--muted)}
+.offerb{display:inline-block;margin-top:8px;background:#FFE3D9;color:#C2360D;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}
+.spec{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spec td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}.spec tr:first-child td{border-top:0}.spec td:first-child{color:var(--muted);width:42%}
+.price .from{font-size:12px;color:var(--muted);font-weight:600;align-self:center}
+.brandline{font-size:14px;color:var(--muted)}
 .qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .qty button{width:42px;height:46px;border:0;background:transparent;font-size:20px;cursor:pointer}
 .qty span{min-width:36px;text-align:center;font-weight:700}
@@ -356,6 +366,8 @@ function art(kind,c){
     microwave:`<svg viewBox="0 0 120 120"><rect x="10" y="28" width="100" height="64" rx="8" fill="${c}"/><rect x="20" y="38" width="62" height="44" rx="4" fill="#000" opacity=".22"/><path d="M92 40v8M92 56v8M92 72v8" stroke="${o}" stroke-width="5" stroke-linecap="round"/></svg>`,
     "ac-window":`<svg viewBox="0 0 120 120"><rect x="14" y="26" width="92" height="70" rx="8" fill="${c}"/><path d="M26 44h68M26 54h68M26 64h68" stroke="#000" stroke-width="4" opacity=".2"/><rect x="14" y="80" width="92" height="5" fill="${o}"/><path d="M36 96v12M84 96v12" stroke="${c}" stroke-width="5"/></svg>`
   };
+  A.gatelight=`<svg viewBox="0 0 120 120"><rect x="57" y="6" width="6" height="12" fill="${c}"/><path d="M34 40 L60 16 L86 40 Z" fill="${c}"/><rect x="30" y="38" width="60" height="7" rx="2" fill="${c}"/><path d="M38 45 H82 L76 84 H44 Z" fill="#F6F2EA" stroke="${c}" stroke-width="4"/><path d="M60 45 V84" stroke="${c}" stroke-width="3"/><circle cx="60" cy="64" r="6" fill="${o}"/><rect x="40" y="83" width="40" height="7" fill="${c}"/><rect x="50" y="90" width="20" height="24" fill="${c}"/></svg>`;
+  A.bollard=`<svg viewBox="0 0 120 120"><path d="M42 10 H78 L72 22 H48 Z" fill="${c}"/><rect x="48" y="22" width="24" height="16" fill="#F6F2EA" stroke="${c}" stroke-width="3"/><circle cx="60" cy="30" r="4" fill="${o}"/><rect x="50" y="38" width="20" height="68" fill="${c}"/><rect x="40" y="104" width="40" height="8" rx="2" fill="${c}"/></svg>`;
   return A[kind]||A.tote;
 }
 
@@ -381,6 +393,7 @@ const T={
  t3:["Free delivery","फ़्री डिलीवरी"], t3s:["Above {free}","{free} से ऊपर"],
  t4:["{days}-day returns","{days} दिन में वापसी"], t4s:["Damaged or wrong item","टूटा या गलत सामान"],
  popular:["Popular right now","अभी सबसे ज़्यादा पसंद"], best:["Bestsellers","बेस्टसेलर"], seeAll:["See all products","सभी प्रोडक्ट देखें"],
+ fromP:["From","शुरू"], chooseSize:["Choose size","साइज़ चुनें"], specs:["Specifications","जानकारी"], height:["Height","ऊँचाई"], brand:["Brand","ब्रांड"], code:["Code","कोड"], pctOff:["{v}% off","{v}% छूट"], flatOff:["₹{v} off","₹{v} छूट"], till:["till {d}","{d} तक"], offerW:["Offer","ऑफ़र"],
  browse:["Browse","देखें"], byCat:["Shop by category","कैटेगरी से खरीदें"], nProducts:["{n} products","{n} प्रोडक्ट"],
  newArr:["New arrivals","नए प्रोडक्ट"], fresh:["Fresh from the factory","फ़ैक्ट्री से ताज़ा"], shopAll:["Shop all","सब देखें"],
  soon:["Coming soon: Mobile accessories","जल्द आ रहा है: मोबाइल एक्सेसरीज़"], soonS:["Covers, chargers and more, in the next range","कवर, चार्जर और भी बहुत कुछ"],
@@ -427,7 +440,7 @@ const pt=p=>LANG==="hi"?(TYPE_HI[p.type]||p.type):p.type;
 const ptype=x=>LANG==="hi"?(TYPE_HI[x]||x):x;
 const ppts=p=>LANG==="hi"&&p.points_hi&&p.points_hi.length?p.points_hi:(p.points||[]);
 const cn=c=>LANG==="hi"?(COL_HI[c]||c):c;
-const catn=id=>LANG==="hi"?CAT_HI[id]:CATEGORIES.find(c=>c.id===id).name;
+const catn=id=>{const c=CATEGORIES.find(c=>c.id===id)||{name:id};return LANG==="hi"?(CAT_HI[id]||c.name):c.name};
 
 /* ======================================================================
    STATE
@@ -435,7 +448,7 @@ const catn=id=>LANG==="hi"?CAT_HI[id]:CATEGORIES.find(c=>c.id===id).name;
 const $=s=>document.querySelector(s);
 const app=$("#app");
 const rs=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const off=p=>Math.round((1-p.price/p.mrp)*100);
+const off=q=>q.mrp>0?Math.round((1-q.price/q.mrp)*100):0;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart=store.get("aspire-cart",[]);
@@ -461,6 +474,9 @@ function normP(p){
   p.colours=(p.colours||[]).map(c=>Array.isArray(c)?c:[c.n,c.c||"#7A7F86"]).filter(c=>c[0]); if(!p.colours.length) delete p.colours;
   if(p.size_guide&&p.size_guide.rows) p.size_guide.rows=p.size_guide.rows.map(r=>Array.isArray(r)?r:String(r).split("|").map(x=>x.trim()));
   if(p.size_guide&&(!p.size_guide.cols||!p.size_guide.rows||!p.size_guide.rows.length)) p.size_guide=null;
+  if(Array.isArray(p.variants)) p.variants=p.variants.filter(v=>v&&v.s&&Number(v.price)>0);
+  if(p.variants&&p.variants.length){p.sizes=p.variants.map(v=>v.s);const m=p.variants.reduce((a,v)=>Number(v.price)<Number(a.price)?v:a);p.price=Number(m.price);p.mrp=Math.max(Number(m.mrp)||0,p.price)} else delete p.variants;
+  if(!Array.isArray(p.specs)) p.specs=[];
   if(p.sizes&&!p.sizes.length) delete p.sizes;
   return p;
 }
@@ -485,6 +501,18 @@ function pic(p,colIdx,im,big){
   return `<img src="${src}" ${fb} ${dfull} alt="${esc(pn(p))}" ${big?'fetchpriority="high"':'loading="lazy"'} decoding="async" width="1000" height="1000" style="width:100%;height:100%;object-fit:cover">`;
 }
 function oos(p){return !!p&&typeof p.stock==="number"&&p.stock<=0}
+/* Size ke hisaab se daam + offer (product ka offer, warna category ka offer) */
+let CAT_OFFERS=[];
+const todayL=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function offerOf(p){const d=todayL();const ok=o=>o&&(o.type==="pct"||o.type==="flat")&&Number(o.value)>0&&(!o.until||o.until>=d);
+  if(ok(p.offer)) return p.offer; return CAT_OFFERS.find(o=>o.cat===p.cat&&ok(o))||null}
+function vi(p,size){if(!p.variants) return -1;const i=p.variants.findIndex(v=>v.s===size);return i<0?0:i}
+function minIdx(p){if(!p.variants) return -1;let b=0;p.variants.forEach((v,i)=>{if(Number(v.price)<Number(p.variants[b].price))b=i});return b}
+function pp(p,i){const v=p.variants&&p.variants[i<0?0:i];const base=v?Number(v.price):p.price,mrp=Math.max(v?(Number(v.mrp)||0):(p.mrp||0),base);const o=offerOf(p);let price=base;
+  if(o) price=o.type==="flat"?base-Number(o.value):base*(1-Number(o.value)/100);
+  return {price:Math.max(1,Math.round(price)),mrp,o}}
+const ppl=p=>pp(p,minIdx(p));
+const offTxt=o=>{const v=Number(o.value);let x=o.text||(o.type==="flat"?t("flatOff",{v}):t("pctOff",{v}));if(o.until){const d=new Date(o.until+"T00:00:00");x+=" · "+t("till",{d:d.toLocaleDateString(LANG==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"})})}return x};
 function addToCart(id,colour,size,qty){
   const p=pById(id); if(oos(p)){toast(t("oos"));return} colour=colour||(p.colours?p.colours[0][0]:""); size=size||(p.sizes?p.sizes[0]:"");
   const ex=cart.find(i=>i.id===id&&i.colour===colour&&i.size===size);
@@ -500,9 +528,10 @@ function couponCheck(sub){
   const amt=c.type==="pct"?Math.min(Math.round(sub*c.value/100),c.max||Infinity):c.value;
   return {amt:Math.min(amt,sub),c};
 }
+const lineP=i=>{const p=pById(i.id);return pp(p,vi(p,i.size))};
 function totals(){
-  const sub=cart.reduce((a,i)=>a+pById(i.id).price*i.qty,0);
-  const mrp=cart.reduce((a,i)=>a+pById(i.id).mrp*i.qty,0);
+  const sub=cart.reduce((a,i)=>a+lineP(i).price*i.qty,0);
+  const mrp=cart.reduce((a,i)=>a+lineP(i).mrp*i.qty,0);
   const cp=couponCheck(sub);
   const ship=sub===0||sub>=STORE.freeShipAbove?0:STORE.shipping;
   return {sub,mrp,ship,cp,total:sub-cp.amt+ship,save:mrp-sub};
@@ -516,12 +545,12 @@ function avg(id){const r=revs(pById(id));return r.length?r.reduce((a,x)=>a+x.sta
    VIEWS
    ====================================================================== */
 function card(p){
-  const r=revs(p);
-  return `<article class="pc"><div class="art"><a href="#p-${p.id}" aria-label="${esc(pn(p))}" style="display:contents">${oos(p)?`<span class="tag" style="background:#111;color:#F6F2EA">${t("oos")}</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${pic(p,0)}</a>${heart(p)}</div>
+  const r=revs(p), q=ppl(p);
+  return `<article class="pc"><div class="art"><a href="#p-${p.id}" aria-label="${esc(pn(p))}" style="display:contents">${oos(p)?`<span class="tag" style="background:#111;color:#F6F2EA">${t("oos")}</span>`:p.tag?`<span class="tag">${esc(p.tag)}</span>`:q.o?`<span class="tag">${t("offerW")}</span>`:""}${pic(p,0)}</a>${heart(p)}</div>
   <div class="info"><span class="cat">${esc(pt(p))}</span><a href="#p-${p.id}"><h3>${esc(pn(p))}</h3></a>
   ${r.length?`<span class="rating"><span class="stars">${stars(avg(p.id))}</span> (${r.length})</span>`:""}
-  <div class="price rs"><b>${rs(p.price)}</b>${p.mrp>p.price?`<s>${rs(p.mrp)}</s><span class="off">${off(p)}% ${t("off")}</span>`:""}</div></div>
-  ${oos(p)?`<button class="btn add" disabled style="opacity:.55;cursor:not-allowed">${t("oos")}</button>`:`<button class="btn dark add" data-add="${p.id}">${t("add")}</button>`}</article>`;
+  <div class="price rs">${p.variants&&p.variants.length>1?`<span class="from">${t("fromP")}</span>`:""}<b>${rs(q.price)}</b>${q.mrp>q.price?`<s>${rs(q.mrp)}</s><span class="off">${off(q)}% ${t("off")}</span>`:""}</div></div>
+  ${oos(p)?`<button class="btn add" disabled style="opacity:.55;cursor:not-allowed">${t("oos")}</button>`:p.variants&&p.variants.length>1?`<a class="btn dark add" href="#p-${p.id}">${t("chooseSize")}</a>`:`<button class="btn dark add" data-add="${p.id}">${t("add")}</button>`}</article>`;
 }
 const icons={
   truck:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>`,
@@ -545,7 +574,7 @@ function home(){
     </div>
     <div class="hero-side">
       <a class="promo o" href="#c-bags"><div><span class="eyebrow" style="color:#111;opacity:.7">${t("upto")}</span><h3>${t("bags")}</h3><p>${t("bagsSub")}</p></div>${art("backpack","#111111")}</a>
-      <a class="promo c" href="#c-covers"><div><span class="eyebrow">${t("from")} ${rs(Math.min(...PRODUCTS.filter(p=>p.cat==="covers").map(p=>p.price)))}</span><h3>${t("covers")}</h3><p>${t("coversSub")}</p></div>${art("ac-split","#7A7F86")}</a>
+      <a class="promo c" href="#c-covers"><div><span class="eyebrow">${t("from")} ${rs(Math.min(...PRODUCTS.filter(p=>p.cat==="covers").map(p=>ppl(p).price)))}</span><h3>${t("covers")}</h3><p>${t("coversSub")}</p></div>${art("ac-split","#7A7F86")}</a>
     </div>
   </section>
   <section class="trust">
@@ -562,7 +591,7 @@ function home(){
   <section class="sec">
     <div class="sec-head"><div><span class="eyebrow">${t("browse")}</span><h2>${t("byCat")}</h2></div></div>
     <div class="ctiles">
-      ${[["Laptop bags","laptop","#1A1A1A"],["Hand bags","tote","#B57B4C"],["Washing machine covers","wm-top","#2E5C8A"],["AC covers","ac-split","#7A7F86"]].map(([ty,a,col])=>{
+      ${[["Laptop bags","laptop","#1A1A1A"],["Hand bags","tote","#B57B4C"],["Washing machine covers","wm-top","#2E5C8A"],["AC covers","ac-split","#7A7F86"],...[...new Set(PRODUCTS.filter(p=>p.cat!=="bags"&&p.cat!=="covers").map(p=>p.type))].map(ty=>[ty,(PRODUCTS.find(p=>p.type===ty)||{}).art||"gatelight","#1A1A1A"])].map(([ty,a,col])=>{
         const n=PRODUCTS.filter(p=>p.type===ty).length;
         return `<a class="ctile" href="#t-${ty.toLowerCase().replace(/ /g,"-")}"><span class="mini">${art(a,col)}</span><span><b>${ptype(ty)}</b><span>${t("nProducts",{n})}</span></span></a>`}).join("")}
     </div>
@@ -578,10 +607,10 @@ function home(){
 function shop(){
   const f=shopFilter;
   let list=PRODUCTS.filter(p=>(f.cat==="all"||p.cat===f.cat)&&(f.type==="all"||p.type===f.type));
-  if(f.q){const q=f.q.toLowerCase();list=list.filter(p=>(p.name+" "+p.type+" "+p.cat+" "+pn(p)+" "+pt(p)).toLowerCase().includes(q))}
-  if(f.sort==="low") list=[...list].sort((a,b)=>a.price-b.price);
-  if(f.sort==="high") list=[...list].sort((a,b)=>b.price-a.price);
-  if(f.sort==="off") list=[...list].sort((a,b)=>off(b)-off(a));
+  if(f.q){const q=f.q.toLowerCase();list=list.filter(p=>(p.name+" "+p.type+" "+p.cat+" "+pn(p)+" "+pt(p)+" "+(p.code||"")+" "+(p.brand||"")).toLowerCase().includes(q))}
+  if(f.sort==="low") list=[...list].sort((a,b)=>ppl(a).price-ppl(b).price);
+  if(f.sort==="high") list=[...list].sort((a,b)=>ppl(b).price-ppl(a).price);
+  if(f.sort==="off") list=[...list].sort((a,b)=>off(ppl(b))-off(ppl(a)));
   const types=[...new Set(PRODUCTS.filter(p=>f.cat==="all"||p.cat===f.cat).map(p=>p.type))];
   const title=f.q?t("results",{q:esc(f.q)}):f.type!=="all"?ptype(f.type):f.cat!=="all"?catn(f.cat):t("all");
   return `<div class="wrap">${crumbs(`<span>${title}</span>`)}
@@ -618,7 +647,11 @@ function product(id){
   const imgs=p.images||[];
   const main=imgs[pdState.img]||imgs[0];
   const note=!imgs.length?t("photoSoon"):(col&&pdState.colour>0&&pdState.img===0)?t("photoShows",{a:cn(p.colours[0][0]),b:cn(col[0])}):"";
-  const askTxt=`Hi Aspire Enterprises, I have a question about ${p.name}${col?" ("+col[0]+(p.sizes?", "+p.sizes[pdState.size]:"")+")":""}.`;
+  if(pdState.size!==null&&p.sizes&&pdState.size>=p.sizes.length) pdState.size=0;
+  const q=pp(p,p.variants?pdState.size:-1), vv=p.variants?p.variants[pdState.size]:null;
+  const optTxt=[col&&col[0],p.sizes&&p.sizes[pdState.size]].filter(Boolean).join(", ");
+  const askTxt=`Hi Aspire Enterprises, I have a question about ${p.name}${p.code?" (Code "+p.code+")":""}${optTxt?" ("+optTxt+")":""}.`;
+  const specRows=[...(p.brand?[[t("brand"),p.brand]]:[]),...p.specs.map(x=>[x.k,x.v]),...(vv&&vv.dia?[["Dia size",vv.dia]]:[]),...(vv&&vv.h?[[t("height"),vv.h]]:[])].filter(r=>r[0]&&r[1]);
   return `<div class="wrap">${crumbs(`<a href="#c-${p.cat}">${catn(p.cat)}</a>`,`<span>${esc(pt(p))}</span>`)}
   <div class="pd">
     <div style="min-width:0">
@@ -626,21 +659,22 @@ function product(id){
       ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<button class="${i===pdState.img?"on":""}" data-img="${i}" aria-label="Photo ${i+1}"><img src="${im.t||im.f}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
     </div>
     <div class="pd-info">
-      <div style="display:grid;gap:8px"><span class="eyebrow">${esc(pt(p))}</span><h1>${esc(pn(p))}</h1>
+      <div style="display:grid;gap:8px"><span class="eyebrow">${esc(pt(p))}</span><h1>${esc(pn(p))}</h1>${p.brand||p.code?`<span class="brandline">${[p.brand&&t("brand")+": "+esc(p.brand),p.code&&t("code")+" "+esc(p.code)].filter(Boolean).join(" · ")}</span>`:""}
       ${revs(p).length?`<span class="muted"><span class="stars">${stars(avg(p.id))}</span> ${t("nRev",{n:revs(p).length})}</span>`:""}</div>
-      <div><div class="price rs"><b>${rs(p.price)}</b>${p.mrp>p.price?`<s>${t("mrp")} ${rs(p.mrp)}</s><span class="off">${off(p)}% ${t("off")}</span>`:""}</div><span class="muted" style="font-size:13px">${t("incl")}</span></div>
+      <div><div class="price rs"><b>${rs(q.price)}</b>${q.mrp>q.price?`<s>${t("mrp")} ${rs(q.mrp)}</s><span class="off">${off(q)}% ${t("off")}</span>`:""}</div><span class="muted" style="font-size:13px">${t("incl")}</span>${q.o?`<div><span class="offerb">${t("offerW")}: ${esc(offTxt(q.o))}</span></div>`:""}</div>
       ${p.colours?`<div class="opt"><span class="lbl">${t("colour")}: <span style="color:var(--ink)">${cn(col[0])}</span></span><div class="swatches">${p.colours.map((c,i)=>`<button class="sw ${i===pdState.colour?"on":""}" style="background:${c[1]}" data-colour="${i}" aria-label="${cn(c[0])}" aria-pressed="${i===pdState.colour}"></button>`).join("")}</div></div>`:""}
-      ${p.sizes?`<div class="opt"><span class="lbl">${t("size")}</span><div class="sizes">${p.sizes.map((s,i)=>`<button class="sz ${i===pdState.size?"on":""}" data-size="${i}" aria-pressed="${i===pdState.size}">${s}</button>`).join("")}</div></div>`:""}
+      ${p.variants?(p.variants.length>1?`<div class="opt"><span class="lbl">${t("chooseSize")}</span><div class="vcards">${p.variants.map((v,i)=>{const x=pp(p,i);return `<button class="vc ${i===pdState.size?"on":""}" data-size="${i}" aria-pressed="${i===pdState.size}"><b>${esc(v.dia||v.s)}</b>${v.h?`<span class="vh">${t("height")} ${esc(v.h)}</span>`:""}<span class="vp rs"><b>${rs(x.price)}</b>${x.mrp>x.price?`<s>${rs(x.mrp)}</s>`:""}</span></button>`}).join("")}</div></div>`:""):p.sizes?`<div class="opt"><span class="lbl">${t("size")}</span><div class="sizes">${p.sizes.map((s,i)=>`<button class="sz ${i===pdState.size?"on":""}" data-size="${i}" aria-pressed="${i===pdState.size}">${s}</button>`).join("")}</div></div>`:""}
       ${sizeGuide(p)}
       <div class="opt"><span class="lbl">${t("qty")}</span><div class="qty"><button data-q="-1" aria-label="-">−</button><span class="rs">${pdState.qty}</span><button data-q="1" aria-label="+">+</button></div></div>
       ${oos(p)?`<div class="buyrow"><button class="btn" disabled style="opacity:.6;cursor:not-allowed;flex:1">${t("oos")}</button></div><span class="muted" style="font-size:14px">${t("oosAsk")}</span>`:`<div class="buyrow"><button class="btn dark" id="addBtn">${t("add")}</button><button class="btn solid" id="buyBtn">${t("buy")}</button></div>`}
       <a class="btn wa-ask" href="${waLink(askTxt)}" target="_blank" rel="noopener">${t("ask")}</a>
-      <div class="perks"><div><b>${p.price>=STORE.freeShipAbove?t("freeDel"):t("delivery")+" "+rs(STORE.shipping)}</b>${t("panIndia")}</div><div><b>${t("gstInv")}</b>${t("withEvery")}</div><div><b>${t("easyRet",{days:STORE.returnDays})}</b>${t("retS")}</div></div>
-      <div class="opt"><span class="lbl">${t("details")}</span><ul class="points">${ppts(p).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+      ${specRows.length?`<div class="opt"><span class="lbl">${t("specs")}</span><table class="spec">${specRows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`:""}
+      <div class="perks"><div><b>${q.price>=STORE.freeShipAbove?t("freeDel"):t("delivery")+" "+rs(STORE.shipping)}</b>${t("panIndia")}</div><div><b>${t("gstInv")}</b>${t("withEvery")}</div><div><b>${t("easyRet",{days:STORE.returnDays})}</b>${t("retS")}</div></div>
+      ${ppts(p).length?`<div class="opt"><span class="lbl">${t("details")}</span><ul class="points">${ppts(p).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     </div>
   </div>
   ${reviewsBlock(p)}
-  <div class="buybar"><span class="bp rs"><b>${rs(p.price)}</b>${p.mrp>p.price?`<s>${rs(p.mrp)}</s>`:""}</span>${oos(p)?`<button class="btn" disabled style="opacity:.6">${t("oos")}</button>`:`<button class="btn dark" data-bar="add">${t("add")}</button><button class="btn solid" data-bar="buy">${t("buy")}</button>`}</div>
+  <div class="buybar"><span class="bp rs"><b>${rs(q.price)}</b>${q.mrp>q.price?`<s>${rs(q.mrp)}</s>`:""}</span>${oos(p)?`<button class="btn" disabled style="opacity:.6">${t("oos")}</button>`:`<button class="btn dark" data-bar="add">${t("add")}</button><button class="btn solid" data-bar="buy">${t("buy")}</button>`}</div>
   <section class="sec" style="padding-top:0"><div class="sec-head"><div><h2>${t("alsoLike")}</h2></div></div>
   <div class="grid">${PRODUCTS.filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4).map(card).join("")}</div></section></div>`;
 }
@@ -674,9 +708,9 @@ function cartView(){
   if(!cart.length) return `<div class="wrap"><div class="empty" style="margin:40px 0 60px"><b style="font-family:var(--display);font-size:22px">${t("cartEmpty")}</b><span class="muted">${t("cartTip")}</span><a class="btn solid" href="#shop">${t("start")}</a></div></div>`;
   const tt=totals();
   return `<div class="wrap">${crumbs(`<span>${t("cart")}</span>`)}<h2>${t("yourCart")}</h2>
-  <div class="two"><div class="panel">${cart.map((i,ix)=>{const p=pById(i.id);const ci=p.colours?Math.max(0,p.colours.findIndex(x=>x[0]===i.colour)):0;
-    return `<div class="ci"><a class="thumb" href="#p-${p.id}" style="overflow:hidden">${pic(p,ci)}</a><div style="min-width:0"><a href="#p-${p.id}"><h3>${esc(pn(p))}</h3></a><div class="meta">${[i.colour&&cn(i.colour),i.size].filter(Boolean).map(esc).join(" · ")}</div><div class="price rs"><b style="font-size:16px">${rs(p.price)}</b>${p.mrp>p.price?`<s>${rs(p.mrp)}</s>`:""}</div></div>
-    <div class="right"><div class="qty"><button data-cq="${ix}" data-d="-1" aria-label="-">−</button><span class="rs">${i.qty}</span><button data-cq="${ix}" data-d="1" aria-label="+">+</button></div><b class="rs">${rs(p.price*i.qty)}</b><button class="rm" data-rm="${ix}">${t("remove")}</button></div></div>`}).join("")}</div>
+  <div class="two"><div class="panel">${cart.map((i,ix)=>{const p=pById(i.id);const ci=p.colours?Math.max(0,p.colours.findIndex(x=>x[0]===i.colour)):0, q=lineP(i);
+    return `<div class="ci"><a class="thumb" href="#p-${p.id}" style="overflow:hidden">${pic(p,ci)}</a><div style="min-width:0"><a href="#p-${p.id}"><h3>${esc(pn(p))}</h3></a><div class="meta">${[i.colour&&cn(i.colour),i.size].filter(Boolean).map(esc).join(" · ")}</div><div class="price rs"><b style="font-size:16px">${rs(q.price)}</b>${q.mrp>q.price?`<s>${rs(q.mrp)}</s>`:""}</div></div>
+    <div class="right"><div class="qty"><button data-cq="${ix}" data-d="-1" aria-label="-">−</button><span class="rs">${i.qty}</span><button data-cq="${ix}" data-d="1" aria-label="+">+</button></div><b class="rs">${rs(q.price*i.qty)}</b><button class="rm" data-rm="${ix}">${t("remove")}</button></div></div>`}).join("")}</div>
   ${summary(tt,`<a class="btn solid block" href="#checkout">${t("proceed")}</a>`,true)}</div></div>`;
 }
 function checkout(){
@@ -743,10 +777,10 @@ function chrome(h){
   $("#q").placeholder=t("search"); $("#cartLbl").textContent=t("cart");
   document.querySelectorAll("[data-lang]").forEach(b=>{b.classList.toggle("on",b.dataset.lang===LANG);b.setAttribute("aria-pressed",b.dataset.lang===LANG)});
   $("#waFloat").href=waLink("Hi Aspire Enterprises, ");
-  $("#catNav").innerHTML=[["shop",t("all")],["t-laptop-bags",ptype("Laptop bags")],["t-hand-bags",ptype("Hand bags")],["t-washing-machine-covers",ptype("Washing machine covers")],["t-ac-covers",ptype("AC covers")],["t-kitchen-appliance-covers",t("kitchen")],["faq",t("faq")],["about",t("about")],["contact",t("contact")]]
+  $("#catNav").innerHTML=[["shop",t("all")],["t-laptop-bags",ptype("Laptop bags")],["t-hand-bags",ptype("Hand bags")],["t-washing-machine-covers",ptype("Washing machine covers")],["t-ac-covers",ptype("AC covers")],["t-kitchen-appliance-covers",t("kitchen")],...CATEGORIES.filter(c=>c.id!=="bags"&&c.id!=="covers"&&PRODUCTS.some(p=>p.cat===c.id)).map(c=>["c-"+c.id,catn(c.id)]),["faq",t("faq")],["about",t("about")],["contact",t("contact")]]
     .map(([href,l])=>`<a href="#${href}" class="${h===href?"on":""}">${l}</a>`).join("");
   $("#footGrid").innerHTML=`<div><svg class="flogo" viewBox="-24 -24 484.5 148" role="img" aria-label="Aspire Enterprises">${document.querySelector(".logo").innerHTML}</svg><p>${t("footP")}</p><p style="margin-top:10px">${esc(STORE.phone)}</p></div>
-    <div><h4>${t("shop")}</h4><a href="#c-bags">${t("bags")}</a><a href="#c-covers">${t("covers")}</a><a href="#shop">${t("all")}</a><a href="#wishlist">${t("wish")}</a></div>
+    <div><h4>${t("shop")}</h4><a href="#c-bags">${t("bags")}</a><a href="#c-covers">${t("covers")}</a>${CATEGORIES.filter(c=>c.id!=="bags"&&c.id!=="covers"&&PRODUCTS.some(p=>p.cat===c.id)).map(c=>`<a href="#c-${c.id}">${esc(catn(c.id))}</a>`).join("")}<a href="#shop">${t("all")}</a><a href="#wishlist">${t("wish")}</a></div>
     <div><h4>${t("help")}</h4><a href="#faq">${t("faq")}</a><a href="#contact">${t("contact")}</a><a href="#contact">${t("bulk")}</a><a href="#cart">${t("cart")}</a></div>
     <div><h4>${t("policies")}</h4>${POL.map(([hh,k])=>`<a href="#${hh}">${t(k)}</a>`).join("")}<a href="#about">${t("about")}</a></div>`;
 }
@@ -794,7 +828,7 @@ function showSugg(){
   const q=$("#q").value.trim().toLowerCase(); closeSugg(); if(q.length<2) return;
   const list=PRODUCTS.filter(p=>(p.name+" "+p.type+" "+p.cat+" "+pn(p)+" "+pt(p)).toLowerCase().includes(q)).slice(0,6);
   const box=document.createElement("div"); box.id="sugg"; box.className="sugg"; box.setAttribute("role","listbox");
-  box.innerHTML=list.length?list.map(p=>`<a href="#p-${p.id}" role="option"><span class="st">${pic(p,0)}</span><span class="sn">${esc(pn(p))}</span><span class="sp">${rs(p.price)}</span></a>`).join("")+`<a class="sall" href="#search" data-sall>${t("seeResults")}</a>`
+  box.innerHTML=list.length?list.map(p=>`<a href="#p-${p.id}" role="option"><span class="st">${pic(p,0)}</span><span class="sn">${esc(pn(p))}</span><span class="sp">${rs(ppl(p).price)}</span></a>`).join("")+`<a class="sall" href="#search" data-sall>${t("seeResults")}</a>`
     :`<div style="padding:14px" class="muted">${t("noMatch",{q:esc(q)})}</div>`;
   $("#searchForm").appendChild(box); $("#q").setAttribute("aria-expanded","true");
 }
@@ -857,10 +891,10 @@ document.addEventListener("submit",e=>{
   const d=new Date(); const pad=n=>String(n).padStart(2,"0");
   lastOrderId=`AE-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${String(Math.floor(Math.random()*900)+100)}`;
   store.set("aspire-customer",{fname:val("fname"),fphone:val("fphone"),faddr:val("faddr"),fcity:val("fcity"),fpin:val("fpin"),fgst:val("fgst")});
-  lastOrder=`New order ${lastOrderId} for ${STORE.name}\n\n`+cart.map((i,n)=>{const p=pById(i.id);return `${n+1}. ${p.name}${i.colour?" | "+i.colour:""}${i.size?" | "+i.size:""}\n   Qty ${i.qty} x ${rs(p.price)} = ${rs(p.price*i.qty)}`}).join("\n")+
+  lastOrder=`New order ${lastOrderId} for ${STORE.name}\n\n`+cart.map((i,n)=>{const p=pById(i.id);const q=lineP(i);return `${n+1}. ${p.name}${p.code?" (Code "+p.code+")":""}${i.colour?" | "+i.colour:""}${i.size?" | "+i.size:""}\n   Qty ${i.qty} x ${rs(q.price)} = ${rs(q.price*i.qty)}`}).join("\n")+
     `\n\nItems: ${rs(tt.sub)}`+(tt.cp.amt?`\nCoupon ${couponCode}: -${rs(tt.cp.amt)}`:"")+`\nDelivery: ${tt.ship?rs(tt.ship):"Free"}\nTotal: ${rs(tt.total)}\nPayment: ${pay}\n\nName: ${val("fname")}\nMobile: ${val("fphone")}\nAddress: ${val("faddr")}, ${val("fcity")} - ${val("fpin")}`+(val("fgst")?`\nGSTIN: ${val("fgst").toUpperCase()}`:"");
   const order={orderNo:lastOrderId,createdAt:new Date(),status:"new",
-    items:cart.map(i=>{const p=pById(i.id);return {id:p.id,name:p.name,colour:i.colour||"",size:i.size||"",qty:i.qty,price:p.price}}),
+    items:cart.map(i=>{const p=pById(i.id);return {id:p.id,name:p.name+(p.code?" (Code "+p.code+")":""),colour:i.colour||"",size:i.size||"",qty:i.qty,price:lineP(i).price}}),
     sub:tt.sub,coupon:tt.cp.amt?couponCode:"",couponAmt:tt.cp.amt||0,ship:tt.ship,total:tt.total,pay,
     name:val("fname"),phone:val("fphone"),address:val("faddr"),city:val("fcity"),pin:val("fpin"),gstin:val("fgst").toUpperCase(),lang:LANG};
   const btn=f.querySelector("button[type=submit]"); f.dataset.busy="1"; btn.disabled=true; btn.textContent=t("placing");
@@ -899,8 +933,10 @@ async function restGet(path){
   if(!r.ok) throw new Error(r.status); const j=await r.json(); return decF(j.fields||{});
 }
 async function restList(col){
-  const r=await fetch(`${FSURL}/${col}?pageSize=300&key=${FB.apiKey}`); if(!r.ok) throw new Error(r.status);
-  const j=await r.json(); return (j.documents||[]).map(d=>({...decF(d.fields||{}),id:d.name.split("/").pop()}));
+  let out=[], tok="";
+  for(let n=0;n<10;n++){const r=await fetch(`${FSURL}/${col}?pageSize=300&key=${FB.apiKey}${tok?"&pageToken="+encodeURIComponent(tok):""}`); if(!r.ok) throw new Error(r.status);
+    const j=await r.json(); out=out.concat((j.documents||[]).map(d=>({...decF(d.fields||{}),id:d.name.split("/").pop()}))); tok=j.nextPageToken; if(!tok) break}
+  return out;
 }
 async function restCreate(col,obj){
   const r=await fetch(`${FSURL}/${col}?key=${FB.apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:encF(obj)})});
@@ -917,8 +953,11 @@ function applyRemote(data){
     ["phone","whatsapp","email","address","hours_en","hours_hi","dispatchDays","deliveryDays"].forEach(k=>{if(st[k]!==undefined&&st[k]!=="")STORE[k]=st[k]});
     ["freeShipAbove","shipping","returnDays"].forEach(k=>{if(typeof st[k]==="number")STORE[k]=st[k]});
     if(Array.isArray(st.coupons)) COUPONS.splice(0,COUPONS.length,...st.coupons.filter(c=>c.code));
+    if(Array.isArray(st.categories)) st.categories.forEach(c=>{if(!c||!c.id) return;const ex=CATEGORIES.find(x=>x.id===c.id);const o={id:c.id,name:c.name||c.id,sub:c.sub||""};if(ex)Object.assign(ex,o);else CATEGORIES.push(o);if(c.name_hi)CAT_HI[c.id]=c.name_hi;
+      (c.types||[]).forEach((ty,j)=>{const h=(c.types_hi||[])[j];if(ty&&h)TYPE_HI[ty]=h})});
+    CAT_OFFERS=Array.isArray(st.catOffers)?st.catOffers.filter(o=>o&&o.cat):[];
   }
-  cart=cart.filter(i=>pById(i.id)&&!oos(pById(i.id))); wish=wish.filter(pById); recent=recent.filter(pById);
+  cart=cart.filter(i=>{const p=pById(i.id);return p&&!oos(p)&&(!p.variants||p.variants.some(v=>v.s===i.size))}); wish=wish.filter(pById); recent=recent.filter(pById);
 }
 async function loadRemote(){
   try{

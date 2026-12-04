@@ -737,7 +737,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
       </div>
     </div>
     <div class="banner" id="k-status" data-tone="info">Khata load ho raha hai…</div>
-    <div class="help" id="k-diag" style="margin:-4px 0 0">Version 31</div>
+    <div class="help" id="k-diag" style="margin:-4px 0 0">Version 32</div>
     <div class="banner" id="k-note" data-tone="info" hidden></div>
     <div class="card" id="k-rpanel" style="padding:18px 20px" hidden>
       <h3 style="margin:0 0 6px">Backup se restore</h3>
@@ -4645,7 +4645,7 @@ var qrcode = function() {
   function safeBackup(){
     var done=false; try{ done=localStorage.getItem(BK)==="1"; }catch(e){}
     if(done||bkBusy||!db||dead||isStaff()) return; var s=snapshotAll(); if(!countAll(s)){ try{ localStorage.setItem(BK,"1"); }catch(e){} return; }
-    bkBusy=true; autoBackup("Version 31 update se pehle (apne aap)").then(function(){ try{ localStorage.setItem(BK,"1"); }catch(e){} },function(){}).then(function(){ bkBusy=false; });
+    bkBusy=true; autoBackup("Version 32 update se pehle (apne aap)").then(function(){ try{ localStorage.setItem(BK,"1"); }catch(e){} },function(){}).then(function(){ bkBusy=false; });
   }
   document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-qgo]"); if(!b) return; location.hash="#home"; var m=b.dataset.qgo; setTimeout(function(){ qOpen(m); },60); });
   document.getElementById("prod-body").addEventListener("input",function(e){ if(e.target.closest("td.name")) prodStock(); });
@@ -5095,7 +5095,7 @@ var qrcode = function() {
   // --- website store orders -> stock (owner only) ---
   var ST={on:false,since:"",map:{}}, SO=[], soErr=false, soGot=false, soBusy=false, SOUT=["confirmed","shipped","delivered"];
   function soDate(o){ var c=o.createdAt, d=c&&c.toDate?c.toDate():new Date(c); return isNaN(d)?new Date():d; }
-  function soMap(it){ var m=ST.map&&ST.map[it.id]; if(m) return m; var au=spAuto(spDoc(it.id)); if(au) return au; var k=key(it.name), hit=""; prodNames().forEach(function(x){ if(key(x)===k) hit=x; }); return hit||null; }
+  function soMap(it){ var nd=spDoc(it.id); if(nd&&nd.noSync) return "-"; var m=ST.map&&ST.map[it.id]; if(m) return m; var au=spAuto(spDoc(it.id)); if(au) return au; var k=key(it.name), hit=""; prodNames().forEach(function(x){ if(key(x)===k) hit=x; }); return hit||null; }
   function soLive(){ return SO.filter(function(o){ return ST.since&&soDate(o).toISOString()>=ST.since; }); }
   function soInfo(id){ var G=-1, rev=false; D.sales.forEach(function(s){ if(s.storeOrder===id) G=Math.max(G,n(s.sgen)); }); D.sales.forEach(function(s){ if(s.storeOrder===id&&n(s.sgen)===G&&s.ret) rev=true; }); return {G:G,imp:G>=0&&!rev}; }
   function soPending(){ var un={}, wait=0; soLive().forEach(function(o){ if(SOUT.indexOf(o.status)<0||soInfo(o._id).imp) return; var bad=false; (o.items||[]).forEach(function(it){ if(!soMap(it)){ un[it.id]=it.name||it.id; bad=true; } }); if(bad) wait++; }); return {un:un,wait:wait}; }
@@ -5178,7 +5178,7 @@ var qrcode = function() {
     // website ke jo Confirm order abhi app me nahi chadhe (product jodna baaki), unka maal pehle se alag rakho
     if(ST.on) soLive().forEach(function(o){ if(SOUT.indexOf(o.status)<0||soInfo(o._id).imp) return; (o.items||[]).forEach(function(it){ var a=soMap(it); if(a&&a!=="-") left[key(a)]=n(left[key(a)])-n(it.qty)*syItemUnit(it); }); });
     var onSite={}, set=[], fix=[], un=[], keep=[], back=[], add=[], noPrice=[], gone=[], over=[], auto=[], link=[], linked=[], ids={}, keepId={}, pu=SY.pushed||{};
-    SP.forEach(function(d){ ids[d._id]=1; var a=spApp(d), want;
+    SP.forEach(function(d){ ids[d._id]=1; if(d.noSync){ if(syPrev(d)) back.push(d); return; } var a=spApp(d), want;
       if(a==="-"){ var au=spAuto(d); keepId[d._id]=1; if(au){ onSite[key(au)]=1; link.push({k:key(au),id:d._id}); } keep.push(d); if(syPrev(d)) back.push(d); return; }
       if(!a){ un.push(d); if(d.stock!==0) set.push({d:d,want:0}); return; }
       var k=key(a), unit=syUnit(d), u=null; onSite[k]=1; link.push({k:k,id:d._id}); if(d.src!=="app") linked.push({d:d,a:a});
@@ -5188,7 +5188,7 @@ var qrcode = function() {
         if(np>0&&(np!==d.price||ps!==unit)&&(ps===unit||own)){ u={price:np,appPrice:np,appPack:ps}; if(d.mrp===d.appPrice||n(d.mrp)<np) u.mrp=np; var gen=syGen(a,ps); if(own&&gen!==d.name){ u.name=gen; u.appName=gen; } unit=ps; } }
       want=syStock(left[k],unit);
       if(u){ u.stock=want; fix.push({d:d,u:u}); } else if(d.stock!==want) set.push({d:d,want:want}); });
-    var room=SYLIMIT-SP.length;
+    var room=SYLIMIT-SP.filter(function(d){ return !d.noSync; }).length;
     prodNames().forEach(function(nm){ var k=key(nm); if(onSite[k]||!led[k]) return;
       if(pu[k]){ if(!ids[pu[k]]){ gone.push(nm); return; } if(keepId[pu[k]]) return; }
       var pp=packPrice(nm); if(!(pp&&Math.round(pp)>0)){ noPrice.push(nm); return; }
@@ -5834,7 +5834,7 @@ var qrcode = function() {
   })();
 
   // ---------- boot ----------
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 31 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 32 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
