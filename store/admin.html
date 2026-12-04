@@ -1173,11 +1173,11 @@ function renderProducts(){
   const act=PRD.filter(p=>p.active!==false).length;
   const cats=CATS().filter(c=>PRD.some(p=>p.cat===c.id)), q=PFIL.q.toLowerCase();
   const list=PRD.filter(p=>(PFIL.cat==="all"||p.cat===PFIL.cat)&&(!q||[p.name,p.name_hi,p.type,p.code,p.brand].join(" ").toLowerCase().includes(q)));
-  const hasRS=PRD.some(p=>p.src==="rs-catalogue"), chk=PRD.filter(p=>p.checkNote).length;
+  const hasLT=PRD.some(p=>p.src==="lights-catalogue"), chk=PRD.filter(p=>p.checkNote).length;
   $("#products").innerHTML=`<div class="phead"><div><h1>Products</h1><p>${PRD.length?`${PRD.length} products · ${act} website par dikh rahe`:"Website ke products yahan se badlo."}</p></div><button class="btn solid" data-pnew>+ Naya product</button></div>
   ${PRD.length?"":`<div class="card stack" style="margin-bottom:16px"><b>Online abhi koi product nahi hai.</b><span class="muted">Website ke 12 products (photo, daam, Hindi naam ke saath) ek click mein yahan le aaiye. Phir yahin se badal sakte hain.</span><div><button class="btn dark" id="importBtn">12 products import karo</button></div></div>`}
-  ${PRD.length&&!hasRS?rsCard():""}
-  ${chk?`<div class="msg bad" style="margin-bottom:14px">${chk} RS Lights products chhupe hain kyunki catalogue me unka size/daam saaf nahi tha. Unhe kholo (laal "Check karo" wale), daam theek karo aur "Website par dikhao" tick karke Save karo.</div>`:""}
+  ${PRD.length&&!hasLT?ltCard():""}
+  ${chk?`<div class="msg bad" style="margin-bottom:14px">${chk} Lights products chhupe hain kyunki catalogue me unka size/daam saaf nahi tha. Unhe kholo (laal "Check karo" wale), daam theek karo aur "Website par dikhao" tick karke Save karo.</div>`:""}
   ${PRD.length?`<div class="pfil"><button class="chipb ${PFIL.cat==="all"?"on":""}" data-pcat="all">Sab (${PRD.length})</button>${cats.map(c=>`<button class="chipb ${PFIL.cat===c.id?"on":""}" data-pcat="${esc(c.id)}">${esc(c.name)} (${PRD.filter(p=>p.cat===c.id).length})</button>`).join("")}<input type="search" id="pq" placeholder="Naam ya code se dhoondo" value="${esc(PFIL.q)}"></div>`:""}
   <div class="pgrid">${list.map(p=>`<div class="pc ${p.active===false?"off":""}"><div class="im">${thumbOf(p)?`<img src="${esc(thumbOf(p))}" alt="" loading="lazy">`:""}${p.checkNote?`<span class="pill chk">Check karo</span>`:p.active===false?`<span class="pill">Chhupa hai</span>`:tracked(p)&&p.stock<=0?`<span class="pill tag-out">Stock khatam</span>`:p.tag?`<span class="pill s-new">${esc(p.tag)}</span>`:""}</div>
     <div class="bd"><b>${esc(p.name)}</b><span class="small muted">${esc(p.type)}${p.code?" · Code "+esc(p.code):""}${p.variants&&p.variants.length>1?" · "+p.variants.length+" size":""}</span>${offerOn(p)?`<span class="small" style="color:var(--orange)">Offer: ${esc(offLabel(offerOn(p)))}</span>`:""}<div class="row" style="gap:8px">${p.variants&&p.variants.length>1?`<span class="small muted">se</span>`:""}<b class="num">${rs(showPrice(p))}</b>${p.mrp>showPrice(p)?`<s class="muted small">${rs(p.mrp)}</s>`:""}<span style="flex:1"></span>${tracked(p)?stockPill(p):""}</div></div>
@@ -1185,29 +1185,28 @@ function renderProducts(){
   const ib=$("#importBtn"); if(ib) ib.onclick=importProducts;
   const pq=$("#pq"); if(pq) pq.oninput=()=>{PFIL.q=pq.value;const pos=pq.selectionStart;renderProducts();const n=$("#pq");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
 }
-function rsCard(){
-  return `<div class="card stack" style="margin-bottom:16px" id="rsCard"><h3>RS Lights catalogue ke 135 products jodo</h3>
+function ltCard(){
+  return `<div class="card stack" style="margin-bottom:16px" id="ltCard"><h3>Lights catalogue ke 135 products jodo</h3>
   <span class="muted small">Gate Lights (117) aur Bollard Lights (18), har size ke daam aur specification ke saath, nayi category me judenge. Purane products ko kuch nahi hoga. Jin 10 products ka size/daam catalogue me saaf nahi hai, woh chhupe hue judenge; unhe baad me theek karke dikhana.</span>
-  <div class="grid3"><label class="f">Category ka naam<input type="text" id="rsCat" value="Lights"></label><label class="f">Category (Hindi)<input type="text" id="rsCatHi" value="लाइट"></label>
-    <label class="f">MRP par kitne % kam bechna hai <span class="h">0 = MRP par hi</span><input type="number" min="0" max="90" id="rsPct" value="0"></label></div>
-  <div class="grid3"><label class="f">GST %<input type="number" min="0" max="28" id="rsGst" value="18"></label><label class="f">HSN code<input type="text" id="rsHsn" value="9405"></label>
-    <label class="f">Catalogue ka MRP<select id="rsGstMode"><option value="in">GST mila kar hai</option><option value="extra">GST alag hai (upar se jodo)</option></select></label></div>
-  <label class="row small"><input type="checkbox" id="rsBrand" checked> Product par "Brand: RS Lights" dikhao</label>
-  <div id="rsMsg"></div><div><button class="btn dark" id="rsGo">135 products jodo</button></div></div>`;
+  <div class="grid3"><label class="f">Category ka naam<input type="text" id="ltCat" value="Lights"></label><label class="f">Category (Hindi)<input type="text" id="ltCatHi" value="लाइट"></label>
+    <label class="f">MRP par kitne % kam bechna hai <span class="h">0 = MRP par hi</span><input type="number" min="0" max="90" id="ltPct" value="0"></label></div>
+  <div class="grid3"><label class="f">GST %<input type="number" min="0" max="28" id="ltGst" value="18"></label><label class="f">HSN code<input type="text" id="ltHsn" value="9405"></label>
+    <label class="f">Catalogue ka MRP<select id="ltGstMode"><option value="in">GST mila kar hai</option><option value="extra">GST alag hai (upar se jodo)</option></select></label></div>
+  <div id="ltMsg"></div><div><button class="btn dark" id="ltGo">135 products jodo</button></div></div>`;
 }
-async function importRS(){
-  const b=$("#rsGo"), m=$("#rsMsg"); const name=$("#rsCat").value.trim()||"Lights";
+async function importLT(){
+  const b=$("#ltGo"), m=$("#ltMsg"); const name=$("#ltCat").value.trim()||"Lights";
   const cid=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"lights";
   if(cid==="bags"||cid==="covers"){m.className="msg bad";m.textContent="Ye naam pehle se hai, doosra naam rakhiye.";return}
-  const opt={cat:cid,pct:Number($("#rsPct").value)||0,gst:Number($("#rsGst").value)||0,hsn:$("#rsHsn").value.trim(),gstExtra:$("#rsGstMode").value==="extra",brand:$("#rsBrand").checked};
+  const opt={cat:cid,pct:Number($("#ltPct").value)||0,gst:Number($("#ltGst").value)||0,hsn:$("#ltHsn").value.trim(),gstExtra:$("#ltGstMode").value==="extra"};
   if(opt.pct<0||opt.pct>=90){m.className="msg bad";m.textContent="% 0 se 89 ke beech rakhiye.";return}
   b.disabled=true;b.textContent="Jud raha hai...";
   try{
-    if(!window.RS_LIGHTS) await loadScript("rs-lights-data.js?v=1");
+    if(!window.LT_ITEMS) await loadScript("lights-data.js?v=1");
     const have=new Set(PRD.map(p=>p.id)), batch=db.batch(); let n=0;
-    window.RS_LIGHTS.forEach((o,i)=>{if(have.has(o.id))return;batch.set(db.collection("store_products").doc(o.id),window.RS_TO_DOC(o,opt,1000+i));n++});
+    window.LT_ITEMS.forEach((o,i)=>{if(have.has(o.id))return;batch.set(db.collection("store_products").doc(o.id),window.LT_TO_DOC(o,opt,1000+i));n++});
     const cats=((SET&&SET.categories)||[]).filter(c=>c.id!==cid);
-    cats.push({id:cid,name,name_hi:$("#rsCatHi").value.trim(),sub:"Gate lights, bollard lights",types:["Gate lights","Bollard lights"],types_hi:["गेट लाइट","बोलार्ड लाइट"]});
+    cats.push({id:cid,name,name_hi:$("#ltCatHi").value.trim(),sub:"Gate lights, bollard lights",types:["Gate lights","Bollard lights"],types_hi:["गेट लाइट","बोलार्ड लाइट"]});
     batch.set(db.collection("store_settings").doc("main"),SET?{categories:cats}:{...settingsFromFile(),categories:cats},{merge:true});
     await batch.commit(); toast(n+" products jud gaye");
   }catch(e){m.className="msg bad";m.textContent=errText(e);b.disabled=false;b.textContent="135 products jodo"}
@@ -1284,7 +1283,7 @@ function renderEdit(){
       <label class="f">List mein number <span class="h">chhota number = pehle</span><input type="number" id="eOrder" value="${p.order??0}"></label></div>
     <div class="grid2"><label class="f">Brand <span class="h">khaali = nahi dikhega</span><input type="text" id="eBrand" value="${esc(p.brand||"")}"></label><label class="f">Model / code <span class="h">jaise 201</span><input type="text" id="eCode" value="${esc(p.code||"")}"></label></div>
     <label class="row small"><input type="checkbox" id="eActive" ${p.active!==false?"checked":""}> Website par dikhao</label>
-    <label class="row small"><input type="checkbox" id="eNoSync" ${p.noSync?"checked":""}> Calculator app ke stock se mat jodo (bahar se aane wala maal, jaise RS Lights)</label>
+    <label class="row small"><input type="checkbox" id="eNoSync" ${p.noSync?"checked":""}> Calculator app ke stock se mat jodo (bahar se aane wala maal, jaise Lights)</label>
     ${p.checkNote?`<div class="msg bad">Check karo: ${esc(p.checkNote)}</div>`:""}</div>
   <div class="card stack"><h3>Har size ka alag daam</h3><span class="muted small">Har size ki ek line. Size bharoge to upar wala daam apne aap sabse saste size ka ho jayega. Size naam khaali ho to "Dia × Height" ban jayega. Saare daam GST mila kar.</span>
     <div class="stack" id="eVars">${(p.variants||[]).map((v,i)=>`<div class="vrow"><label class="f">Size naam<input type="text" data-vs="${i}" value="${esc(v.s||"")}"></label><label class="f">Dia<input type="text" data-vd="${i}" value="${esc(v.dia||"")}"></label><label class="f">Height<input type="text" data-vh="${i}" value="${esc(v.h||"")}"></label><label class="f">MRP ₹<input type="number" min="0" data-vm="${i}" value="${v.mrp||""}"></label><label class="f">Bechne ka ₹<input type="number" min="0" data-vp="${i}" value="${v.price||""}"></label><button class="btn sm danger" data-vdel="${i}">Hatao</button></div>`).join("")}</div>
@@ -1477,7 +1476,7 @@ document.addEventListener("click",async e=>{
   if(el.id==="eVarAdd"){readEdit();ED.variants=ED.variants||[];ED.variants.push({s:"",dia:"",h:"",mrp:0,price:0});renderEdit();return}
   if(el.dataset.vdel!==undefined){readEdit();ED.variants.splice(+el.dataset.vdel,1);renderEdit();return}
   if(el.dataset.pcat!==undefined){PFIL.cat=el.dataset.pcat;renderProducts();return}
-  if(el.id==="rsGo"){importRS();return}
+  if(el.id==="ltGo"){importLT();return}
   if(el.id==="catAdd"){readSettings();SDRAFT.categories=SDRAFT.categories||[];SDRAFT.categories.push({id:"",name:"",name_hi:"",types:[],types_hi:[]});renderSettings(true);return}
   if(el.dataset.catdel!==undefined){readSettings();SDRAFT.categories.splice(+el.dataset.catdel,1);renderSettings(true);return}
   if(el.id==="coAdd"){readSettings();SDRAFT.catOffers=SDRAFT.catOffers||[];SDRAFT.catOffers.push({cat:CATS(SDRAFT)[0].id,type:"pct",value:10,until:"",text:""});renderSettings(true);return}
