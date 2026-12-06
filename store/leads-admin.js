@@ -1,4 +1,4 @@
-/* Leads screen (admin panel). Lead list comes from leads-data.js (public business contacts).
+/* Leads screen (admin panel). The lead list is read from the locked file leads-data.enc.json after login.
    Status, notes, follow-up dates and order value are private: Firestore users/{uid}/store_leads/{leadId}. */
 (function(){
 let DATA=[],LOCK="wait";/* wait | nokey | bad | ok */
