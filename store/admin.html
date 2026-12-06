@@ -431,6 +431,22 @@ details.wam .menu a small{display:block;color:var(--muted);font-size:12px}
   #printArea{display:block!important}
   .slip{page-break-inside:avoid}
 }
+
+/* leads */
+.lkpis{grid-template-columns:repeat(5,1fr)}@media (max-width:1050px){.lkpis{grid-template-columns:repeat(2,1fr)}}
+.kpi.lk{text-align:left;cursor:pointer;font:inherit;color:inherit}.kpi.lk.on{outline:2px solid var(--orange)}
+.lbulk{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--tile);border-radius:10px;padding:10px 12px;margin-bottom:10px;position:sticky;top:8px;z-index:5}.lbulk.on{display:flex}
+.ltbl input[type=checkbox],#lAll{width:18px;height:18px}
+.ltbl .lnote{width:100%;margin-top:6px;font-size:12.5px;padding:5px 8px;border:1px dashed var(--line);border-radius:6px;background:transparent}
+.ltbl .lsel,.ltbl .ldate,.ltbl .lamt{font-size:13px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);max-width:150px}.ltbl .lamt{display:block;margin-top:6px;width:110px}
+.ltbl tr.ldue td{background:rgba(255,77,26,.06)}
+.lbulk select{width:auto;min-width:150px;padding:6px 8px;font-size:13px}
+.lwrap{overflow-x:auto}.ltbl .lname{min-width:230px}.ltbl .lsel{min-width:132px}
+.lacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.ltbl .lph{min-width:250px}
+@media (max-width:820px){.tbl.resp.ltbl td.lname{display:block}.ltbl .lsel,.ltbl .ldate{max-width:170px}}
+.lq{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.lqb{background:var(--surface);border-radius:16px;padding:22px;max-width:460px;width:100%;text-align:center}.lqb h2{margin:6px 0}
+.lqb .wa-go{width:100%;padding:14px;font-size:16px;background:#1E9E55;border-color:#1E9E55;color:#fff}
 </style>
 </head>
 <body>
@@ -470,6 +486,7 @@ details.wam .menu a small{display:block;color:var(--muted);font-size:12px}
       <span class="sp"></span>
       <select class="langsel" data-lang aria-label="Language" style="background:#222;color:#F6F2EA;border-color:#333!important;padding:7px 6px!important"></select>
       <a class="ib" href="./" target="_blank" rel="noopener" aria-label="Website dekho"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg></a>
+      <button class="ib" data-go="leads" aria-label="Leads"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></button>
       <button class="ib" data-go="stock" aria-label="Stock"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></button>
       <button class="ib" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
@@ -495,6 +512,7 @@ details.wam .menu a small{display:block;color:var(--muted);font-size:12px}
         <div id="olist"></div>
       </section>
       <section id="customers" class="hide"></section>
+      <section id="leads" class="hide"></section>
       <section id="products" class="hide"></section>
       <section id="stock" class="hide"></section>
       <section id="pedit" class="hide"></section>
@@ -509,6 +527,7 @@ details.wam .menu a small{display:block;color:var(--muted);font-size:12px}
 <div id="printArea"></div>
 
 <script src="store-data.js"></script>
+<script src="leads-data.js"></script>
 <script>
 const CFG={apiKey:"AIzaSyDs02UCwfUIYyhcenCaA6QJSiN78ZJeSf0",authDomain:"aspire-app-9e294.firebaseapp.com",projectId:"aspire-app-9e294",storageBucket:"aspire-app-9e294.firebasestorage.app",messagingSenderId:"985120268812",appId:"1:985120268812:web:d9a10823c13fd6487d8429"};
 const $=s=>document.querySelector(s);
@@ -764,6 +783,7 @@ const I18P=[
 const IC={
   dash:'<path d="M3 13h8V3H3z"/><path d="M13 21h8V11h-8z"/><path d="M3 21h8v-6H3z"/><path d="M13 9h8V3h-8z"/>',
   orders:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  leads:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
   customers:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
   products:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
   stock:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
@@ -779,12 +799,12 @@ const IC={
   dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>'
 };
 const svg=(k,cls="")=>`<svg viewBox="0 0 24 24" class="${cls}">${IC[k]}</svg>`;
-const PAGES=[["dash","Dashboard"],["orders","Orders"],["customers","Customers"],["products","Products"],["stock","Stock"],["settings","Settings"]];
+const PAGES=[["dash","Dashboard"],["orders","Orders"],["customers","Customers"],["leads","Leads"],["products","Products"],["stock","Stock"],["settings","Settings"]];
 const BNAV=[["dash","Home"],["orders","Orders"],["products","Products"],["customers","Customers"],["settings","Settings"]];
 function drawNav(){
   const n=ORD.filter(o=>o.status==="new").length, low=stockAlerts().length;
-  const cnt=k=>k==="orders"&&n?`<span class="cnt">${n}</span>`:k==="stock"&&low?`<span class="cnt">${low}</span>`:"";
-  const G=[["Overview",["dash"]],["Bikri",["orders","customers"]],["Catalog",["products","stock"]],["System",["settings"]]];
+  const cnt=k=>k==="orders"&&n?`<span class="cnt">${n}</span>`:k==="stock"&&low?`<span class="cnt">${low}</span>`:k==="leads"&&window.leadsDue&&leadsDue()?`<span class="cnt">${leadsDue()}</span>`:"";
+  const G=[["Overview",["dash"]],["Bikri",["orders","customers","leads"]],["Catalog",["products","stock"]],["System",["settings"]]];
   $("#sideNav").innerHTML=G.map(([g,ks])=>`<div class="sgl">${g}</div>`+ks.map(k=>{const l=PAGES.find(p=>p[0]===k)[1];return `<button class="nav ${PAGE===k||(k==="products"&&PAGE==="pedit")?"on":""}" data-go="${k}">${svg(k)}${l}${cnt(k)}</button>`}).join("")).join("");
   $("#tbTitle").textContent=(PAGES.find(p=>p[0]===(PAGE==="pedit"?"products":PAGE))||["","Dashboard"])[1];
   $("#bellBtn").innerHTML=`${svg("bell")}${n?`<span class="cnt">${n}</span>`:""}`;
@@ -819,7 +839,7 @@ $("#lForgot").onclick=async()=>{const m=$("#lMsg");const em=$("#lEmail").value.t
   try{await auth.sendPasswordResetEmail(em);m.className="msg ok";m.textContent="Password badalne ka link "+em+" par bhej diya."}catch(e){m.className="msg bad";m.textContent=errText(e)}};
 
 /* ---------- routing ---------- */
-const SECTIONS=["dash","orders","customers","products","stock","pedit","settings"];
+const SECTIONS=["dash","orders","customers","leads","products","stock","pedit","settings"];
 function go(n){
   if(!SECTIONS.includes(n)||n==="pedit") n=n==="pedit"?"products":"dash";
   PAGE=n; SECTIONS.forEach(x=>$("#"+x).classList.toggle("hide",x!==n));
@@ -827,10 +847,11 @@ function go(n){
   renderPage(); drawNav(); scrollTo(0,0);
 }
 function renderPage(){
-  if(PAGE==="dash")renderDash(); if(PAGE==="orders")renderOrders(); if(PAGE==="customers")renderCustomers();
+  if(PAGE==="dash")renderDash(); if(PAGE==="orders")renderOrders(); if(PAGE==="customers")renderCustomers(); if(PAGE==="leads"&&window.renderLeads)renderLeads();
   if(PAGE==="products")renderProducts(); if(PAGE==="stock")renderStock(); if(PAGE==="settings"&&!settingsDirty)renderSettings();
 }
 function startData(){
+  if(window.leadsStart)leadsStart();
   unsub.push(db.collection("store_orders").orderBy("createdAt","desc").limit(1000).onSnapshot(s=>{
     ORD=s.docs.map(d=>({...d.data(),_id:d.id}));
     const fresh=ORD.filter(o=>!seenIds.has(o._id)); ORD.forEach(o=>seenIds.add(o._id));
@@ -1588,5 +1609,6 @@ async function saveSettings(){
 }
 trNode(document.body);
 </script>
+<script src="leads-admin.js"></script>
 </body>
 </html>
