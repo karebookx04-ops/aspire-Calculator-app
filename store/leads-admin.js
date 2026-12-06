@@ -1,7 +1,17 @@
 /* Leads screen (admin panel). Lead list comes from leads-data.js (public business contacts).
    Status, notes, follow-up dates and order value are private: Firestore users/{uid}/store_leads/{leadId}. */
 (function(){
-const L=()=>window.ASPIRE_LEADS||[];
+let DATA=[],LOCK="wait";/* wait | nokey | bad | ok */
+const L=()=>DATA;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const cfg=()=>db.collection("users").doc(user.uid).collection("store_cfg").doc("leads");
+async function unlock(k){
+  try{const r=await fetch("leads-data.enc.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("file");const f=await r.json();
+    const key=await crypto.subtle.importKey("raw",b64(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4)),"AES-GCM",false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(f.iv)},key,b64(f.ct));
+    DATA=JSON.parse(new TextDecoder().decode(pt));LOCK="ok"}
+  catch(e){DATA=[];LOCK=e&&e.message==="file"?"wait":"bad"}
+  if(PAGE==="leads")renderLeads();drawNav()}
 const LST=[["new","Naya"],["msg","Message bheja"],["call","Baat hui"],["rate","Rate bheja"],["sample","Sample diya"],["order","Order mila"],["later","Baad mein"],["no","Nahi"]];
 const LNEXT={msg:2,rate:2,sample:3,later:7,call:2};
 const LCOL={new:"tag-ok",msg:"s-confirmed",call:"s-confirmed",rate:"tag-low",sample:"tag-low",order:"s-delivered",later:"",no:"tag-out"};
@@ -20,6 +30,21 @@ const waText=l=>tpl("wa").replace("{line}",WAL[kindOf(l)]);
 const emText=l=>tpl("em").replace("{line}",EML[kindOf(l)]);
 const mob=l=>{for(const p of String(l.phone||"").split(",")){let d=p.replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===10&&"6789".includes(d[0]))return d}return ""};
 const mail=l=>/^[^\s@()]+@[^\s@()]+\.[^\s@()]+$/.test(String(l.email||"").trim())?l.email.trim():"";
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0}})();
+function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const u16=n=>[n&255,n>>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+  files.forEach(([name,text])=>{const nb=te.encode(name),d=te.encode(text),crc=CRC(d),h=[...u32(0x04034b50),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(33),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)];
+    parts.push(new Uint8Array(h),nb,d);cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(33),...u32(crc),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=h.length+nb.length+d.length});
+  const cs=cen.reduce((a,b)=>a+b.length,0);return new Blob([...parts,...cen,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function xlsx(rows,widths){const x=s=>String(s??"").replace(/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD]/g,"").replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+  const colN=i=>{let s="";i++;while(i){s=String.fromCharCode(65+(i-1)%26)+s;i=Math.floor((i-1)/26)}return s};
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>typeof v==="number"?`<c r="${colN(ci)}${ri+1}"${ri?"":' s="1"'}><v>${v}</v></c>`:`<c r="${colN(ci)}${ri+1}" t="inlineStr"${ri?"":' s="1"'}><is><t xml:space="preserve">${x(v)}</t></is></c>`).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${colN(rows[0].length-1)}${rows.length}"/></worksheet>`;
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ["xl/workbook.xml",H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Leads" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ["xl/_rels/workbook.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ["xl/styles.xml",H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF111111"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>'],
+   ["xl/worksheets/sheet1.xml",sheet]])}
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const stOf=l=>(ST[l.id]&&ST[l.id].st)||"new";
@@ -29,9 +54,12 @@ const col=()=>db.collection("users").doc(user.uid).collection("store_leads");
 function save(id,patch){ST[id]={...(ST[id]||{}),...patch,at:Date.now()};return col().doc(id).set(ST[id],{merge:true}).catch(e=>toast(errText(e)))}
 function setSt(id,st){const p={st};if(LNEXT[st])p.next=addDays(LNEXT[st]);if(st==="order"||st==="no")p.next="";return save(id,p)}
 window.leadsStart=function(){
-  if(started||!user)return;started=true;
+  if(started||!user)return;started=true;LOCK="wait";DATA=[];
+  let pend="";try{pend=sessionStorage.getItem("aspire_leadkey")||""}catch(e){}
+  if(pend){cfg().set({k:pend,at:Date.now()}).then(()=>{try{sessionStorage.removeItem("aspire_leadkey")}catch(e){}toast("Leads ki chaabi save ho gayi")}).catch(e=>toast(errText(e)))}
+  unsub.push(cfg().onSnapshot(d=>{const k=d.exists&&d.data().k;if(k)unlock(k);else{LOCK="nokey";DATA=[];if(PAGE==="leads")renderLeads()}},()=>{LOCK="nokey";if(PAGE==="leads")renderLeads()}));
   unsub.push(col().onSnapshot(s=>{ST={};s.docs.forEach(d=>ST[d.id]=d.data());if(PAGE==="leads")renderLeads();drawNav()},e=>{started=false;const el=$("#leadMsg");if(el)el.innerHTML=`<div class="msg bad">${esc(errText(e))}</div>`}));
-  unsub.push(()=>{started=false;ST={};SEL.clear()});
+  unsub.push(()=>{started=false;ST={};SEL.clear();DATA=[];LOCK="wait"});
 };
 function list(){const q=F.q.trim().toLowerCase();
   return L().filter(l=>(F.type==="all"||l.type===F.type)&&(F.city==="all"||l.city===F.city)
@@ -41,12 +69,13 @@ function list(){const q=F.q.trim().toLowerCase();
 const latest=()=>L().reduce((m,l)=>l.added>m?l.added:m,"");
 window.renderLeads=function(){
   leadsStart();
+  if(LOCK!=="ok"){$("#leads").innerHTML=`<div class="phead"><div><h1>Leads</h1><p>Buyers ki list sirf aapke admin login mein khulti hai.</p></div></div><div class="card"><div class="empty">${LOCK==="wait"?"List khul rahi hai...":LOCK==="bad"?"Chaabi galat hai. Claude ka bheja hua naya chaabi wala link ek baar kholo.":"Is login mein Leads ki chaabi nahi hai. Claude ka bheja hua chaabi wala link ek baar kholo, phir list hamesha yahin khulegi."}</div></div>`;return}
   const all=L(),rows=list(),types=[...new Set(all.map(l=>l.type))],cities=[...new Set(all.map(l=>l.city))].sort();
   const cnt=k=>all.filter(l=>stOf(l)===k).length,ordAmt=all.reduce((x,l)=>x+(stOf(l)==="order"?Number(ST[l.id].amt)||0:0),0);
   const selIn=rows.filter(l=>SEL.has(l.id)),nWa=selIn.filter(mob).length,nEm=selIn.filter(mail).length;
   const kpi=(f,l,b,d)=>`<button class="kpi lk ${F.st===f?"on":""}" data-lf="${f}"><span class="l">${l}</span><b>${b}</b>${d?`<span class="d">${d}</span>`:""}</button>`;
   $("#leads").innerHTML=`<div class="phead"><div><h1>Leads</h1><p>Delhi NCR ke buyers ki list. Roz naye naam judte hain. Chuno aur ek saath WhatsApp ya email bhejo.</p></div>
-    <div class="row" style="gap:8px"><button class="btn" id="lMsgBtn">Message badlo</button><button class="btn" id="lXls">${svg("dl")}Excel download</button></div></div>
+    <div class="row" style="gap:8px"><button class="btn" id="lMsgBtn">Message badlo</button><button class="btn" id="lXls">${svg("dl")}Excel download${selIn.length?` (${selIn.length} chune)`:rows.length<all.length?` (${rows.length})`:""}</button></div></div>
   <div id="leadMsg"></div>
   <div class="kpis lkpis">${kpi("all","Kul leads",all.length)}${kpi("fresh","Naye aaye",all.filter(l=>l.added===latest()).length,latest())}${kpi("due","Aaj follow-up",all.filter(due).length)}${kpi("rate","Rate bheja",cnt("rate"))}${kpi("order","Order mile",cnt("order"),ordAmt?rs(ordAmt):"")}</div>
   ${showMsg?`<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>Message badlo</h2><button class="btn sm" id="lTplReset">Purana wapas</button></div>
@@ -108,7 +137,10 @@ function bind(rows,selIn){
   $("#lMsgBtn").onclick=()=>{showMsg=!showMsg;renderLeads()};
   if(showMsg){$("#lTplSave").onclick=()=>{localStorage.setItem("aspire_lead_tpl",JSON.stringify({wa:$("#lTwa").value,sub:$("#lTsub").value,em:$("#lTem").value}));showMsg=false;toast("Message save hua");renderLeads()};
     $("#lTplReset").onclick=()=>{localStorage.removeItem("aspire_lead_tpl");toast("Purana message wapas");renderLeads()}}
-  $("#lXls").onclick=()=>{downloadCSV(`aspire-leads-${today()}.csv`,[["Naam","Type","Sheher","Address","Phone","Email","Website","Status","Agli tareekh","Note","Order Rs","List mein aaya"],...list().map(l=>{const s=ST[l.id]||{};return [l.name,l.type,l.city,l.addr,l.phone,l.email,l.web,stName(stOf(l)),s.next||"",s.note||"",s.amt||"",l.added]})]);toast("Leads list download hui")};
+  $("#lXls").onclick=()=>{const src=selIn.length?selIn:list();if(!src.length){toast("Download ke liye koi naam nahi");return}
+    const rows=[["Naam","Type","Sheher","Address","Phone","Email","Website","Status","Agli tareekh","Note","Order Rs","List mein aaya"],...src.map(l=>{const s=ST[l.id]||{};return [l.name,l.type,l.city,l.addr||"",l.phone||"",l.email||"",l.web||"",stName(stOf(l)),s.next||"",s.note||"",s.amt?Number(s.amt):"",l.added]})];
+    const u=URL.createObjectURL(xlsx(rows,[32,16,12,48,24,32,30,15,13,30,10,13])),a=document.createElement("a");a.href=u;a.download=`aspire-leads-${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+    toast(`${src.length} naam Excel mein download hue`)};
   $("#lAllBtn").onclick=()=>{const allSel=rows.length&&selIn.length===rows.length;rows.forEach(l=>allSel?SEL.delete(l.id):SEL.add(l.id));renderLeads()};
   $("#lbSt").onchange=e=>{const v=e.target.value;if(!v)return;selIn.forEach(l=>setSt(l.id,v));toast(`${selIn.length} ka status: ${stName(v)}`);SEL.clear();renderLeads()};
   $("#lbWa").onclick=()=>{QUEUE={items:selIn.filter(mob),i:0};renderLeads()};
@@ -127,4 +159,6 @@ function bind(rows,selIn){
     const g=$("#lqGo");if(g)g.onclick=()=>step(true);const s=$("#lqSkip");if(s)s.onclick=()=>step(false)}
 }
 window.leadsDue=()=>L().filter(due).length;
+addEventListener("hashchange",()=>{const m=/leadkey=([A-Za-z0-9_-]{40,50})/.exec(location.hash);if(!m)return;history.replaceState(null,"","#leads");
+  if(user){cfg().set({k:m[1],at:Date.now()}).then(()=>toast("Leads ki chaabi save ho gayi")).catch(e=>toast(errText(e)));go("leads")}else{try{sessionStorage.setItem("aspire_leadkey",m[1])}catch(e){}}});
 })();

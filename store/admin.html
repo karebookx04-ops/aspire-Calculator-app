@@ -527,7 +527,7 @@ details.wam .menu a small{display:block;color:var(--muted);font-size:12px}
 <div id="printArea"></div>
 
 <script src="store-data.js"></script>
-<script src="leads-data.js"></script>
+<script>(function(){var m=/leadkey=([A-Za-z0-9_-]{40,50})/.exec(location.hash);if(m){try{sessionStorage.setItem("aspire_leadkey",m[1])}catch(e){}history.replaceState(null,"","#leads")}})();</script>
 <script>
 const CFG={apiKey:"AIzaSyDs02UCwfUIYyhcenCaA6QJSiN78ZJeSf0",authDomain:"aspire-app-9e294.firebaseapp.com",projectId:"aspire-app-9e294",storageBucket:"aspire-app-9e294.firebasestorage.app",messagingSenderId:"985120268812",appId:"1:985120268812:web:d9a10823c13fd6487d8429"};
 const $=s=>document.querySelector(s);
