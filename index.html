@@ -249,6 +249,13 @@ table.cnt td input{max-width:110px}
 .mr-list{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
 .mr-o{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);cursor:pointer}.mr-o.dup{opacity:.55}.mr-o input{width:18px;height:18px;flex:none;margin-top:2px}
 .mr-o .m{flex:1;min-width:0}.mr-o .m b{display:block;font-size:.92rem}.mr-o .m small{color:var(--muted);font-size:.78rem}.mr-o .p{font-weight:800;white-space:nowrap}
+.mr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}.mr-row .mr-open{margin:0}@media(max-width:640px){.mr-row{grid-template-columns:1fr}}
+.mr-chk{display:flex;gap:8px;align-items:center;font-size:.88rem;font-weight:600}.mr-chk input{width:18px;height:18px}
+#v-actual.rp-on > .kpis,#v-actual.rp-on > .dash:not(.chart),#v-actual.rp-on > .card:not(.rp){display:none!important}
+.rp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}@media(max-width:900px){.rp-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.rp-t{text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-family:var(--f-body);min-width:0}.rp-t:hover{border-color:var(--accent)}
+.rp-t small{display:block;color:var(--muted);font-size:.76rem}.rp-t b{display:block;font:800 1.3rem var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-t b.txt{font-size:1.05rem}.rp-t b.pos{color:var(--good)}.rp-t i{font-style:normal;font-weight:700;font-size:.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rp-det{margin-bottom:16px}.rp-tb tr.tot td{font-weight:800}.mr-open.ex{border-color:var(--line);background:var(--surface)}
 .mr-sum{display:flex;justify-content:space-between;font-weight:700}
 .qrow button b{color:var(--accent);margin-right:4px}
 .qrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.62fr) minmax(0,.62fr)}
@@ -669,7 +676,7 @@ img{max-width:100%}
       <a href="#stock" data-v="stock" data-i="▦">Stock</a>
       <a href="#khata" data-v="khata" data-i="☰">Khata</a>
       <a href="#bill" data-v="bill" data-i="▤">Bills</a>
-      <a href="#actual" data-v="actual" data-i="∑">Calculator</a>
+      <a href="#actual" data-v="actual" data-i="∑">Report</a>
       <a href="#more" data-v="more" data-i="⚙">Settings</a>
       <a class="adv" href="#products" data-v="products">Products</a>
       <a class="adv" href="#dashboard" data-v="dashboard">Daam checker</a>
@@ -3883,8 +3890,8 @@ var qrcode = function() {
   function fd(s){ if(!s) return "—"; var p=s.split("-"); return (+p[2])+" "+MON[+p[1]-1]+" "+p[0].slice(2); }
   function key(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g," "); }
 
-  var COLS=["parties","purchases","payments","sales","adjustments","trash","backups","invoices","orders"];
-  var D={parties:[],purchases:[],payments:[],sales:[],adjustments:[],trash:[],backups:[],invoices:[],orders:[]}, got={}, db=null, dl=null;
+  var COLS=["parties","purchases","payments","sales","adjustments","trash","backups","invoices","orders","expenses"];
+  var D={parties:[],purchases:[],payments:[],sales:[],adjustments:[],trash:[],backups:[],invoices:[],orders:[],expenses:[]}, got={}, db=null, dl=null;
   var ADV=false; try{ ADV=localStorage.getItem("aspire_adv")==="1"; }catch(e){} if(ADV) document.documentElement.setAttribute("data-adv","1");
   var type=ADV?"purchase":"payment", sel=null, dead=false;
 
@@ -4157,7 +4164,7 @@ var qrcode = function() {
   });
 
   // ---------- delete safety: bin, backups, stock count ----------
-  var DATA=["parties","purchases","payments","sales","adjustments"];
+  var DATA=["parties","purchases","payments","sales","adjustments","expenses"];
   function toast(t,l,fn){ if(window.aspToast) window.aspToast(t,l,fn); }
   function strip(o){ var c={}; Object.keys(o).forEach(function(k){ if(k!=="id") c[k]=o[k]; }); return c; }
   function find(col,id){ var a=D[col]||[]; for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
@@ -4166,6 +4173,7 @@ var qrcode = function() {
     if(col==="purchases") return "Maal aaya: "+pname(o.partyId)+" · "+o.product+" · "+n(o.qty)+" × "+inr(o.rate);
     if(col==="sales") return "Sale: "+pname(o.partyId)+" · "+o.product+" · "+n(o.qty)+" pcs · "+inr(o.amount);
     if(col==="payments") return "Payment: "+pname(o.partyId)+" · "+inr(o.amount);
+    if(col==="expenses") return "Kharcha: "+exName(o.cat)+" · "+inr(o.amount);
     return "Stock ginti: "+o.product+" · "+(n(o.qty)>0?"+":"")+n(o.qty)+" pcs";
   }
   function softDelete(col,id,quiet){
@@ -4203,7 +4211,7 @@ var qrcode = function() {
   function applySnapshot(s){
     var jobs=[];
     DATA.forEach(function(c){
-      var want={}; (s[c]||[]).forEach(function(o){ if(o&&o.id) want[o.id]=o; });
+      if(!(c in s)) return; var want={}; (s[c]||[]).forEach(function(o){ if(o&&o.id) want[o.id]=o; });
       D[c].forEach(function(o){ if(!want[o.id]) jobs.push(function(){ return db.collection(c).doc(o.id).delete(); }); });
       Object.keys(want).forEach(function(id){ jobs.push(function(){ return db.collection(c).doc(id).set(strip(want[id])); }); });
     });
@@ -4531,14 +4539,14 @@ var qrcode = function() {
     D.purchases.forEach(function(x){ var a=agg[mkey(x.date)]; if(!a) return; a.buy+=pTotal(x); a.nb++; });
     var A=agg[cur], HR=null;
     if(!ADV){ HR=aRange("h"); A={sale:0,prof:0,ns:0,pcs:0,unk:0}; var cu=$("h-period").value==="cust"; $("h-cust").hidden=!cu; $("h-cust").style.display=cu?"flex":"none";
-      D.sales.forEach(function(x){ var dd=String(x.date||""); if(dd<HR[0]||dd>HR[1]) return; var r=saleProfit(x,info); A.sale+=n(x.amount); A.prof+=r.p; A.ns++; A.pcs+=n(x.qty); if(!r.known) A.unk++; }); }
+      D.sales.forEach(function(x){ var dd=String(x.date||""); if(dd<HR[0]||dd>HR[1]) return; var r=saleProfit(x,info); A.sale+=n(x.amount); A.prof+=r.p; A.ns++; A.pcs+=n(x.qty); if(!r.known) A.unk++; }); A.exp=exSum(HR); A.prof-=A.exp; }
     hRange=HR;
     $("h-empty").hidden=!!(D.sales.length||D.purchases.length||D.payments.length);
-    var NOW=agg[ms[5]]; if($("r-sale")){ $("r-sale").textContent=inr(NOW.sale); var rp=$("r-prof"); rp.textContent=inr(NOW.prof); rp.style.color=NOW.prof<0?"var(--bad)":""; }
+    var NOW=agg[ms[5]]; NOW.prof-=exSum([ms[5]+"-01",ms[5]+"-31"]); if($("r-sale")){ $("r-sale").textContent=inr(NOW.sale); var rp=$("r-prof"); rp.textContent=inr(NOW.prof); rp.style.color=NOW.prof<0?"var(--bad)":""; }
     $("h-sale").textContent=inr(A.sale); $("h-sale-s").textContent=A.ns? A.ns+" sale · "+A.pcs+" pcs" : (ADV?"is mahine koi sale nahi":"is dauran koi sale nahi");
 
     var pe=$("h-prof"); pe.textContent=inr(A.prof); pe.className="v "+(A.prof<0?"red":(A.prof>0?"grn":""));
-    $("h-prof-s").textContent=A.unk? A.unk+" sale ka kharid rate nahi mila, munafa zyada dikh sakta hai" : "GST, fees aur maal ka rate ghata ke";
+    $("h-prof-s").textContent=A.unk? A.unk+" sale ka kharid rate nahi mila, munafa zyada dikh sakta hai" : (A.exp?"GST, fees, maal ka rate aur kharche "+inr(A.exp)+" ghata ke":"GST, fees aur maal ka rate ghata ke");
     // dues
     var owe=0, late=0, dnow=0, dweek=0, dsince="", rows=[];
     D.parties.forEach(function(p){ var s=partyStats(p); if(Math.abs(s.bal)<0.5) return;
@@ -4891,7 +4899,7 @@ var qrcode = function() {
     $("a-sl-t").textContent=SL.length?SL.length+" entry · "+T.pcs+" piece · total "+inr(T.rev):"";
     var bp=0; PL.forEach(function(x){ bp+=n(x.qty); });
     $("a-pl-t").textContent=PL.length?PL.length+" entry · "+bp+" piece · total "+inr(T.buy):"";
-    renderCharts();
+    renderCharts(); try{ renderFin(); }catch(e){}
   }
   ["a-from","a-to"].forEach(function(i){ $(i).addEventListener("change",renderActual); });
   ["h-period","h-from","h-to"].forEach(function(i){ $(i).addEventListener("change",renderHome); });
@@ -4979,7 +4987,7 @@ var qrcode = function() {
       T.rev+=n(s.amount); T.gout+=n(s.amount)-net; T.fees+=n(s.fees); T.cogs+=cg; T.ns++; T.pcs+=n(s.qty);
       var id=saleCh(s), c=C[id]||(C[id]={id:id,n:0,pcs:0,rev:0,fees:0,prof:0}); c.n++; c.pcs+=n(s.qty); c.rev+=n(s.amount); c.fees+=n(s.fees); c.prof+=pr;
       var k=key(s.product); if(k){ var x=P[k]||(P[k]={name:String(s.product).trim(),pcs:0,rev:0,prof:0}); x.pcs+=n(s.qty); x.rev+=n(s.amount); x.prof+=pr; } });
-    T.net=T.rev-T.gout; T.prof=T.net-T.fees-T.cogs; T.ch=C; T.prods=Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.prof-a.prof; });
+    T.net=T.rev-T.gout; T.exp=exSum(R); T.prof=T.net-T.fees-T.cogs-T.exp; T.ch=C; T.prods=Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.prof-a.prof; });
     return T;
   }
   function chLabel(id){ return id==="other"?T2("Doosre","Others"):chName(id); }
@@ -5045,10 +5053,10 @@ var qrcode = function() {
     if(pr.length) h.push('<h2>'+E("Paisa lena / dena (aaj tak)","Receivables / payables (as of today)")+'</h2>'+tbl(["Party","",E("Baaki","Balance")],pr));
     return docHtml(E("Business Report","Business Report"),periodText(),h.join(""),E("Ye report aapki entries se bani hai. GST ke numbers andaazan hain, return CA se bharwao.","This report is built from your entries. GST numbers are indicative; file returns through your CA."));
   }
-  function repMsg(){ var T=sumRange(aRange()); return T2((seller.name||"")+" report, "+periodText()+": bikri "+inr(T.rev)+", munafa "+inr(T.prof)+".",(seller.name||"")+" report, "+periodText()+": sales "+inr(T.rev)+", profit "+inr(T.prof)+"."); }
+  function repMsg(){ var T=finCalc(aRange()); T.rev=T.sale-T.ret; return T2((seller.name||"")+" report, "+periodText()+": bikri "+inr(T.rev)+", munafa "+inr(T.prof)+".",(seller.name||"")+" report, "+periodText()+": sales "+inr(T.rev)+", profit "+inr(T.prof)+"."); }
   function repName(){ var R=aRange(); return "aspire-report-"+(R[0]||"all")+"-to-"+(R[1]==="9999"?today():R[1])+".pdf"; }
-  $("a-pdf").addEventListener("click",function(){ pdfGo($("a-pdf"),"Report PDF","Business report",repName(),monthHtml(),false); });
-  $("a-wa").addEventListener("click",function(){ pdfGo($("a-wa"),"WhatsApp","Business report",repName(),monthHtml(),true,repMsg()); });
+  $("a-pdf").addEventListener("click",function(){ pdfGo($("a-pdf"),"Report PDF","Financial report",repName(),finHtml(),false); });
+  $("a-wa").addEventListener("click",function(){ pdfGo($("a-wa"),"WhatsApp","Financial report",repName(),finHtml(),true,repMsg()); });
   window.__aspMonth=monthHtml;
 
   // ----- QR labels + camera scan -----
@@ -5230,11 +5238,12 @@ var qrcode = function() {
     var d=new Date(L[0].at); e.textContent=T2("✓ Roz ka backup apne aap ban raha hai. Aakhri: ","✓ Daily backup is running by itself. Last: ")+fd(iso(d))+", "+pad(d.getHours())+":"+pad(d.getMinutes())+T2(" · "+L.length+" din ke backup rakhe hain"," · "+L.length+" daily backups kept");
   }
   // ---------- v27: staff login, audit log, website store orders ----------
-  var ME={role:"owner",email:"",uid:"",owner:""}, RAW=null, audMute=0, AUD={parties:1,purchases:1,sales:1,payments:1,adjustments:1,invoices:1,orders:1};
+  var ME={role:"owner",email:"",uid:"",owner:""}, RAW=null, audMute=0, AUD={parties:1,purchases:1,sales:1,payments:1,adjustments:1,invoices:1,orders:1,expenses:1};
   function isStaff(){ return ME.role==="staff"; }
   function audTxt(col,d){ d=d||{}; var pn=d.partyId?pname(d.partyId):"";
     if(col==="purchases") return (n(d.qty)<0?"Maal wapas (party ko): ":"Maal kharida: ")+(d.product||"")+" × "+Math.abs(n(d.qty))+" @ "+inr(d.rate)+(pn?" · "+pn:"");
     if(col==="sales") return (n(d.qty)<0?"Maal wapas aaya: ":"Maal becha: ")+(d.product||"")+" × "+Math.abs(n(d.qty))+" · "+inr(Math.abs(n(d.amount)))+(pn?" · "+pn:"")+(d.storeOrder?" · website order":"");
+    if(col==="expenses") return "Kharcha: "+exName(d.cat)+" · "+inr(d.amount);
     if(col==="payments") return "Paisa: "+inr(d.amount)+(pn?" · "+pn:"")+(d.mode?" · "+d.mode:"");
     if(col==="parties") return "Party: "+(d.name||"");
     if(col==="adjustments") return "Stock ginti: "+(d.product||"")+" "+(n(d.qty)>0?"+":"")+n(d.qty);
@@ -5786,7 +5795,7 @@ var qrcode = function() {
   function pcMount(){
     var view=$("v-actual"); if(!view||$("pc-wrap")) return; var head=view.querySelector(".view-head");
     var sw=document.createElement("div"); sw.className="seg pc-sw"; sw.id="pc-sw"; sw.setAttribute("role","group"); sw.setAttribute("aria-label",T2("Calculator chuno","Choose calculator"));
-    sw.innerHTML='<button type="button" data-pcm="real">'+T2("Asli hisaab","Actual numbers")+'</button><button type="button" data-pcm="price">'+T2("Daam nikalo","Selling price")+'</button>';
+    sw.innerHTML='<button type="button" data-pcm="real">'+T2("Report","Report")+'</button><button type="button" data-pcm="price">'+T2("Daam nikalo","Selling price")+'</button>';
     head.parentNode.insertBefore(sw,head);
     var w=document.createElement("div"); w.id="pc-wrap"; w.hidden=true;
     var gs=[0,5,12,18].map(function(g){ return '<button type="button" data-pcg="'+g+'">'+g+'%</button>'; }).join("");
@@ -6118,6 +6127,7 @@ var qrcode = function() {
   function mrRender(){
     var P=mrPlanNow, box=$("mr-res"); if(!box) return; if(!P){ box.innerHTML=""; return; }
     if(P.err){ box.innerHTML='<div class="formmsg err">'+esc(P.err)+'</div>'; return; }
+    if(P.kind==="pay"){ pyRender(P,box); return; } if(P.kind==="ads"){ adRender(P,box); return; }
     var prods=mrProds(), list=P.rows, sale=list.filter(function(o){ return o.kind==="sale"; }), ret=list.filter(function(o){ return o.kind==="ret"||o.kind==="cx"; }), dup=list.filter(function(o){ return o.dup; }).length;
     var unk={}; list.forEach(function(o){ if((!o.prod||o.mapped)&&!o.dup&&o.kind!=="skip"){ var u=unk[o.pk]||(unk[o.pk]={sku:o.sku,title:o.title,n:0,v:o.prod}); u.n++; } });
     var h='<div class="help mr-file">📄 <b>'+esc(P.fname)+'</b> · <select id="mr-ch" aria-label="Marketplace"><option value="">'+T2("Marketplace chuno","Choose marketplace")+'</option>'+[["amazon","Amazon"],["flipkart","Flipkart"],["meesho","Meesho"]].map(function(x){ return '<option value="'+x[0]+'"'+(P.ch===x[0]?" selected":"")+'>'+x[1]+'</option>'; }).join("")+'</select>'+(P.d0?' · '+esc(P.d0===P.d1?P.d0:P.d0+" – "+P.d1):"")+'</div>';
@@ -6169,9 +6179,9 @@ var qrcode = function() {
     if(f.size>25e6){ box.innerHTML='<div class="formmsg err">'+T2("File bahut badi hai (25 MB se zyada). Chhoti date range ki report lo.","File too big (over 25 MB). Download a shorter date range.")+'</div>'; return; }
     if(/\.xls$/i.test(f.name)){ box.innerHTML='<div class="formmsg err">'+T2("Purani .xls file nahi chalti. Excel mein kholo aur \"Save as\" se .xlsx ya .csv banao.","Old .xls files are not supported. Open in Excel and \"Save as\" .xlsx or .csv.")+'</div>'; return; }
     mrRows(f).then(function(sheets){
-      var best=null; sheets.forEach(function(rows){ var hd=mrHeader(rows); if(hd&&(!best||hd.s>best.s||(hd.s===best.s&&rows.length>best.rows.length))) best={s:hd.s,rows:rows}; });
+      var best=null; sheets.forEach(function(rows){ var kd=mrKindOf(rows), hd=kd==="ord"?mrHeader(rows):{s:20}; if(hd&&(!best||hd.s>best.s||(hd.s===best.s&&rows.length>best.rows.length))) best={s:hd.s,rows:rows}; });
       var rows=best?best.rows:(sheets[0]||[]);
-      var go=function(opt){ var P=mrPlan(rows,f.name,opt); P.raw=rows; mrPlanNow=P; mrRender(); };
+      var kd=mrKindOf(rows), go=function(opt){ var P=kd==="pay"?pyPlan(rows,f.name,opt):kd==="ads"?adPlan(rows,f.name,opt):mrPlan(rows,f.name,opt); P.kind=P.kind||"ord"; P.raw=rows; mrPlanNow=P; mrRender(); };
       mrPlanNow={raw:rows}; mrRedo=go; go({});
     }).catch(function(e){ var m=e&&e.message;
       box.innerHTML='<div class="formmsg err">'+(m==="pdf"?T2("PDF se orders padhna pakka nahi hota. Seller panel se wahi report Excel ya CSV mein download karke yahan daalo.","Orders cannot be read reliably from a PDF. Download the same report as Excel or CSV from the seller panel."):m==="nodecomp"?T2("Is browser mein Excel/ZIP nahi khulti. Chrome update karo.","This browser cannot open Excel/ZIP. Update Chrome."):T2("Ye file padh nahi paaye. Seller panel ki report Excel (.xlsx), CSV ya ZIP chuno.","Could not read this file. Choose the report as Excel (.xlsx), CSV or ZIP."))+'</div>'; });
@@ -6185,10 +6195,10 @@ var qrcode = function() {
     D.parties.forEach(function(p){ if(!pid0&&p.kind==="marketplace"&&chOfName(p.name)===ch) pid0=p.id; });
     P.rows.forEach(function(o){ if(o.prod&&o.mapped) maps[o.pk]=o.prod; });
     var ns=0, nr=0, pcs=0;
-    autoBackup(T2("Report upload se pehle","Before report upload")).then(function(){ return pid0||findOrAdd(nm,"marketplace","",now); }).then(function(pid){
+    safeBk(T2("Report upload se pehle","Before report upload")).then(function(){ return pid0||findOrAdd(nm,"marketplace","",now); }).then(function(pid){
       audMute++;
       var jobs=pick.map(function(o){ var ps=psOf(o.prod), q=o.qty*ps, a=r2(mrAmt(o)), r=o.kind!=="sale", d={date:o.date,partyId:pid,product:o.prod,qty:r?-q:q,amount:r?-a:a,fees:r?0:mrFee(o,ch),billNo:o.order,src:"report",mrSku:o.sku||o.title,createdAt:now};
-        if(r){ d.ret=true; nr++; } else ns++; pcs+=r?-q:q;
+        if(r){ d.ret=true; d.rtype=String(o.type||(o.kind==="cx"?"cancel":"")).slice(0,40); nr++; } else ns++; pcs+=r?-q:q;
         return db.collection("sales").doc(o.id).set(d); });
       if(Object.keys(maps).length) jobs.push(db.doc("settings/skumap").set({map:maps},{merge:true}).catch(function(){}));
       return Promise.all(jobs).then(function(){ audMute--; audLog("add","sales",{txt:nm+" report se "+ns+" bikri, "+nr+" wapsi jodi ("+P.fname+")"}); },function(e){ audMute--; throw e; });
@@ -6200,29 +6210,347 @@ var qrcode = function() {
   }
   function mrMount(){
     if($("mr-open")) return; var hq=$("h-quick"), qc=$("q-card"); if(!hq||!qc) return;
-    var ob=document.createElement("button"); ob.type="button"; ob.id="mr-open"; ob.className="mr-open"; ob.innerHTML=T2("⬆ Amazon / Flipkart / Meesho report se entry<small>sales ya return report ki file daalo</small>","⬆ Entries from Amazon / Flipkart / Meesho report<small>upload the sales or returns report file</small>");
+    var ob=document.createElement("button"); ob.type="button"; ob.id="mr-open"; ob.className="mr-open"; ob.innerHTML=T2("⬆ Amazon / Flipkart / Meesho report daalo<small>sales, return, payment ya ads report</small>","⬆ Upload Amazon / Flipkart / Meesho report<small>sales, returns, payment or ads report</small>");
     var hp=$("h-per"); if(hp) hp.parentNode.insertBefore(ob,hp); else hq.parentNode.insertBefore(ob,hq.nextSibling);
     var c=document.createElement("div"); c.className="card"; c.id="mr-card"; c.hidden=true;
     c.innerHTML='<div class="card-h"><h3>'+T2("Report se entry","Entries from report")+'</h3><span><button class="btn ghost sm" type="button" id="mr-x">'+T2("Band karo","Close")+'</button></span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
-      +'<label class="mr-up" for="mr-file"><b>⬆ '+T2("Report file chuno","Choose report file")+'</b><span>'+T2("Amazon / Flipkart / Meesho ki sales ya return report (Excel, CSV ya ZIP). File phone/PC mein hi padhi jaati hai.","Amazon / Flipkart / Meesho sales or returns report (Excel, CSV or ZIP). The file is read on your phone/PC only.")+'</span></label><input type="file" id="mr-file" accept=".xlsx,.csv,.txt,.tsv,.zip,.pdf" class="sr-only">'
+      +'<label class="mr-up" for="mr-file"><b>⬆ '+T2("Report file chuno","Choose report file")+'</b><span>'+T2("Amazon / Flipkart / Meesho ki sales, return, payment ya ads report (Excel, CSV ya ZIP). App khud pehchaan lega kaunsi report hai. File phone/PC mein hi padhi jaati hai.","Amazon / Flipkart / Meesho sales, returns, payment or ads report (Excel, CSV or ZIP). The app finds out which report it is. The file is read on your phone/PC only.")+'</span></label><input type="file" id="mr-file" accept=".xlsx,.csv,.txt,.tsv,.zip,.pdf" class="sr-only">'
       +'<div id="mr-res"></div></div>';
     qc.parentNode.insertBefore(c,qc.nextSibling);
     ob.addEventListener("click",function(){ c.hidden=!c.hidden; if(!c.hidden) c.scrollIntoView({block:"nearest"}); });
     $("mr-file").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f) mrFile(f); e.target.value=""; });
     c.addEventListener("click",function(e){ var t=e.target;
-      if(t.id==="mr-go") mrApply();
+      if(t.id==="mr-go"){ if(mrPlanNow&&mrPlanNow.kind&&mrPlanNow.kind!=="ord") mrApplyOther(); else mrApply(); }
       else if(t.id==="mr-cancel"||t.id==="mr-x"){ mrPlanNow=null; $("mr-res").innerHTML=""; c.hidden=true; }
       else if(t.dataset&&t.dataset.fk&&mrRedo&&mrPlanNow){ mrRedo({ch:mrPlanNow.ch,fkind:t.dataset.fk}); } });
     c.addEventListener("change",function(e){ var t=e.target, P=mrPlanNow; if(!P||!P.rows&&t.id!=="mr-ch") return;
       if(t.id==="mr-ch"&&mrRedo){ mrRedo({ch:t.value,fkind:P.fkind}); return; }
+      if(t.id==="py-pay"||t.id==="ad-date") return;
       if(t.dataset.pk!=null){ P.rows.forEach(function(o){ if(o.pk===t.dataset.pk){ o.prod=t.value; o.mapped=!!t.value; } }); mrRender(); return; }
       if(t.dataset.i!=null){ var o=P.rows[+t.dataset.i]; if(o){ o.on=t.checked; mrRender(); } } });
   }
   function role33(){
     try{ db.doc("settings/skumap").onSnapshot(function(sn){ MRMAP=sn&&sn.exists?((sn.data()||{}).map||{}):{}; },function(){}); }catch(e){}
-    mrMount();
+    mrMount(); exMount(); if(!isStaff()) finMount();
   }
   if(window.aspTest) window.aspTest.v33={plan:function(rows,fn,opt){ return mrPlan(rows,fn,opt); },date:mrDate,kind:mrKind};
+  // ---------- v34: kharche, payment / ads report upload, poori financial report ----------
+  var EXC=[["ads",T2("Ads (promotion)","Ads (promotion)")],["pack",T2("Packing ka saaman","Packing material")],["ship",T2("Courier / shipping","Courier / shipping")],["rent",T2("Kiraya","Rent")],["salary",T2("Salary / majdoori","Salary / wages")],["bill",T2("Bijli / phone / internet","Electricity / phone / internet")],["mkt",T2("Marketplace ke doosre charges","Other marketplace charges")],["other",T2("Doosra kharcha","Other expense")]];
+  function exName(c){ for(var i=0;i<EXC.length;i++) if(EXC[i][0]===c) return EXC[i][1]; return c||T2("Doosra kharcha","Other expense"); }
+  function chOfParty(id){ var p=party(id); if(!p) return "other"; var c=chOfName(p.name); if(c) return c; return key(p.name)===key(DIRECT)||p.kind==="customer"?"direct":"other"; }
+  function chLabel(c){ return c==="direct"?T2("Seedha customer","Direct customer"):c==="other"?T2("Doosre","Others"):chName(c); }
+  // ----- kharcha form (Home) -----
+  function exMount(){
+    if($("ex-open")) return; var mo=$("mr-open"); if(!mo) return;
+    var row=document.createElement("div"); row.className="mr-row"; mo.parentNode.insertBefore(row,mo); row.appendChild(mo);
+    var eb=document.createElement("button"); eb.type="button"; eb.id="ex-open"; eb.className="mr-open ex"; eb.innerHTML=T2("+ Kharcha likho<small>ads, packing, courier, kiraya, salary…</small>","+ Add expense<small>ads, packing, courier, rent, salary…</small>"); row.insertBefore(eb,mo);
+    var c=document.createElement("div"); c.className="card"; c.id="ex-card"; c.hidden=true; var mc=$("mr-card"); mc.parentNode.insertBefore(c,mc);
+    eb.addEventListener("click",function(){ c.hidden=!c.hidden; if(!c.hidden){ exForm(); c.scrollIntoView({block:"nearest"}); } });
+    c.addEventListener("click",function(e){ var t=e.target; if(t.id==="ex-x"){ c.hidden=true; } else if(t.id==="ex-save") exSave(); else if(t.dataset&&t.dataset.exdel) softDelete("expenses",t.dataset.exdel).then(function(){ exForm(true); }); });
+  }
+  function exForm(keep){
+    var c=$("ex-card"); if(!c) return; var old={}; if(keep) ["ex-date","ex-cat","ex-amt","ex-gst","ex-mode","ex-ch","ex-note"].forEach(function(i){ if($(i)) old[i]=$(i).value; });
+    var rec=(D.expenses||[]).slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(String(a.createdAt)<String(b.createdAt)?1:-1); }).slice(0,8);
+    c.innerHTML='<div class="card-h"><h3>'+T2("Kharcha likho","Add expense")+'</h3><span><button class="btn ghost sm" type="button" id="ex-x">'+T2("Band karo","Close")+'</button></span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">'
+      +'<div class="help" style="margin:0">'+T2("Jo bhi paisa business mein kharch hua (maal ke alawa), yahan likho. Ye net munafe se ghat jayega.","Write any money spent on the business (other than stock). It is subtracted from net profit.")+'</div><div class="form-grid">'
+      +f("ex-date",T2("Date","Date"),'<input type="date" id="ex-date" value="'+today()+'">')
+      +f("ex-cat",T2("Kis cheez ka","For what"),'<select id="ex-cat">'+EXC.map(function(x){ return '<option value="'+x[0]+'">'+esc(x[1])+'</option>'; }).join("")+'</select>')
+      +f("ex-amt",T2("Kitna diya ₹ (GST sahit)","Amount paid ₹ (incl. GST)"),'<input type="number" id="ex-amt" min="0" step="any" inputmode="decimal">')
+      +f("ex-gst",T2("GST % (bill par GST ho to, warna 0)","GST % (if the bill has GST, else 0)"),'<select id="ex-gst"><option>0</option><option>5</option><option>12</option><option>18</option><option>28</option></select>')
+      +f("ex-mode",T2("Kaise diya","Paid by"),'<select id="ex-mode"><option>UPI</option><option>Cash</option><option>Bank</option><option value="Marketplace">'+T2("Marketplace ne payout se kaata","Marketplace deducted from payout")+'</option></select>')
+      +f("ex-ch",T2("Kis marketplace ke liye (ho to)","For which marketplace (if any)"),'<select id="ex-ch"><option value="">'+T2("Sab / koi nahi","All / none")+'</option><option value="amazon">Amazon</option><option value="flipkart">Flipkart</option><option value="meesho">Meesho</option></select>')
+      +f("ex-note",T2("Note (ho to)","Note (optional)"),'<input type="text" id="ex-note" maxlength="120">',true)
+      +'</div><div class="btnrow"><button class="btn" type="button" id="ex-save">'+T2("Save karo","Save")+'</button></div><div class="formmsg" id="ex-msg" aria-live="polite"></div>'
+      +(rec.length?'<div class="help" style="margin:0"><b>'+T2("Aakhri kharche","Recent expenses")+'</b></div><div class="mr-list" style="max-height:none">'+rec.map(function(x){ return '<div class="mr-o"><span class="m"><b>'+esc(exName(x.cat))+(x.ch?' · '+esc(chName(x.ch)):'')+'</b><small>'+fd(x.date)+(x.note?' · '+esc(x.note):'')+(x.src==="report"?' · '+T2("report se","from report"):'')+'</small></span><span class="p">'+inr(x.amount)+'</span><button class="btn ghost sm" type="button" data-exdel="'+esc(x.id)+'">'+T2("Hatao","Remove")+'</button></div>'; }).join("")+'</div><div class="help" style="margin:0">'+T2("Hataya hua kharcha \"Deleted items\" mein jata hai, wahan se wapas la sakte ho.","Removed expenses go to \"Deleted items\" and can be brought back.")+'</div>':'')
+      +'</div>';
+    Object.keys(old).forEach(function(i){ if($(i)&&old[i]!=null) $(i).value=old[i]; });
+    if(keep&&$("ex-amt")) $("ex-amt").value="";
+  }
+  function exSave(){
+    var m=$("ex-msg"), a=n($("ex-amt").value), b=$("ex-save"); m.className="formmsg";
+    if(!db||dead){ m.className="formmsg err"; m.textContent=T2("Online save abhi available nahi hai. Page reload karo.","Online save is not available. Reload the page."); return; }
+    if(!(a>0)){ m.className="formmsg err"; m.textContent=T2("Kitna diya, wo likho.","Enter the amount."); $("ex-amt").focus(); return; }
+    var d={date:$("ex-date").value||today(),cat:$("ex-cat").value,amount:r2(a),gst:n($("ex-gst").value),mode:$("ex-mode").value,ch:$("ex-ch").value,note:$("ex-note").value.trim(),createdAt:new Date().toISOString()};
+    b.disabled=true; m.textContent=T2("Save ho raha hai…","Saving…");
+    db.collection("expenses").add(d).then(function(){ exForm(true); var mm=$("ex-msg"); if(mm){ mm.className="formmsg ok"; mm.textContent=T2("✓ "+exName(d.cat)+" "+inr(d.amount)+" save ho gaya. Net munafe se ghat gaya.","✓ "+exName(d.cat)+" "+inr(d.amount)+" saved. Subtracted from net profit."); } },function(){ b.disabled=false; m.className="formmsg err"; m.textContent=T2("Save nahi hua, internet check karke dobara try karo.","Not saved, check internet and try again."); });
+  }
+  // ----- payment / settlement report -----
+  var PYC={
+    date:[/^(settlement ?date|payment ?date|deposit ?date|posted ?date|date ?time|date\/time|transaction ?date|payout ?date|neft ?date|settled ?on|date)$/],
+    net:[/^(bank ?settlement ?value.*|final ?settlement ?amount.*|settlement ?amount.*|net ?settlement.*|net ?amount.*|total ?\(?inr\)?|total|amount|settlement ?value.*|payout ?amount.*)$/],
+    tcs:[/^(tcs.*|.*\btcs\b.*)$/],
+    tds:[/^(tds.*|.*\btds\b.*)$/],
+    desc:[/^amount ?description$/,/^description$/,/^amount ?type$/,/^(transaction ?type|type)$/],
+    ref:[/^(settlement ?id|neft ?id|utr.*|payment ?ref.*|transaction ?id)$/]
+  };
+  function pyCols(row){ var c={}, hs=row.map(mrNorm), used={};
+    Object.keys(PYC).forEach(function(k){ for(var r=0;r<PYC[k].length;r++) for(var i=0;i<hs.length;i++){ if(hs[i]&&!used[i]&&PYC[k][r].test(hs[i])){ if((k==="tcs"||k==="tds")&&/rate|%|percent/.test(hs[i])) continue; c[k]=i; used[i]=1; return; } } });
+    var oc=mrCols(row); if(oc.order!=null&&!used[oc.order]) c.order=oc.order; return c; }
+  function isPayHead(row){ var t=row.map(mrNorm).join("|"); return /settlement|payout|amount description|bank settlement|deposit date|neft|final settlement/.test(t); }
+  function isAdsHead(row){ var t=row.map(mrNorm).join("|"); return /(^|\|)(spend|spends|total spend|ad spend|cost|acos|roas|impressions|clicks)(\||$)/.test(t); }
+  function pyPlan(rows,fname,opt){
+    opt=opt||{}; var hi=-1, c=null;
+    for(var i=0;i<Math.min(rows.length,25);i++){ if(isPayHead(rows[i])){ var t=pyCols(rows[i]); if(t.net!=null){ hi=i; c=t; break; } } }
+    if(hi<0) return {err:T2("Payment report mein settlement / amount ka column nahi mila.","Settlement / amount column not found in the payment report.")};
+    var heads=rows[hi].map(function(x){ return String(x||""); }), ch=opt.ch||mrDetect(fname,heads), ord={}, other=[], covered={};
+    D.payments.forEach(function(p){ if(p.src==="report"&&p.ch===ch&&Array.isArray(p.orders)) p.orders.forEach(function(o){ covered[o]=1; }); });
+    function cell(r,k){ return c[k]!=null?String(r[c[k]]==null?"":r[c[k]]).trim():""; }
+    var lastDate="";
+    rows.slice(hi+1,hi+1+MRMAX*4).forEach(function(r,ri){
+      if(!r||!r.some(function(x){ return String(x||"").trim(); })) return;
+      var o=cell(r,"order").replace(/^'/,""), amt=mrNum(cell(r,"net")), ds=cell(r,"desc"), dt=mrDate(cell(r,"date"))||lastDate; if(dt) lastDate=dt;
+      var tc=c.tcs!=null?Math.abs(mrNum(cell(r,"tcs"))||0):0, td=c.tds!=null?Math.abs(mrNum(cell(r,"tds"))||0):0;
+      if(amt==null&&!tc&&!td) return;
+      amt=amt||0;
+      if(c.desc!=null&&/tcs/i.test(ds)&&c.tcs==null){ tc=Math.abs(amt); }
+      else if(c.desc!=null&&/tds|194/i.test(ds)&&c.tds==null){ td=Math.abs(amt); }
+      if(!o){ if(Math.abs(amt)>0.004) other.push({date:dt||today(),amt:amt,desc:ds||T2("bina order ka charge","charge without order"),line:hi+ri+2}); return; }
+      var x=ord[o]||(ord[o]={order:o,net:0,tcs:0,tds:0,date:dt}); x.net+=amt; if(/refund|return|rto|reversal/i.test(r.join(" "))) x.hasRet=true; x.tcs+=tc; x.tds+=td; if(dt&&(!x.date||dt>x.date)) x.date=dt;
+    });
+    // app ki bikri (is marketplace ki) order no. se
+    var app={}; D.sales.forEach(function(s){ var p=party(s.partyId); if(!p||chOfName(p.name)!==ch||!s.billNo) return; (app[s.billNo]||(app[s.billNo]=[])).push(s); });
+    var list=Object.keys(ord).map(function(k){ var x=ord[k]; x.net=r2(x.net); x.tcs=r2(x.tcs); x.tds=r2(x.tds); x.rows=app[k]||[]; x.gross=0; x.rows.forEach(function(s){ if(n(s.amount)>0||x.hasRet) x.gross+=n(s.amount); }); x.gross=r2(x.gross);
+      x.fee=x.rows.length?r2(x.gross-x.net-x.tcs-x.tds):null; if(x.fee!=null&&(x.fee<-0.5||x.gross<=0)){ x.bad=true; x.rows=[]; x.fee=null; } x.old=0; x.rows.forEach(function(s){ x.old+=n(s.fees); }); x.done=!!covered[k]; return x; });
+    other=other.map(function(o){ o.id="mrx_"+ch+"_"+mrHash(o.date+"|"+o.desc+"|"+o.amt+"|"+o.line); o.dup=(D.expenses||[]).some(function(e){ return e.id===o.id; }); return o; });
+    var dates=list.map(function(x){ return x.date; }).concat(other.map(function(o){ return o.date; })).filter(Boolean).sort();
+    var manual=0, d0=dates[0]||"", d1=dates[dates.length-1]||""; D.payments.forEach(function(p){ var pp=party(p.partyId); if(pp&&chOfName(pp.name)===ch&&p.src!=="report"&&p.date>=d0&&p.date<=d1&&n(p.amount)>0) manual++; });
+    return {kind:"pay",ch:ch,fname:fname,rows:list,other:other,d0:d0,d1:d1,manual:manual,pay:!manual};
+  }
+  function pyRender(P,box){
+    var mat=P.rows.filter(function(x){ return x.rows.length; }), un=P.rows.filter(function(x){ return !x.rows.length&&!x.bad; }), bad=P.rows.filter(function(x){ return x.bad; }), nw=P.rows.filter(function(x){ return !x.done; });
+    var net=0, tc=0, td=0, fe=0, fo=0; nw.forEach(function(x){ net+=x.net; tc+=x.tcs; td+=x.tds; }); mat.forEach(function(x){ fe+=x.fee; fo+=x.old; });
+    var oth=P.other.filter(function(o){ return !o.dup; }), ot=0; oth.forEach(function(o){ ot+=o.amt; });
+    var h=mrHeadHtml(P)+'<div class="mr-st"><div><b>'+P.rows.length+'</b><span>'+T2("Order","Orders")+'</span></div><div><b>'+inr(net+ot)+'</b><span>'+T2("Payout (naya)","Payout (new)")+'</span></div><div><b>'+inr(tc+td)+'</b><span>TCS + TDS</span></div></div>';
+    h+='<div class="pl">'+lr(T2(mat.length+" order ki asli fees (app ki bikri − payout − TCS/TDS)",mat.length+" orders' real fees (app sale − payout − TCS/TDS)"),inr(fe))+lr(T2("Pehle andaze se likhi fees","Fees written earlier (estimate)"),inr(fo),"meta")
+      +(oth.length?lr(T2(oth.length+" bina order wale charge (kharche mein judenge)",oth.length+" charges without an order (added as expenses)"),inr(ot)):"")
+      +(bad.length?lr(T2(bad.length+" order ka hisaab app ki bikri se nahi mila (fees ulti aa rahi thi), unki fees nahi badli.",bad.length+" order(s) did not match the app sale (fees came out negative); their fees were not changed."),"","meta"):"")
+      +(un.length?lr(T2(un.length+" order app mein nahi mile (pehle unki sales report daalo). Inka payout phir bhi judega.",un.length+" orders not found in the app (upload their sales report first). Their payout is still added."),"","meta"):"")
+      +(P.rows.length-nw.length?lr(T2((P.rows.length-nw.length)+" order ka payout pehle se app mein hai, dobara nahi judega.",(P.rows.length-nw.length)+" orders' payout already in the app, not added again."),"","meta"):"")+'</div>';
+    h+='<label class="mr-chk"><input type="checkbox" id="py-pay"'+(P.pay?" checked":"")+'> '+T2("Payout ko "+chName(P.ch)+" se \"Paisa mila\" mein likho","Record the payout as money received from "+chName(P.ch))+'</label>';
+    if(P.manual) h+='<div class="banner" data-tone="warn" style="margin:0">'+T2("In dates mein "+chName(P.ch)+" se "+P.manual+" payment pehle se haath se likhe hain, isliye upar wala tick band hai. Sirf fees aur TCS/TDS theek honge.",P.manual+" payment(s) from "+chName(P.ch)+" in these dates were entered by hand, so the tick above is off. Only fees and TCS/TDS will be corrected.")+'</div>';
+    h+=mrFoot(mat.length||nw.length||oth.length,T2("App mein jodo","Add to app"));
+    box.innerHTML=h;
+  }
+  function pyApply(P){
+    var now=new Date().toISOString(), ch=P.ch, jobs=[], pay=$("py-pay")&&$("py-pay").checked;
+    P.rows.forEach(function(x){ if(!x.rows.length) return; var pos=x.rows.filter(function(s){ return n(s.amount)>0; }), base=0; pos.forEach(function(s){ base+=n(s.amount); });
+      var given=0; pos.forEach(function(s,i){ var share=base?n(s.amount)/base:1/pos.length, fs=i===pos.length-1?r2(x.fee-given):r2(x.fee*share); given+=fs;
+        jobs.push(function(){ return db.collection("sales").doc(s.id).update({fees:fs,feesReal:true,tcs:r2(x.tcs*share),tds:r2(x.tds*share)}); }); });
+      x.rows.filter(function(s){ return n(s.amount)<=0&&n(s.fees); }).forEach(function(s){ jobs.push(function(){ return db.collection("sales").doc(s.id).update({fees:0,feesReal:true}); }); }); });
+    var oth=P.other.filter(function(o){ return !o.dup; });
+    oth.forEach(function(o){ jobs.push(function(){ return db.collection("expenses").doc(o.id).set({date:o.date,cat:"mkt",amount:r2(-o.amt),gst:0,mode:"Marketplace",ch:ch,note:String(o.desc).slice(0,100),src:"report",createdAt:now}); }); });
+    var byD={}; if(pay){ P.rows.forEach(function(x){ if(x.done) return; var g=byD[x.date||today()]||(byD[x.date||today()]={net:0,tcs:0,tds:0,orders:[]}); g.net+=x.net; g.tcs+=x.tcs; g.tds+=x.tds; g.orders.push(x.order); });
+      oth.forEach(function(o){ var g=byD[o.date]||(byD[o.date]={net:0,tcs:0,tds:0,orders:[]}); g.net+=o.amt; }); }
+    return findMkt(ch,now).then(function(pid){
+      Object.keys(byD).forEach(function(d){ var g=byD[d], id="mrp_"+ch+"_"+mrHash(d+"|"+g.orders.sort().join(","));
+        jobs.push(function(){ return db.collection("payments").doc(id).set({date:d,partyId:pid,amount:r2(g.net+g.tcs+g.tds),cash:r2(g.net),tcs:r2(g.tcs),tds:r2(g.tds),mode:"Bank",ref:chName(ch)+" payout"+(g.tcs+g.tds>0?" (TCS/TDS "+inr(g.tcs+g.tds)+" sahit)":""),orders:g.orders,ch:ch,src:"report",createdAt:now}); }); });
+      return seq(jobs.map(function(j){ return function(){ return j().catch(function(e){ if(e&&e.code==="not-found") return; throw e; }); }; }));
+    }).then(function(){ var fe=0; P.rows.forEach(function(x){ if(x.rows.length) fe+=x.fee; });
+      return ["<b>"+P.rows.filter(function(x){ return x.rows.length; }).length+"</b> "+T2("order ki fees asli ho gayi","orders now have real fees")+" ("+inr(fe)+").",Object.keys(byD).length?T2("Payout "+chName(ch)+" ke khate mein \"Paisa mila\" likh diya.","Payout written as money received in "+chName(ch)+"'s ledger."):T2("Payout khate mein nahi likha (tick band tha).","Payout not written to the ledger (tick was off)."),oth.length?T2(oth.length+" doosre charge kharche mein jude.",oth.length+" other charges added as expenses."):""].filter(Boolean); });
+  }
+  function findMkt(ch,now){ var pid=null; D.parties.forEach(function(p){ if(!pid&&p.kind==="marketplace"&&chOfName(p.name)===ch) pid=p.id; }); return pid?Promise.resolve(pid):findOrAdd(chName(ch),"marketplace","",now); }
+  // ----- ads report -----
+  var ADC={date:[/^(date|day|start ?date|report ?date)$/],spend:[/^(spend|spends|total ?spend|ad ?spend|cost|ad ?cost|budget ?spent|spend ?\(inr\)|ad ?spend ?\(inr\))$/],sales:[/^(7 ?day ?total ?sales.*|14 ?day ?total ?sales.*|total ?sales.*|sales|ad ?sales|revenue|total ?revenue|direct ?revenue|gmv|sales ?\(inr\)|ad ?revenue)$/],camp:[/^(campaign ?name|campaign|ad ?group ?name|product ?name)$/]};
+  function adCols(row){ var c={}, hs=row.map(mrNorm), used={}; Object.keys(ADC).forEach(function(k){ for(var i=0;i<hs.length;i++){ if(hs[i]&&!used[i]&&ADC[k][0].test(hs[i])){ c[k]=i; used[i]=1; return; } } }); return c; }
+  function adPlan(rows,fname,opt){
+    opt=opt||{}; var hi=-1, c=null; for(var i=0;i<Math.min(rows.length,25);i++){ var t=adCols(rows[i]); if(t.spend!=null){ hi=i; c=t; break; } }
+    if(hi<0) return {err:T2("Ads report mein Spend ka column nahi mila.","Spend column not found in the ads report.")};
+    var heads=rows[hi].map(function(x){ return String(x||""); }), ch=opt.ch||mrDetect(fname,heads)||(/sponsored|acos/i.test(heads.join(" "))?"amazon":""), dd=opt.date||today(), out=[];
+    rows.slice(hi+1,hi+1+MRMAX).forEach(function(r,ri){ if(!r) return; var sp=mrNum(c.spend!=null?r[c.spend]:null); if(!(sp>0)) return; var cp=c.camp!=null?String(r[c.camp]||"").trim():"";
+      if(/^(total|grand total)$/i.test(cp)) return;
+      var dt=c.date!=null?(mrDate(r[c.date])||dd):dd, sl=c.sales!=null?Math.abs(mrNum(r[c.sales])||0):0;
+      var o={date:dt,spend:r2(sp),sales:r2(sl),camp:cp,line:hi+ri+2}; o.id="mra_"+ch+"_"+mrHash(dt+"|"+cp+"|"+sp+"|"+sl+"|"+(c.date!=null?"":o.line)); o.dup=(D.expenses||[]).some(function(e){ return e.id===o.id; }); out.push(o); });
+    return {kind:"ads",ch:ch,fname:fname,rows:out,hasDate:c.date!=null,date:dd};
+  }
+  function adRender(P,box){
+    var nw=P.rows.filter(function(o){ return !o.dup; }), sp=0, sl=0; nw.forEach(function(o){ sp+=o.spend; sl+=o.sales; });
+    var h=mrHeadHtml(P)+'<div class="mr-st"><div><b>'+inr(sp)+'</b><span>'+T2("Ads kharcha","Ad spend")+'</span></div><div><b>'+inr(sl)+'</b><span>'+T2("Ads se bikri","Sales from ads")+'</span></div><div><b>'+(sl?(sp/sl*100).toFixed(1)+"%":"—")+'</b><span>ACoS</span></div></div>';
+    if(!P.hasDate) h+='<div><label class="fl" for="ad-date">'+T2("Is report mein date nahi hai. Ye kharcha kis date ka maanein?","This report has no date. Which date should this spend count on?")+'</label><input type="date" id="ad-date" value="'+P.date+'"></div>';
+    if(P.rows.length-nw.length) h+='<div class="help">'+T2((P.rows.length-nw.length)+" line pehle se app mein hain, dobara nahi judengi.",(P.rows.length-nw.length)+" line(s) already in the app, not added again.")+'</div>';
+    h+='<div class="help">'+T2("Ye kharcha \"Ads\" mein judega aur net munafe se ghatega. ACoS = ads kharcha ÷ ads se bikri.","This is added under \"Ads\" and reduces net profit. ACoS = ad spend ÷ ad sales.")+'</div>'+mrFoot(nw.length,T2("App mein jodo ("+nw.length+")","Add to app ("+nw.length+")"));
+    box.innerHTML=h;
+  }
+  function adApply(P){ var now=new Date().toISOString(), nw=P.rows.filter(function(o){ return !o.dup; });
+    return seq(nw.map(function(o){ return function(){ return db.collection("expenses").doc(o.id).set({date:o.date,cat:"ads",amount:o.spend,adSales:o.sales,gst:0,mode:"Marketplace",ch:P.ch,note:o.camp.slice(0,100),src:"report",createdAt:now}); }; }))
+      .then(function(){ var sp=0; nw.forEach(function(o){ sp+=o.spend; }); return [T2("<b>"+inr(sp)+"</b> ads kharcha "+chName(P.ch)+" ke naam jud gaya.","<b>"+inr(sp)+"</b> ad spend added for "+chName(P.ch)+".")]; }); }
+  function mrHeadHtml(P){ var kd=P.kind==="pay"?T2("Payment report","Payment report"):P.kind==="ads"?T2("Ads report","Ads report"):T2("Order report","Order report");
+    return '<div class="help mr-file">📄 <b>'+esc(P.fname)+'</b> · '+kd+' · <select id="mr-ch" aria-label="Marketplace"><option value="">'+T2("Marketplace chuno","Choose marketplace")+'</option>'+[["amazon","Amazon"],["flipkart","Flipkart"],["meesho","Meesho"]].map(function(x){ return '<option value="'+x[0]+'"'+(P.ch===x[0]?" selected":"")+'>'+x[1]+'</option>'; }).join("")+'</select>'+(P.d0?' · '+esc(P.d0===P.d1?P.d0:P.d0+" – "+P.d1):"")+'</div>'+(P.ch?"":'<div class="formmsg err">'+T2("Ye kis marketplace ki report hai? Upar chuno.","Which marketplace is this report from? Choose above.")+'</div>'); }
+  function mrFoot(cnt,label){ return '<div class="actions"><button class="btn" type="button" id="mr-go"'+(cnt?"":" disabled")+'>'+label+'</button><button class="btn ghost" type="button" id="mr-cancel">Cancel</button></div><div class="formmsg" id="mr-msg" aria-live="polite"></div>'; }
+  function mrKindOf(rows){ for(var i=0;i<Math.min(rows.length,25);i++){ if(isAdsHead(rows[i])&&adCols(rows[i]).spend!=null) return "ads"; if(isPayHead(rows[i])&&pyCols(rows[i]).net!=null) return "pay"; } return "ord"; }
+  function mrApplyOther(){
+    var P=mrPlanNow, b=$("mr-go"), msg=$("mr-msg"); if(!P||!P.ch||!db||dead) return;
+    if(P.kind==="ads"&&$("ad-date")&&!P.hasDate){ var dd=$("ad-date").value||today(); P.rows.forEach(function(o){ o.date=dd; o.id="mra_"+P.ch+"_"+mrHash(dd+"|"+o.camp+"|"+o.spend+"|"+o.sales+"|"+o.line); }); }
+    b.disabled=true; msg.className="formmsg"; msg.textContent=T2("Backup ban raha hai, phir entry judegi…","Making a backup, then adding entries…");
+    safeBk(T2("Report upload se pehle","Before report upload")).then(function(){ audMute++; return (P.kind==="pay"?pyApply(P):adApply(P)).then(function(x){ audMute--; audLog("add","sales",{txt:chName(P.ch)+" "+(P.kind==="pay"?"payment":"ads")+" report jodi ("+P.fname+")"}); return x; },function(e){ audMute--; throw e; }); })
+    .then(function(list){ $("mr-res").innerHTML='<div class="q-done"><h4>✓ '+T2("Ho gaya","Done")+'</h4><ul>'+list.map(function(x){ return "<li>"+x+"</li>"; }).join("")+'<li>'+T2("Yahi file dobara daaloge to kuch dobara nahi judega.","Uploading the same file again will not add anything twice.")+'</li></ul><div class="btnrow"><label class="btn" for="mr-file" style="cursor:pointer">'+T2("Ek aur file","Another file")+'</label><button class="btn ghost" type="button" id="mr-cancel">'+T2("Band karo","Close")+'</button></div></div>'; mrPlanNow=null; try{ renderAll(); }catch(e){} },
+      function(){ b.disabled=false; msg.className="formmsg err"; msg.textContent=T2("Entry nahi judi. Internet check karke dobara try karo.","Could not add. Check internet and try again."); });
+  }
+  function safeBk(r){ return autoBackup(r).catch(function(e){ if(e&&e.code==="too_big") return; throw e; }); }
+  // ----- poori financial report (Report tab) -----
+  var FIN={cap:0}, rpOpen="";
+  function exNet(e){ return n(e.amount)/(1+n(e.gst)/100); }
+  function exSum(R,flt){ var t=0; (D.expenses||[]).forEach(function(e){ var d=String(e.date||""); if(d<R[0]||d>R[1]) return; if(flt&&!flt(e)) return; t+=exNet(e); }); return t; }
+  // ads ka kharcha do jagah se aa sakta hai (payment report + ads report). Do baar na jude isliye har marketplace ka bada wala lete hain.
+  function exAgg(R){
+    var cat={}, ads={}, mk={}, itc=0, list=[];
+    (D.expenses||[]).forEach(function(e){ var d=String(e.date||""); if(d<R[0]||d>R[1]) return; var v=exNet(e), ch=e.ch||"";
+      if(e.cat==="ads"){ var a=ads[ch]||(ads[ch]={pay:0,rep:0,hand:0,sales:0}); if(e.src==="report"&&e.adSales!=null){ a.rep+=v; a.sales+=n(e.adSales); } else if(e.src==="report") a.pay+=v; else a.hand+=v; }
+      else { cat[e.cat]=(cat[e.cat]||0)+v; if(ch&&e.cat==="mkt") mk[ch]=(mk[ch]||0)+v; }
+      itc+=n(e.amount)-v; list.push(e); });
+    var adT=0, adS=0, adCh={}; Object.keys(ads).forEach(function(ch){ var a=ads[ch], sp=Math.max(a.pay,a.rep)+a.hand; adCh[ch]={spend:sp,sales:a.sales,rep:a.rep}; adT+=sp; adS+=a.sales; });
+    if(adT) cat.ads=adT; var tot=0; Object.keys(cat).forEach(function(k){ tot+=cat[k]; });
+    return {cat:cat,total:tot,ads:adCh,adSpend:adT,adSales:adS,mkt:mk,itc:itc,list:list};
+  }
+  function finCalc(R){
+    var info=prodInfo(), T={sale:0,ret:0,gout:0,fees:0,cogs:0,ns:0,nr:0,pcs:0,rpcs:0,tcs:0,tds:0,unk:0,real:0,est:0,buy:0,gin:0,rto:0,cret:0,rloss:0,rlossKnown:0}, C={}, P={}, retBy={};
+    function inR(d){ d=String(d||""); return d>=R[0]&&d<=R[1]; }
+    var saleByOrd={}; D.sales.forEach(function(s){ if(s.billNo&&n(s.amount)>0) (saleByOrd[s.partyId+"|"+s.billNo]||(saleByOrd[s.partyId+"|"+s.billNo]=[])).push(s); });
+    D.purchases.forEach(function(p){ if(!inR(p.date)) return; T.buy+=pTotal(p); T.gin+=n(p.qty)*n(p.rate)*n(p.gst)/100; });
+    D.sales.forEach(function(s){ if(!inR(s.date)) return;
+      var o=info[key(s.product)], gs=gstOf(s.product,info), a=n(s.amount), net=a/(1+gs/100), cg=n(s.qty)*(o&&o.q?o.v/o.q:0), fe=n(s.fees), r=a<0||n(s.qty)<0, id=saleCh(s);
+      var c=C[id]||(C[id]={id:id,ns:0,nr:0,sale:0,ret:0,net:0,fees:0,cogs:0,tcs:0,tds:0}), k=key(s.product), x=k?(P[k]||(P[k]={name:String(s.product).trim(),sq:0,rq:0,sale:0,ret:0,net:0,fees:0,cogs:0})):null;
+      T.gout+=a-net; T.fees+=fe; T.cogs+=cg; T.tcs+=n(s.tcs); T.tds+=n(s.tds); c.net+=net; c.fees+=fe; c.cogs+=cg; c.tcs+=n(s.tcs); c.tds+=n(s.tds);
+      if(x){ x.net+=net; x.fees+=fe; x.cogs+=cg; }
+      if(r){ T.ret+=-a; T.nr++; T.rpcs+=-n(s.qty); c.ret+=-a; c.nr++; if(x){ x.rq+=-n(s.qty); x.ret+=-a; }
+        var rt=/rto|undeliver|courier|logistic/i.test(s.rtype||"")?"rto":(s.rtype?"cust":"na"); if(rt==="rto") T.rto++; else if(rt==="cust") T.cret++;
+        var ss=s.billNo?saleByOrd[s.partyId+"|"+s.billNo]:null; if(ss&&ss.some(function(z){ return z.feesReal; })){ T.rlossKnown++; ss.forEach(function(z){ T.rloss+=n(z.fees); }); }
+      } else { T.sale+=a; T.ns++; T.pcs+=n(s.qty); c.sale+=a; c.ns++; if(x){ x.sq+=n(s.qty); x.sale+=a; } if(!(o&&o.q)) T.unk++; if(chOfName(pname(s.partyId))){ if(s.feesReal) T.real++; else T.est++; } }
+    });
+    var E=exAgg(R); T.net=T.sale-T.ret-T.gout; T.gross=T.net-T.fees-T.cogs; T.exp=E.total; T.prof=T.gross-E.total; T.E=E;
+    T.ch=["amazon","flipkart","meesho","direct","other"].filter(function(id){ return C[id]; }).map(function(id){ var c=C[id], ad=(E.ads[id]||{}).spend||0, mk=E.mkt[id]||0; c.ads=ad; c.adSales=(E.ads[id]||{}).sales||0; c.mkt=mk; c.prof=c.net-c.fees-c.cogs-ad-mk; return c; });
+    T.prods=Object.keys(P).map(function(k){ var x=P[k]; x.prof=x.net-x.fees-x.cogs; return x; }).sort(function(a,b){ return b.prof-a.prof; });
+    return T;
+  }
+  function payCash(p){ return p.cash!=null?n(p.cash):n(p.amount); }
+  function cashRows(R){ // mahine ke hisaab se paisa aaya / gaya
+    var M={}; function g(d){ var k=String(d||"").slice(0,7); return M[k]||(M[k]={k:k,inn:0,buy:0,exp:0}); } function inR(d){ d=String(d||""); return d>=R[0]&&d<=R[1]; }
+    D.payments.forEach(function(p){ if(!inR(p.date)) return; var pt=party(p.partyId); if(!pt) return; if(isMkt(pt)) g(p.date).inn+=payCash(p); else g(p.date).buy+=n(p.amount); });
+    (D.expenses||[]).forEach(function(e){ if(!inR(e.date)||e.mode==="Marketplace") return; g(e.date).exp+=n(e.amount); });
+    return Object.keys(M).sort().map(function(k){ var m=M[k]; m.net=m.inn-m.buy-m.exp; return m; });
+  }
+  function balNow(){
+    var sv=0; stock().forEach(function(x){ var left=x.inq-x.out+x.adj; if(left>0&&x.inq>0) sv+=left*x.val/x.inq; });
+    var recv=0, cust=0, owe=0, adv=0; D.parties.forEach(function(p){ var s=partyStats(p); if(isMkt(p)){ if(p.kind==="customer"){ if(s.bal>0.5) cust+=s.bal; } else if(s.bal>0.5) recv+=s.bal; } else { if(s.bal>0.5) owe+=s.bal; else if(s.bal<-0.5) adv+=-s.bal; } });
+    var all=cashRows(["","9999"]), cash=n(FIN.cap); all.forEach(function(m){ cash+=m.net; });
+    var A=finCalc(["","9999"]), gst=A.gout-A.gin-A.E.itc, tax=A.tcs+A.tds;
+    return {stock:sv,recv:recv,cust:cust,owe:owe,adv:adv,cash:cash,gst:gst,tax:tax,worth:sv+recv+cust+adv+cash+tax-owe-Math.max(0,gst)};
+  }
+  function pct(a,b){ return b?(a/b*100).toFixed(1)+"%":"—"; }
+  function rpTiles(T,B,CR){
+    var best=T.prods[0], bc=T.ch.slice().sort(function(a,b){ return b.prof-a.prof; })[0], cf=0; CR.forEach(function(m){ cf+=m.net; });
+    var gn=T.gout-T.gin-T.E.itc, rp=T.ns?T.nr/T.ns*100:0;
+    function t(id,lab,big,sub,cls){ return '<button type="button" class="rp-t" data-rp="'+id+'"><small>'+lab+'</small><b class="'+(cls||"")+'">'+big+'</b><i>'+sub+' ›</i></button>'; }
+    return t("pl",T2("Net munafa (P&L)","Net profit (P&L)"),inr(T.prof),T.net>0?"Margin "+pct(T.prof,T.net):T2("abhi koi bikri nahi","no sales yet"),T.prof<0?"neg":T.prof>0?"pos":"")
+      +t("prod","Product",best?esc(best.name):"—",best?T2("sabse zyada munafa "+inr(best.prof),"highest profit "+inr(best.prof)):T2("koi bikri nahi","no sales"),"txt")
+      +t("ch","Marketplace",bc?esc(chLabel(bc.id)):"—",bc?T2(inr(bc.prof)+" munafa",inr(bc.prof)+" profit"):T2("koi bikri nahi","no sales"),"txt")
+      +t("ret",T2("Wapsi","Returns"),T.ns?rp.toFixed(1)+"%":"—",T2(T.nr+" wapsi · "+inr(T.ret),T.nr+" returns · "+inr(T.ret)),rp>0?"neg":"")
+      +t("cash","Cash flow",(cf>=0?"+":"")+inr(cf),T2("aaya − gaya","in − out"),cf<0?"neg":"")
+      +t("bal","Balance",inr(B.worth),T2("business ki value (aaj)","business value (today)"))
+      +t("gst","GST + TCS/TDS",inr(Math.abs(gn)),gn>=0?T2("dena banta hai","payable"):T2("ITC bacha hai","ITC left"))
+      +t("ads","Ads",T.E.adSales?"ACoS "+pct(T.E.adSpend,T.E.adSales):inr(T.E.adSpend),T2(inr(T.E.adSpend)+" kharcha",inr(T.E.adSpend)+" spend"));
+  }
+  function ht(head,rows,tot){ function row(r,c){ return '<tr'+(c?' class="'+c+'"':'')+'>'+r.map(function(x,i){ return '<td'+(i?'':' class="l"')+'>'+x+'</td>'; }).join("")+'</tr>'; }
+    return '<div class="tscroll"><table class="stk rp-tb"><thead><tr>'+head.map(function(x,i){ return '<th'+(i?'':' class="l"')+'>'+x+'</th>'; }).join("")+'</tr></thead><tbody>'+(rows.length?rows.map(function(r){ return row(r); }).join(""):'<tr><td class="l" colspan="'+head.length+'" style="color:var(--muted)">'+T2("Is dauran kuch nahi hai.","Nothing in this period.")+'</td></tr>')+(tot&&rows.length?row(tot,"tot"):"")+'</tbody></table></div>'; }
+  // har report: {title, rows html, table data for PDF/Excel}
+  function rpData(id,T,B,CR){
+    var E=T2, o={id:id,lines:[],tabs:[],notes:[]};
+    function L(lab,val,cls,vc){ o.lines.push([lab,val,cls||"",vc||""]); }
+    if(id==="pl"){ o.title=E("Munafa (P&L)","Profit & Loss");
+      L(E("Bikri (GST sahit)","Sales (incl. GST)"),inr(T.sale)); L(E("Wapsi","Returns"),inr(-T.ret),"","neg"); L(E("GST (sarkar ka)","GST (to government)"),inr(-T.gout),"","neg"); L(E("Asli bikri","Net sales"),inr(T.net),"sub");
+      L(E("Bike hue maal ki laagat","Cost of goods sold"),inr(-T.cogs),"","neg"); L("Marketplace fees"+(T.est?E(" ("+T.real+" order asli, "+T.est+" andaze se)"," ("+T.real+" real, "+T.est+" estimated)"):T.real?E(" (asli)"," (real)"):""),inr(-T.fees),"","neg"); L(E("Kaccha munafa","Gross profit"),inr(T.gross),"sub");
+      EXC.forEach(function(c){ if(T.E.cat[c[0]]) L(c[1],inr(-T.E.cat[c[0]]),"","neg"); });
+      L(E("Net munafa","Net profit"),inr(T.prof),"total",T.prof<0?"neg":"pos"); L("Margin "+pct(T.prof,T.net)+E(" (asli bikri par)"," (on net sales)"),"","meta");
+      if(T.unk) o.notes.push(E(T.unk+" sale ke maal ki kharid entry nahi mili, unki laagat 0 maani hai.",T.unk+" sale(s) have no purchase entry; their cost is taken as 0."));
+      if(T.est) o.notes.push(E(T.est+" order ki fees abhi andaze se hai. Payment report daaloge to asli ho jayegi.",T.est+" order(s) still use estimated fees. Upload the payment report to make them real."));
+      if(!T.exp) o.notes.push(E("Abhi koi kharcha nahi likha. Home par \"Kharcha likho\" se ads, packing, kiraya likho.","No expenses yet. Use \"Add expense\" on Home."));
+    }
+    if(id==="prod"){ o.title=E("Product-wise report","Product report");
+      o.tabs.push({name:"Products",head:["Product",E("Bika","Sold"),E("Wapas","Returned"),E("Wapsi %","Return %"),E("Bikri","Sales"),"Fees",E("Laagat","Cost"),E("Munafa","Profit"),"Margin"],rows:T.prods.map(function(x){ return [x.name,x.sq,x.rq,pct(x.rq,x.sq),inr(x.sale-x.ret),inr(x.fees),inr(x.cogs),inr(x.prof),pct(x.prof,x.net)]; })});
+      o.notes.push(E("Isme ads aur doosre kharche nahi bante, wo sirf P&L mein ghat-te hain.","Ads and other expenses are not split per product; they are subtracted only in the P&L.")); }
+    if(id==="ch"){ o.title=E("Marketplace-wise report","Marketplace report");
+      o.tabs.push({name:"Marketplace",head:["Marketplace","Order",E("Bikri","Sales"),E("Wapsi %","Return %"),"Fees","Fees %","Ads",E("Munafa","Profit"),"Margin"],rows:T.ch.map(function(c){ return [chLabel(c.id),c.ns,inr(c.sale),pct(c.nr,c.ns),inr(c.fees+c.mkt),pct(c.fees+c.mkt,c.sale-c.ret),inr(c.ads),inr(c.prof),pct(c.prof,c.net)]; })});
+      var pend=[]; D.parties.forEach(function(p){ if(p.kind==="marketplace"&&chOfName(p.name)){ var s=partyStats(p); if(Math.abs(s.bal)>0.5) pend.push([p.name,inr(s.bal)]); } });
+      if(pend.length) o.tabs.push({name:"Payout baaki",head:[E("Payout abhi aana baaki (aaj tak)","Payout still to come (as of today)"),"₹"],rows:pend}); }
+    if(id==="ret"){ o.title=E("Wapsi (return) report","Returns report");
+      L(E("Kitni wapsi","Returns"),T.nr+" ("+T.rpcs+E(" piece"," pcs")+")"); L(E("Wapsi %","Return %"),pct(T.nr,T.ns)); L(E("Wapsi ki rakam","Returned amount"),inr(T.ret));
+      if(T.rto||T.cret) { L(E("RTO (customer ne liya hi nahi)","RTO (not accepted)"),String(T.rto)); L(E("Customer ne wapas kiya","Customer returns"),String(T.cret)); }
+      L(E("Wapsi par nuksaan (fees jo wapas nahi mili)","Loss on returns (fees not refunded)"),T.rlossKnown?inr(T.rloss):"—","total",T.rloss>0?"neg":"");
+      if(T.nr>T.rlossKnown) o.notes.push(E((T.nr-T.rlossKnown)+" wapsi ka asli nuksaan pata nahi, uske liye us marketplace ki payment report daalo.","Real loss is unknown for "+(T.nr-T.rlossKnown)+" return(s); upload that marketplace's payment report."));
+      o.tabs.push({name:"Wapsi",head:["Product",E("Bika","Sold"),E("Wapas","Returned"),E("Wapsi %","Return %"),E("Rakam","Amount")],rows:T.prods.filter(function(x){ return x.rq; }).sort(function(a,b){ return b.rq-a.rq; }).map(function(x){ return [x.name,x.sq,x.rq,pct(x.rq,x.sq),inr(x.ret)]; })});
+      o.tabs.push({name:"Wapsi marketplace",head:["Marketplace","Order",E("Wapas","Returned"),E("Wapsi %","Return %"),E("Rakam","Amount")],rows:T.ch.filter(function(c){ return c.nr; }).map(function(c){ return [chLabel(c.id),c.ns,c.nr,pct(c.nr,c.ns),inr(c.ret)]; })}); }
+    if(id==="cash"){ o.title="Cash flow"; var a=0,b=0,c=0,d=0; CR.forEach(function(m){ a+=m.inn; b+=m.buy; c+=m.exp; d+=m.net; });
+      o.tabs.push({name:"Cash flow",head:[E("Mahina","Month"),E("Paisa aaya","Money in"),E("Maal ka diya","Paid for stock"),E("Kharche","Expenses"),E("Bacha","Net")],rows:CR.map(function(m){ return [mlabel(m.k),inr(m.inn),inr(m.buy),inr(m.exp),inr(m.net)]; }),tot:["Total",inr(a),inr(b),inr(c),inr(d)]});
+      o.notes.push(E("Paisa aaya = marketplace payout + customer se mila. Jo kharcha marketplace ne payout se kaata, wo payout mein hi kam ho chuka hai.","Money in = marketplace payouts + received from customers. Charges deducted by a marketplace are already inside the lower payout.")); }
+    if(id==="bal"){ o.title=E("Business ki sthiti (aaj)","Business position (today)");
+      L(E("Stock ki value (GST ke bina)","Stock value (excl. GST)"),inr(B.stock)); L(E("Marketplace se payout aana hai","Payout due from marketplaces"),inr(B.recv)); if(B.cust) L(E("Customer se lena hai","Due from customers"),inr(B.cust)); if(B.adv) L(E("Party ke paas advance","Advance with suppliers"),inr(B.adv));
+      L(E("TCS / TDS (sarkar se wapas milega)","TCS / TDS (claimable)"),inr(B.tax)); L(E("Cash / bank (lagaya paisa + aaya − gaya)","Cash / bank (capital + in − out)"),inr(B.cash),"",B.cash<0?"neg":"");
+      L(E("Party ko dena hai","Payable to suppliers"),inr(-B.owe),"","neg"); if(B.gst>0) L(E("GST dena banta hai (andaazan)","GST payable (approx.)"),inr(-B.gst),"","neg");
+      L(E("Business ki value","Business value"),inr(B.worth),"total",B.worth<0?"neg":"pos");
+      o.cap=true; o.notes.push(E("Cash / bank tabhi sahi dikhega jab neeche \"Apna lagaya paisa\" bhara ho aur saare payment likhe hon.","Cash / bank is right only when \"Own money put in\" below is filled and all payments are entered.")); }
+    if(id==="gst"){ o.title="GST + TCS / TDS"; var gn=T.gout-T.gin-T.E.itc;
+      L(E("Bikri par GST (dena hai)","GST on sales (payable)"),inr(T.gout)); L(E("Kharid par GST (ITC)","GST on purchases (ITC)"),inr(-T.gin),"","pos"); if(T.E.itc) L(E("Kharchon par GST (ITC)","GST on expenses (ITC)"),inr(-T.E.itc),"","pos");
+      L(gn>=0?E("Sarkar ko dena banta hai","Net GST payable"):E("ITC bacha hai (aage kaam aayega)","ITC carried forward"),inr(Math.abs(gn)),"total");
+      L(E("TCS (marketplace ne kaata, GST mein claim hota hai)","TCS (deducted by marketplace, claim in GST)"),inr(T.tcs)); L(E("TDS (marketplace ne kaata, income tax mein claim hota hai)","TDS (deducted by marketplace, claim in income tax)"),inr(T.tds));
+      o.tabs.push({name:"TCS TDS",head:["Marketplace",E("Bikri","Sales"),"TCS","TDS"],rows:T.ch.filter(function(c){ return c.tcs||c.tds; }).map(function(c){ return [chLabel(c.id),inr(c.sale-c.ret),inr(c.tcs),inr(c.tds)]; })});
+      o.gstx=true; o.notes.push(E("Ye andaazan hai. TCS/TDS payment report se aata hai. GST return CA se bharwao.","Indicative only. TCS/TDS come from the payment report. File returns through your CA.")); }
+    if(id==="ads"){ o.title=E("Ads report","Ads report");
+      L(E("Ads ka kharcha","Ad spend"),inr(T.E.adSpend)); L(E("Ads se bikri","Sales from ads"),T.E.adSales?inr(T.E.adSales):"—"); L("ACoS "+E("(ads kharcha ÷ ads se bikri)","(ad spend ÷ ad sales)"),pct(T.E.adSpend,T.E.adSales)); L("TACoS "+E("(ads kharcha ÷ poori bikri)","(ad spend ÷ all sales)"),pct(T.E.adSpend,T.sale-T.ret),"total");
+      o.tabs.push({name:"Ads",head:["Marketplace",E("Ads kharcha","Ad spend"),E("Ads se bikri","Ad sales"),"ACoS",E("Poori bikri","All sales"),"TACoS"],rows:Object.keys(T.E.ads).map(function(ch){ var a=T.E.ads[ch], c=null; T.ch.forEach(function(z){ if(z.id===ch) c=z; }); var ts=c?c.sale-c.ret:0; return [ch?chName(ch):E("Doosre","Others"),inr(a.spend),a.sales?inr(a.sales):"—",pct(a.spend,a.sales),inr(ts),pct(a.spend,ts)]; })});
+      if(!T.E.adSpend) o.notes.push(E("Abhi ads ka koi kharcha nahi hai. Seller panel ki ads / campaign report yahan daalo, ya \"Kharcha likho\" se Ads likho.","No ad spend yet. Upload the ads / campaign report, or add it with \"Add expense\".")); }
+    return o;
+  }
+  function rpDetail(o){
+    var h='<div class="card-h"><h3>'+esc(o.title)+'</h3><span><button class="btn ghost sm" type="button" id="rp-back">‹ '+T2("Wapas","Back")+'</button></span></div><div class="card-b" style="display:flex;flex-direction:column;gap:12px">';
+    if(o.lines.length) h+='<div>'+o.lines.map(function(l){ return lr(esc(l[0]),esc(l[1]),l[2],l[3]); }).join("")+'</div>';
+    o.tabs.forEach(function(t){ h+=ht(t.head.map(esc),t.rows.map(function(r){ return r.map(function(x){ return esc(x); }); }),t.tot?t.tot.map(esc):null); });
+    if(o.cap) h+='<div class="btnrow" style="align-items:flex-end"><div><label class="fl" for="rp-cap">'+T2("Apna lagaya paisa ₹ (business mein shuru se)","Own money put in ₹ (capital)")+'</label><input type="number" id="rp-cap" min="0" step="any" inputmode="decimal" value="'+(n(FIN.cap)||"")+'"></div><button class="btn ghost" type="button" id="rp-cap-s">'+T2("Save","Save")+'</button></div>';
+    if(o.gstx) h+='<div class="btnrow"><button class="btn ghost sm" type="button" id="rp-gstx">'+T2("GST Excel (CA ke liye)","GST Excel (for CA)")+'</button></div>';
+    o.notes.forEach(function(x){ h+='<div class="help" style="margin:0">'+esc(x)+'</div>'; });
+    return h+'</div>';
+  }
+  var RPIDS=["pl","prod","ch","ret","cash","bal","gst","ads"];
+  function renderFin(){
+    var box=$("rp-box"); if(!box) return; var a=document.activeElement; if(a&&a.id==="rp-cap") return;
+    var R=aRange(), T=finCalc(R), B=balNow(), CR=cashRows(R);
+    $("rp-tiles").innerHTML=rpTiles(T,B,CR); $("rp-tiles").hidden=!!rpOpen;
+    var d=$("rp-det"); d.hidden=!rpOpen; if(rpOpen) d.innerHTML=rpDetail(rpData(rpOpen,T,B,CR));
+  }
+  function finHtml(){
+    var R=aRange(), T=finCalc(R), B=balNow(), CR=cashRows(R), h=[], E=T2;
+    h.push('<div class="kp">'+[[E("Bikri","Sales"),inr(T.sale-T.ret)],[E("Net munafa","Net profit"),inr(T.prof)],["Margin",pct(T.prof,T.net)],[E("Wapsi","Returns"),pct(T.nr,T.ns)],[E("Kharche","Expenses"),inr(T.exp)]].map(function(k){ return '<div><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b></div>'; }).join("")+'</div>');
+    RPIDS.forEach(function(id){ var o=rpData(id,T,B,CR); h.push('<h2>'+esc(o.title)+'</h2>');
+      if(o.lines.length){ var ls=o.lines.filter(function(l){ return l[2]!=="meta"; }), last=ls[ls.length-1]; h.push(tbl([E("Cheez","Item"),"Amount"],ls.slice(0,last&&last[2]==="total"?-1:ls.length).map(function(l){ return [l[0],l[1]]; }),last&&last[2]==="total"?[last[0],last[1]]:null)); }
+      o.tabs.forEach(function(t){ if(t.rows.length) h.push(tbl(t.head,t.rows,t.tot)); }); });
+    return docHtml(E("Financial Report","Financial Report"),periodText(),h.join(""),E("Ye report aapki entries aur upload ki hui marketplace reports se bani hai. GST ke numbers andaazan hain, return CA se bharwao.","Built from your entries and uploaded marketplace reports. GST numbers are indicative; file returns through your CA."));
+  }
+  function finExcel(b){
+    if(b.dataset.busy) return; b.dataset.busy="1"; var R=aRange(), T=finCalc(R), B=balNow(), CR=cashRows(R), sheets=[];
+    function num(x){ var m=/^(−)?₹([\d,]+(\.\d+)?)$/.exec(String(x)); return m?(m[1]?-1:1)*parseFloat(m[2].replace(/,/g,"")):x; }
+    RPIDS.forEach(function(id){ var o=rpData(id,T,B,CR), rows=[[o.title,periodText()]], bold=[0];
+      o.lines.forEach(function(l){ if(l[2]==="total"||l[2]==="sub") bold.push(rows.length); rows.push([l[0],num(l[1])]); });
+      o.tabs.forEach(function(t){ rows.push([]); bold.push(rows.length); rows.push(t.head); t.rows.forEach(function(r){ rows.push(r.map(num)); }); if(t.tot){ bold.push(rows.length); rows.push(t.tot.map(num)); } });
+      sheets.push({name:{pl:"P&L",prod:"Products",ch:"Marketplace",ret:"Wapsi",cash:"Cash flow",bal:"Balance",gst:"GST TCS TDS",ads:"Ads"}[id],rows:rows,bold:bold}); });
+    var ex=[[T2("Date","Date"),T2("Kharcha","Expense"),"Marketplace",T2("Rakam (GST sahit)","Amount (incl. GST)"),"GST %",T2("Kaise","Mode"),"Note"]]; T.E.list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(e){ ex.push([e.date,exName(e.cat),e.ch?chName(e.ch):"",n(e.amount),n(e.gst),e.mode||"",e.note||""]); });
+    sheets.push({name:"Kharche",rows:ex,bold:[0]});
+    saveBlob(xlsx(sheets),"aspire-financial-report-"+(R[0]||"all")+"-to-"+(R[1]==="9999"?today():R[1])+".xlsx").then(function(){ b.textContent=T2("✓ Excel download ho gayi","✓ Excel downloaded"); },function(){}).then(function(){ delete b.dataset.busy; setTimeout(function(){ b.textContent="Excel"; },2500); });
+  }
+  function finMount(){
+    var v=$("v-actual"); if(!v||$("rp-box")) return; v.classList.add("rp-on");
+    var box=document.createElement("div"); box.id="rp-box"; box.innerHTML='<div class="rp-tiles" id="rp-tiles"></div><div class="card rp" id="rp-det" hidden></div><div class="mr-row" style="margin-top:14px"><button type="button" class="mr-open ex" id="rp-ex">'+T2("+ Kharcha likho<small>ads, packing, courier, kiraya, salary…</small>","+ Add expense<small>ads, packing, courier, rent, salary…</small>")+'</button><button type="button" class="mr-open" id="rp-up">'+T2("⬆ Report file daalo<small>sales, return, payment ya ads report</small>","⬆ Upload report file<small>sales, returns, payment or ads report</small>")+'</button></div>';
+    var em=$("a-empty"); em.parentNode.insertBefore(box,em.nextSibling);
+    var h2=v.querySelector(":scope > .view-head h2"), hp=v.querySelector(":scope > .view-head p"); if(h2) h2.textContent="Report"; if(hp) hp.textContent=T2("Poore business ka hisaab. Dabbe ko dabao to poori report khulti hai.","The whole business in numbers. Tap a box to open the full report.");
+    var xb=document.createElement("button"); xb.type="button"; xb.className="btn ghost"; xb.id="rp-xl"; xb.textContent="Excel"; var wa=$("a-wa"); wa.parentNode.insertBefore(xb,wa.nextSibling);
+    xb.addEventListener("click",function(){ finExcel(xb); });
+    box.addEventListener("click",function(e){ var t=e.target.closest?e.target.closest("[data-rp],#rp-back,#rp-cap-s,#rp-gstx,#rp-ex,#rp-up"):null; if(!t) return;
+      if(t.dataset.rp){ rpOpen=t.dataset.rp; renderFin(); $("rp-det").scrollIntoView({block:"nearest"}); }
+      else if(t.id==="rp-back"){ rpOpen=""; renderFin(); }
+      else if(t.id==="rp-gstx"){ $("a-gstx").click(); }
+      else if(t.id==="rp-cap-s"){ var val=Math.max(0,n($("rp-cap").value)); FIN.cap=val; db.doc("settings/fin").set({cap:val},{merge:true}).catch(function(){}); t.textContent="✓"; setTimeout(function(){ renderFin(); },400); }
+      else if(t.id==="rp-ex"||t.id==="rp-up"){ location.hash="#home"; setTimeout(function(){ var b=$(t.id==="rp-ex"?"ex-open":"mr-open"), c=$(t.id==="rp-ex"?"ex-card":"mr-card"); if(b&&c&&c.hidden) b.click(); else if(c) c.scrollIntoView({block:"nearest"}); },120); } });
+    try{ db.doc("settings/fin").onSnapshot(function(sn){ if(sn&&sn.exists) FIN.cap=n((sn.data()||{}).cap); renderFin(); },function(){}); }catch(e){}
+    renderFin();
+  }
+  if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
   function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 33 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
