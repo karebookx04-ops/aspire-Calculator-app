@@ -499,7 +499,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
 #v-actual.pc-on > :not(#pc-sw):not(#pc-wrap){display:none!important}
 #pc-wrap{display:flex;flex-direction:column;gap:16px}
 #pc-wrap[hidden]{display:none}
-.pc-in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.pc-in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:12px;align-items:start}
 .pc-chk{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted);margin-top:6px}.pc-chk input{width:15px;height:15px}
 .pc-want{display:flex;gap:6px}.pc-want input{min-width:0;flex:1}.pc-want .seg{flex:none;width:84px}
 .pc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -514,6 +514,23 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
 .pc-ft{min-width:560px}.pc-ft td input{width:100%;min-width:70px;text-align:right}.pc-ft td.l{min-width:190px}
 .pc-ft input[aria-invalid="true"]{border-color:var(--bad);background:var(--bad-soft)}
 @media(max-width:980px){.pc-in{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-wide{grid-column:1/-1}.pc-three{grid-template-columns:1fr}}
+.pc-rev{max-width:520px;margin-bottom:12px}
+.pc-opt{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;border-top:1px dashed var(--line-2);margin-top:12px;padding-top:10px}
+.pc-opt>.pc-chk,.pc-ads>.pc-chk{margin-top:0}
+.pc-ads{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.pc-adin{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:var(--muted)}.pc-adin[hidden]{display:none}
+.pc-adin input[type=number]{width:72px}.pc-adin .pc-chk{margin-top:0}
+.pc-bd{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.pc-badge{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--field);color:var(--muted);border:1px solid var(--line)}
+.pc-badge.ok{background:var(--good-soft,#e7f6ec);color:var(--good);border-color:transparent}
+.pc-x{border:1px dashed var(--line-2);border-radius:9px;padding:8px 10px;margin-top:8px;font-size:.85rem}
+.pc-x b{font-weight:700}.pc-x .pc-l{margin-top:2px}.pc-x .pos{color:var(--good)}.pc-x .neg{color:var(--bad)}
+.pc-x.good{border-style:solid;border-color:var(--good);background:var(--good-soft,#e7f6ec)}
+.pc-x.bad{border-style:solid;border-color:var(--bad);background:var(--bad-soft)}
+.pc-big.neg{color:var(--bad)}
+.pc-xla{margin:12px 0 4px}
+.pc-in [hidden]{display:none}
+#pc-baz{width:100%}
 </style>
 <style>
 body{margin:0}
@@ -4899,7 +4916,7 @@ var qrcode = function() {
     $("a-sl-t").textContent=SL.length?SL.length+" entry · "+T.pcs+" piece · total "+inr(T.rev):"";
     var bp=0; PL.forEach(function(x){ bp+=n(x.qty); });
     $("a-pl-t").textContent=PL.length?PL.length+" entry · "+bp+" piece · total "+inr(T.buy):"";
-    renderCharts(); try{ renderFin(); }catch(e){}
+    renderCharts(); try{ renderFin(); }catch(e){} try{ pcRender(); }catch(e){}
   }
   ["a-from","a-to"].forEach(function(i){ $(i).addEventListener("change",renderActual); });
   ["h-period","h-from","h-to"].forEach(function(i){ $(i).addEventListener("change",renderHome); });
@@ -5756,27 +5773,39 @@ var qrcode = function() {
     window.addEventListener("hashchange",function(){ if(/^#more/.test(location.hash)) setTimeout(bdFit,30); });
   }
   if(window.aspTest) window.aspTest.v29={inv:function(v,d){ var o=BILLD; BILLD=d; var h=invoiceHtml(v||bdSample()); BILLD=o; return h; },sample:bdSample,stmt:function(id){ return stmtHtml(party(id)); },plan:function(rows){ return impPlan(rows); },readXlsx:readXlsx,readCsv:readCsv};
-  // ---------- v30: daam nikalo (Amazon / Flipkart / Meesho ka bechne ka daam) ----------
+  // ---------- v30 + v35: daam nikalo (Amazon / Flipkart / Meesho ka bechne ka daam) ----------
   // Fees per order, GST ke bina. GST registered seller ko fees ka 18% GST wapas milta hai (ITC), isliye wo kharcha nahi hai.
+  // v35: ulta hisaab (apna daam -> munafa), asli fees (payment report), ads, FBA, Pack of 2, Amazon Bazaar, asli return %, wazan, Excel list.
   var PCH=[["amazon","Amazon"],["flipkart","Flipkart"],["meesho","Meesho"]];
+  var PCHT=PCH.concat([["fba","Amazon FBA"]]);
   var PCDEF={
-    amazon:{commLow:0,commHigh:11,close:[2,23,48,79],ship:55,collect:0,pack:5,ret:10,retShip:55,cust:0},
-    flipkart:{commLow:0,commHigh:0,close:[13,13,13,13],ship:0,collect:0,pack:5,ret:10,retShip:130,cust:66},
-    meesho:{commLow:0,commHigh:0,close:[0,0,0,0],ship:65,collect:0,pack:5,ret:20,retShip:155,cust:0}
+    amazon:{commLow:0,commHigh:11,close:[2,23,48,79],ship:55,shipX:20,store:0,collect:0,pack:5,ret:10,retShip:55,cust:0},
+    flipkart:{commLow:0,commHigh:0,close:[13,13,13,13],ship:0,shipX:0,store:0,collect:0,pack:5,ret:10,retShip:130,cust:66},
+    meesho:{commLow:0,commHigh:0,close:[0,0,0,0],ship:65,shipX:20,store:0,collect:0,pack:5,ret:20,retShip:155,cust:0},
+    fba:{commLow:0,commHigh:11,close:[21,21,48,79],ship:78,shipX:20,store:3.53,collect:0,pack:5,ret:10,retShip:55,cust:0}
   };
   var PCB=[300,500,1000], PCUPTO=1000, PCF=JSON.parse(JSON.stringify(PCDEF)), pcGot=false;
   var PCK=[["commLow",T2("Commission % (₹1,000 tak)","Commission % (up to ₹1,000)"),"%"],["commHigh",T2("Commission % (₹1,000 se upar)","Commission % (above ₹1,000)"),"%"],
     ["close0",T2("Closing / fixed fee (₹300 tak)","Closing / fixed fee (up to ₹300)"),"₹"],["close1",T2("Closing / fixed fee (₹301-500)","Closing / fixed fee (₹301-500)"),"₹"],["close2",T2("Closing / fixed fee (₹501-1,000)","Closing / fixed fee (₹501-1,000)"),"₹"],["close3",T2("Closing / fixed fee (₹1,000 se upar)","Closing / fixed fee (above ₹1,000)"),"₹"],
-    ["ship",T2("Shipping (ek order)","Shipping (per order)"),"₹"],["collect",T2("Collection / payment fee %","Collection / payment fee %"),"%"],["pack",T2("Packing (ek order)","Packing (per order)"),"₹"],
+    ["ship",T2("Shipping / FBA fulfilment (500 g tak)","Shipping / FBA fulfilment (up to 500 g)"),"₹"],["shipX",T2("Har agle 500 g ki shipping","Shipping for each extra 500 g"),"₹"],["store",T2("Storage (1 piece, FBA)","Storage (1 piece, FBA)"),"₹"],
+    ["collect",T2("Collection / payment fee %","Collection / payment fee %"),"%"],["pack",T2("Packing (ek order)","Packing (per order)"),"₹"],
     ["ret",T2("Return % (kitne order wapas aate hain)","Return % (orders that come back)"),"%"],["retShip",T2("Ek return ki shipping","Shipping for one return"),"₹"],["cust",T2("Customer delivery fee (customer deta hai, daam ke upar)","Customer delivery fee (customer pays, on top of price)"),"₹"]];
+  // Amazon Bazaar: free, delivery charge 0 aur daam subcategory limit tak ho to listing Bazaar mein dikhti hai (Amazon help, 27 Dec 2026)
+  var PCBZ=[["",T2("Bazaar nahi dekhna","Don't check Bazaar"),0],["ac",T2("AC cover","AC cover"),300],["wm",T2("Washing machine cover","Washing machine cover"),200],["mat",T2("Mattress protector","Mattress protector"),325],["apron",T2("Apron","Apron"),225],["slip",T2("Sofa / slipcover","Sofa / slipcover"),500],["light",T2("Lights","Lights"),500]];
+  function pcBzLim(id){ for(var i=0;i<PCBZ.length;i++) if(PCBZ[i][0]===id) return PCBZ[i][2]; return 0; }
+  function pcBzGuess(nm){ var s=" "+key(nm)+" "; return /washing|\bwm\b/.test(s)?"wm":/mattress|protector/.test(s)?"mat":/apron/.test(s)?"apron":/sofa|slip ?cover/.test(s)?"slip":/light|lamp|bollard/.test(s)?"light":/\bac\b|air ?condition|split/.test(s)?"ac":""; }
   function pcGet(f,k){ var m=/^close(\d)$/.exec(k); return m?n(f.close[+m[1]]):n(f[k]); }
   function pcSet(f,k,v){ var m=/^close(\d)$/.exec(k); if(m) f.close[+m[1]]=v; else f[k]=v; }
   function pcClean(x,def){ var o=JSON.parse(JSON.stringify(def)); if(x&&typeof x==="object"){ PCK.forEach(function(k){ var v=k[0].indexOf("close")===0?(Array.isArray(x.close)?x.close[+k[0].slice(5)]:null):x[k[0]]; if(v!=null&&isFinite(parseFloat(v))) pcSet(o,k[0],Math.max(0,parseFloat(v))); }); } o.ret=Math.min(90,o.ret); return o; }
+  function pcPcs(inp){ return Math.max(1,Math.round(n(inp.pcs))||1); }
   function pcBreak(P,inp,f){
-    var g=n(inp.g)/100, pcs=Math.max(1,Math.round(n(inp.pcs))||1), buy=(inp.incl?n(inp.buy)/(1+g):n(inp.buy))*pcs, gst=P*g/(1+g);
-    var comm=P*(P<=PCUPTO?n(f.commLow):n(f.commHigh))/100, bi=P<=PCB[0]?0:P<=PCB[1]?1:P<=PCB[2]?2:3, close=n(f.close[bi]), collect=P*n(f.collect)/100, ship=n(f.ship), pack=n(f.pack);
-    var r=Math.min(0.9,Math.max(0,n(f.ret)/100)), ret=(ship+n(f.retShip)+pack+close)*r/(1-r);
-    var cust=n(f.cust); return {P:P,buy:buy,gst:gst,comm:comm,close:close,collect:collect,ship:ship,pack:pack,ret:ret,cust:cust,L:P+cust,settle:P-comm-close-collect-ship,prof:P-gst-buy-comm-close-collect-ship-pack-ret};
+    var g=n(inp.g)/100, pcs=pcPcs(inp), buy=(inp.incl?n(inp.buy)/(1+g):n(inp.buy))*pcs, gst=P*g/(1+g);
+    var wt=n(inp.wt)*pcs, xs=wt>500?Math.ceil((wt-500)/500-1e-9):0, real=f.realFee!=null, comm, close, collect, ship;
+    if(real){ comm=0; close=0; collect=0; ship=n(f.realFee); }
+    else { var bi=P<=PCB[0]?0:P<=PCB[1]?1:P<=PCB[2]?2:3; comm=P*(P<=PCUPTO?n(f.commLow):n(f.commHigh))/100; close=n(f.close[bi]); collect=P*n(f.collect)/100; ship=n(f.ship)+n(f.shipX)*xs; }
+    var store=n(f.store)*pcs, pack=n(f.pack), r=Math.min(0.9,Math.max(0,n(f.ret)/100)), ret=(ship+n(f.retShip)+pack+close)*r/(1-r);
+    var ads=n(f.ads), cust=n(f.cust), pre=P-gst-buy-comm-close-collect-ship-store-pack-ret;
+    return {P:P,buy:buy,gst:gst,comm:comm,close:close,collect:collect,ship:ship,store:store,pack:pack,ret:ret,ads:ads,cust:cust,L:P+cust,settle:P-comm-close-collect-ship-store,pre:pre,prof:pre-ads,real:real,xs:xs};
   }
   function pcOk(b,w){ return w.pct?b.prof>=b.P*n(w.v)/100-1e-9:b.prof>=n(w.v)-1e-9; }
   function pcFind(inp,f,w){ var start=Math.max(1,Math.floor(n(inp.buy)*0.5)); for(var P=start;P<=300000;P++){ if(pcOk(pcBreak(P,inp,f),w)) return P; } return null; }
@@ -5786,11 +5815,39 @@ var qrcode = function() {
     var c=n(f.cust), L=Math.ceil((p+c+1)/10)*10-1; if(L<p+c) L+=10; var s=L-c; for(var i=0;i<60&&!pcOk(pcBreak(s,inp,f),w);i++) s+=10; if(!pcOk(pcBreak(s,inp,f),w)) s=p;
     return {exact:p,min:z,sugg:s,b:pcBreak(s,inp,f)};
   }
+  // ulta hisaab: customer ko dikhne wala daam X -> munafa
+  function pcAt(X,inp,f){ var P=n(X)-n(f.cust); if(!(P>0)) return null; return {sugg:P,min:pcFind(inp,f,{v:0}),b:pcBreak(P,inp,f),at:true}; }
   // seller khud bank settlement rakhe (Flipkart panel jaisa): sabse chhota seller price jisme itna bank mein aaye
   function pcFromSettle(inp,f,S){ S=n(S); if(!(S>0)) return null; for(var P=Math.floor(S);P<=S+300000;P++){ var b=pcBreak(P,inp,f); if(b.settle>=S-1e-9) return {exact:P,min:pcFind(inp,f,{v:0}),sugg:P,b:b,own:true}; } return null; }
-  var PCI={prod:"",buy:"",incl:true,g:5,pcs:1,want:50,pct:false,fkSet:""};
+  // asli data (pichhle 180 din): payment report wali fees (feesReal) aur Maal wapas / return rows
+  var pcRC={};
+  function pcReal(ch,k){
+    var ck=ch+"|"+k; if(pcRC[ck]) return pcRC[ck];
+    var from=iso(new Date(Date.now()-180*864e5)), O={}, Rt={};
+    D.sales.forEach(function(s){ if(String(s.date||"")<from||saleCh(s)!==ch) return; var id=s.billNo?"b"+s.billNo:"i"+s.id, mine=!!k&&key(s.product)===k;
+      if(n(s.amount)<0||n(s.qty)<0){ var r=Rt[id]||(Rt[id]={mine:false}); if(mine) r.mine=true; return; }
+      var o=O[id]||(O[id]={fee:0,q:0,real:false,mine:false}); o.fee+=n(s.fees); if(mine){ o.mine=true; o.q+=n(s.qty); } if(s.feesReal) o.real=true; });
+    var mineO=Object.keys(O).filter(function(i){ return O[i].mine; }), rf=mineO.filter(function(i){ return O[i].real; }), x={nf:rf.length,fee:0,pcs:0,ret:null,nr:0,lvl:""};
+    if(rf.length){ var fs=0, qs=0; rf.forEach(function(i){ fs+=O[i].fee; qs+=O[i].q; }); x.fee=fs/rf.length; x.pcs=Math.max(1,Math.round(qs/rf.length)); }
+    var allO=Object.keys(O), mr=Object.keys(Rt).filter(function(i){ return Rt[i].mine; }).length, ar=Object.keys(Rt).length;
+    if(mineO.length>=10){ x.ret=Math.min(90,mr/mineO.length*100); x.nr=mineO.length; x.lvl="prod"; }
+    else if(allO.length>=10){ x.ret=Math.min(90,ar/allO.length*100); x.nr=allO.length; x.lvl="ch"; }
+    return (pcRC[ck]=x);
+  }
+  function pcEff(ch,inp){
+    var f=JSON.parse(JSON.stringify(PCF[ch]||PCDEF[ch])), base=ch==="fba"?"amazon":ch; f.src={};
+    if(PCI.real){ var R=pcReal(base,inp.k||"");
+      if(R.ret!=null){ f.ret=r2(R.ret); f.src.ret=R; }
+      if(ch!=="fba"&&R.nf&&R.pcs===pcPcs(inp)){ f.realFee=ch==="flipkart"?Math.max(0,R.fee-n(f.cust)):R.fee/1.18; f.src.fee=R; } }
+    if(PCI.ads&&PCI.adch&&PCI.adch[base]) f.ads=n(PCI.cpc)*Math.max(1,n(PCI.clk));
+    return f;
+  }
+  var PCI={prod:"",buy:"",incl:true,g:5,pcs:1,want:50,pct:false,fkSet:"",rev:false,my:"",my2:"",wt:"",baz:"",ads:false,cpc:6,clk:10,adch:{amazon:true,flipkart:false,meesho:false},real:true};
   try{ var pcs0=JSON.parse(localStorage.getItem("aspire_pc")||"null"); if(pcs0&&typeof pcs0==="object") Object.keys(PCI).forEach(function(k){ if(pcs0[k]!=null) PCI[k]=pcs0[k]; }); }catch(e){}
+  if(!PCI.adch||typeof PCI.adch!=="object") PCI.adch={amazon:true,flipkart:false,meesho:false};
+  var PCP={}, pcpT=null; // product ka wazan + Bazaar category, settings/pcprod mein
   function pcKeep(){ try{ localStorage.setItem("aspire_pc",JSON.stringify(PCI)); }catch(e){} }
+  function pcProdSave(){ var k=key(PCI.prod); if(!k||!db||dead) return; var v={wt:PCI.wt===""?"":n(PCI.wt),baz:PCI.baz||""}; PCP[k]=v; clearTimeout(pcpT); pcpT=setTimeout(function(){ var m={}; m[k]=v; try{ db.doc("settings/pcprod").set({map:m},{merge:true}).catch(function(){}); }catch(e){} },700); }
   function pcMode(){ var v=""; try{ v=localStorage.getItem("aspire_pcmode")||""; }catch(e){} return v==="price"?"price":"real"; }
   function pcMount(){
     var view=$("v-actual"); if(!view||$("pc-wrap")) return; var head=view.querySelector(".view-head");
@@ -5799,28 +5856,43 @@ var qrcode = function() {
     head.parentNode.insertBefore(sw,head);
     var w=document.createElement("div"); w.id="pc-wrap"; w.hidden=true;
     var gs=[0,5,12,18].map(function(g){ return '<button type="button" data-pcg="'+g+'">'+g+'%</button>'; }).join("");
-    w.innerHTML='<div class="view-head"><div><h2>'+T2("Daam nikalo","Selling price")+'</h2><p>'+T2("Kharid rate daalo, teeno jagah ka bechne ka daam apne aap ban jaayega. Saare charges aur return ka kharcha jud ke.","Enter the buying rate; the selling price for all three is worked out with all charges and the cost of returns.")+'</p></div></div>'
-      +'<div class="card"><div class="card-b"><div class="pc-in">'
+    w.innerHTML='<div class="view-head"><div><h2>'+T2("Daam nikalo","Selling price")+'</h2><p>'+T2("Kharid rate daalo, teeno jagah ka bechne ka daam apne aap ban jaayega. Ya apna daam daalo aur munafa dekho.","Enter the buying rate and the selling price for all three is worked out. Or enter your own price and see the profit.")+'</p></div></div>'
+      +'<div class="card"><div class="card-b">'
+      +'<div class="seg pc-rev" id="pc-rev" role="group" aria-label="'+T2("Kya dekhna hai","What to see")+'"><button type="button" data-pcr="0">'+T2("Daam batao","Suggest price")+'</button><button type="button" data-pcr="1">'+T2("Mera daam: munafa dekho","My price: see profit")+'</button></div>'
+      +'<div class="pc-in">'
       +'<div class="pc-wide"><label class="fl" for="pc-prod">'+T2("Product (chuno ya likho)","Product (pick or type)")+'</label><input type="text" id="pc-prod" list="pc-prods" autocomplete="off" placeholder="'+T2("jaise AC Cover Set","e.g. AC Cover Set")+'"><datalist id="pc-prods"></datalist></div>'
       +'<div><label class="fl" for="pc-buy">'+T2("Kharid rate (1 piece) ₹","Buying rate (1 piece) ₹")+'</label><input type="number" id="pc-buy" min="0" step="any" inputmode="decimal"><label class="pc-chk"><input type="checkbox" id="pc-incl"> '+T2("isme GST shamil hai","includes GST")+'</label></div>'
       +'<div><label class="fl" id="pc-gl">GST %</label><div class="seg" id="pc-g" role="group" aria-labelledby="pc-gl">'+gs+'</div></div>'
       +'<div><label class="fl" for="pc-pcs">'+T2("Ek order mein kitne piece","Pieces in one order")+'</label><input type="number" id="pc-pcs" min="1" step="1" inputmode="numeric"></div>'
-      +'<div><label class="fl" for="pc-want">'+T2("Har order pe munafa chahiye","Profit wanted per order")+'</label><div class="pc-want"><input type="number" id="pc-want" min="0" step="any" inputmode="decimal"><div class="seg" id="pc-u" role="group" aria-label="'+T2("Munafa kis mein","Profit in")+'"><button type="button" data-pcu="rs">₹</button><button type="button" data-pcu="pct">%</button></div></div></div>'
-      +'<div><label class="fl" for="pc-fkset">'+T2("Flipkart bank settlement (chahe to khud daalo)","Flipkart bank settlement (optional, your own)")+'</label><input type="number" id="pc-fkset" min="0" step="any" inputmode="decimal" placeholder="'+T2("khali = app batayega","empty = app suggests")+'"></div>'
+      +'<div><label class="fl" for="pc-wt">'+T2("Wazan (1 piece, gram)","Weight (1 piece, grams)")+'</label><input type="number" id="pc-wt" min="0" step="any" inputmode="decimal" placeholder="'+T2("khali = 500 g tak","empty = up to 500 g")+'"></div>'
+      +'<div class="pc-p"><label class="fl" for="pc-want">'+T2("Har order pe munafa chahiye","Profit wanted per order")+'</label><div class="pc-want"><input type="number" id="pc-want" min="0" step="any" inputmode="decimal"><div class="seg" id="pc-u" role="group" aria-label="'+T2("Munafa kis mein","Profit in")+'"><button type="button" data-pcu="rs">₹</button><button type="button" data-pcu="pct">%</button></div></div></div>'
+      +'<div class="pc-r"><label class="fl" for="pc-my">'+T2("Mera daam (customer ko dikhta hai) ₹","My price (customer sees) ₹")+'</label><input type="number" id="pc-my" min="0" step="any" inputmode="decimal" placeholder="'+T2("jaise 199","e.g. 199")+'"></div>'
+      +'<div class="pc-r"><label class="fl" for="pc-my2">'+T2("Pack of 2 ka daam ₹ (chahe to)","Pack of 2 price ₹ (optional)")+'</label><input type="number" id="pc-my2" min="0" step="any" inputmode="decimal" placeholder="'+T2("khali = app batayega","empty = app suggests")+'"></div>'
+      +'<div class="pc-p"><label class="fl" for="pc-fkset">'+T2("Flipkart bank settlement (chahe to khud daalo)","Flipkart bank settlement (optional, your own)")+'</label><input type="number" id="pc-fkset" min="0" step="any" inputmode="decimal" placeholder="'+T2("khali = app batayega","empty = app suggests")+'"></div>'
+      +'<div><label class="fl" for="pc-baz">'+T2("Amazon Bazaar category","Amazon Bazaar category")+'</label><select id="pc-baz">'+PCBZ.map(function(z){ return '<option value="'+z[0]+'">'+esc(z[1])+(z[2]?' (₹'+z[2]+')':'')+'</option>'; }).join("")+'</select></div>'
+      +'</div>'
+      +'<div class="pc-opt">'
+      +'<label class="pc-chk"><input type="checkbox" id="pc-real"> '+T2("Asli data use karo (payment report ki fees, wapsi ka %)","Use real data (fees from payment report, return %)")+'</label>'
+      +'<div class="pc-ads"><label class="pc-chk"><input type="checkbox" id="pc-ads"> '+T2("Ads ka kharcha jodo","Add ad cost")+'</label>'
+      +'<span class="pc-adin"><label for="pc-cpc">'+T2("1 click ₹","1 click ₹")+'</label><input type="number" id="pc-cpc" min="0" step="any" inputmode="decimal"><label for="pc-clk">'+T2("kitne click pe 1 order","clicks for 1 order")+'</label><input type="number" id="pc-clk" min="1" step="1" inputmode="numeric">'
+      +PCH.map(function(c){ return '<label class="pc-chk"><input type="checkbox" data-pcad="'+c[0]+'"> '+c[1]+'</label>'; }).join("")+'</span></div>'
       +'</div></div></div>'
       +'<div class="pc-three" id="pc-out"></div>'
-      +'<div class="help pc-note">'+T2("Flipkart: delivery fee (₹66) customer deta hai, aapke kharche mein nahi. Flipkart ki ₹13 fees aur taxes panel jaise poore kharche mein jode hain. Amazon/Meesho: fees ka 18% GST aur TCS/TDS baad mein wapas mil jaate hain (GST registered), isliye inhe kharche mein nahi joda. Return ka kharcha = har lautne wale order par jaane-aane ki shipping, packing aur closing fee, bike hue orders par baant ke.","Flipkart: the delivery fee (₹66) is paid by the customer, not counted as your cost; Flipkart fees and taxes (₹13) are counted in full as in the panel. Amazon/Meesho: the 18% GST on fees and TCS/TDS come back later (GST registered), so they are not counted as cost. Cost of returns = shipping both ways, packing and closing fee of each returned order, spread over the orders that stay sold.")+'</div>'
+      +'<div class="actions pc-xla"><button class="btn ghost" type="button" id="pc-xl">'+T2("Saare products ka daam (Excel)","All products' prices (Excel)")+'</button><span class="formmsg" id="pc-xlmsg" aria-live="polite"></span></div>'
+      +'<div class="help pc-note">'+T2("Flipkart: delivery fee (₹66) customer deta hai, aapke kharche mein nahi. Flipkart ki ₹13 fees aur taxes panel jaise poore kharche mein jode hain. Amazon/Meesho: fees ka 18% GST aur TCS/TDS baad mein wapas mil jaate hain (GST registered), isliye inhe kharche mein nahi joda. Payment report ki asli fees mein GST hota hai, isliye usme se 18% hata ke joda (jaise Easy Ship ₹64.90 = ₹55 + GST). Return ka kharcha = har lautne wale order par jaane-aane ki shipping, packing aur closing fee, bike hue orders par baant ke. Ads ka GST bhi wapas milta hai, isliye click ka daam GST ke bina daalo.","Flipkart: the delivery fee (₹66) is paid by the customer, not counted as your cost; Flipkart fees and taxes (₹13) are counted in full as in the panel. Amazon/Meesho: the 18% GST on fees and TCS/TDS come back later (GST registered), so they are not counted as cost. Real fees from the payment report include GST, so 18% is taken off (e.g. Easy Ship ₹64.90 = ₹55 + GST). Cost of returns = shipping both ways, packing and closing fee of each returned order, spread over the orders that stay sold. GST on ads also comes back, so enter the click cost without GST.")+'</div>'
       +'<details class="card" id="pc-fees"><summary class="card-h" style="cursor:pointer"><h3>'+T2("Charges badlo","Change charges")+'</h3><span>'+T2("apne seller panel se milake","match with your seller panel")+'</span></summary>'
-      +'<div class="tscroll"><table class="cnt pc-ft"><thead><tr><th class="l">'+T2("Charge","Charge")+'</th>'+PCH.map(function(c){ return '<th>'+c[1]+'</th>'; }).join("")+'</tr></thead><tbody id="pc-fbody"></tbody></table></div>'
+      +'<div class="tscroll"><table class="cnt pc-ft"><thead><tr><th class="l">'+T2("Charge","Charge")+'</th>'+PCHT.map(function(c){ return '<th>'+c[1]+'</th>'; }).join("")+'</tr></thead><tbody id="pc-fbody"></tbody></table></div>'
       +'<div class="actions"><button class="btn" type="button" id="pc-fsave">'+T2("Charges save karo","Save charges")+'</button><button class="btn ghost" type="button" id="pc-freset">'+T2("Shuru wale charges bharo","Fill starting charges")+'</button><span class="formmsg" id="pc-fmsg" aria-live="polite"></span></div>'
-      +'<div class="note">'+T2("Shuru wale charges: Amazon Easy Ship (₹1,000 tak 0% referral) aur Meesho ke public number, 24 Nov 2026. Flipkart aapke Seller Hub se (25 Nov 2026, AC cover set): fees aur taxes ₹13, customer delivery fee ₹66, shipping aapse nahi. Doosre daam par Flipkart panel dekh ke badal lo.","Starting charges: Amazon Easy Ship (0% referral up to ₹1,000) and public Meesho numbers, 24 Nov 2026. Flipkart from your Seller Hub (25 Nov 2026, AC cover set): fees and taxes ₹13, customer logistics fee ₹66, no shipping from you. For other prices check the Flipkart panel and change them.")+'</div></details>';
+      +'<div class="note">'+T2("Shuru wale charges: Amazon Easy Ship (₹1,000 tak 0% referral) aur Meesho ke public number, 24 Nov 2026. Flipkart aapke Seller Hub se (25 Nov 2026, AC cover set): fees aur taxes ₹13, customer delivery fee ₹66, shipping aapse nahi. Amazon FBA: aapke Revenue Calculator se (27 Dec 2026, ₹199 wala set): closing ₹21, fulfilment ₹78, storage ₹3.53. Har agle 500 g ka ₹20 andaza hai. Doosre daam ya wazan par apna panel dekh ke badal lo.","Starting charges: Amazon Easy Ship (0% referral up to ₹1,000) and public Meesho numbers, 24 Nov 2026. Flipkart from your Seller Hub (25 Nov 2026, AC cover set): fees and taxes ₹13, customer logistics fee ₹66, no shipping from you. Amazon FBA from your Revenue Calculator (27 Dec 2026, ₹199 set): closing ₹21, fulfilment ₹78, storage ₹3.53. ₹20 for each extra 500 g is an estimate. For other prices or weights check your panel and change them.")+'</div></details>';
     head.parentNode.insertBefore(w,sw.nextSibling);
     sw.addEventListener("click",function(e){ var b=e.target.closest("[data-pcm]"); if(!b) return; try{ localStorage.setItem("aspire_pcmode",b.dataset.pcm); }catch(er){} pcShowMode(); });
     w.addEventListener("input",pcInput); w.addEventListener("change",pcInput);
     w.addEventListener("click",function(e){ var t=e.target;
       var g=t.closest&&t.closest("[data-pcg]"); if(g){ PCI.g=+g.dataset.pcg; pcKeep(); pcFill(); pcRender(); return; }
       var u=t.closest&&t.closest("[data-pcu]"); if(u){ PCI.pct=u.dataset.pcu==="pct"; pcKeep(); pcFill(); pcRender(); return; }
+      var rv=t.closest&&t.closest("[data-pcr]"); if(rv){ PCI.rev=rv.dataset.pcr==="1"; pcKeep(); pcFill(); pcRender(); return; }
       if(t.dataset&&t.dataset.pcfee!=null){ var d=$("pc-fees"); d.open=true; d.scrollIntoView({block:"start",behavior:"smooth"}); return; }
+      if(t.id==="pc-xl"){ pcExcel(t); return; }
       if(t.id==="pc-fsave") pcSave(); if(t.id==="pc-freset"){ pcTable(PCDEF); $("pc-fmsg").className="formmsg"; $("pc-fmsg").textContent=T2("Shuru wale charges bhar diye. Save dabaoge tab lagenge.","Starting charges filled. Press Save to use them."); }
     });
     pcFill(); pcTable(PCF); pcShowMode();
@@ -5832,70 +5904,148 @@ var qrcode = function() {
     w.hidden=m!=="price"; if(m==="price"){ pcList(); pcRender(); }
   }
   function pcFill(){
-    var a=document.activeElement;
-    if(a!==$("pc-prod")) $("pc-prod").value=PCI.prod||""; if(a!==$("pc-buy")) $("pc-buy").value=PCI.buy===""?"":PCI.buy; $("pc-incl").checked=!!PCI.incl;
-    if(a!==$("pc-pcs")) $("pc-pcs").value=PCI.pcs; if(a!==$("pc-fkset")) $("pc-fkset").value=PCI.fkSet===""?"":PCI.fkSet; if(a!==$("pc-want")) $("pc-want").value=PCI.want;
+    var a=document.activeElement, sv=function(id,v){ if(a!==$(id)) $(id).value=v===""||v==null?"":v; };
+    sv("pc-prod",PCI.prod||""); sv("pc-buy",PCI.buy); $("pc-incl").checked=!!PCI.incl; sv("pc-pcs",PCI.pcs); sv("pc-fkset",PCI.fkSet); sv("pc-want",PCI.want);
+    sv("pc-my",PCI.my); sv("pc-my2",PCI.my2); sv("pc-wt",PCI.wt); sv("pc-cpc",PCI.cpc); sv("pc-clk",PCI.clk); $("pc-baz").value=PCI.baz||"";
+    $("pc-real").checked=!!PCI.real; $("pc-ads").checked=!!PCI.ads; document.querySelectorAll("#pc-wrap [data-pcad]").forEach(function(c){ c.checked=!!PCI.adch[c.dataset.pcad]; });
+    $("pc-wrap").querySelector(".pc-adin").hidden=!PCI.ads;
     document.querySelectorAll("#pc-g [data-pcg]").forEach(function(b){ b.setAttribute("aria-pressed",+b.dataset.pcg===n(PCI.g)?"true":"false"); });
     document.querySelectorAll("#pc-u [data-pcu]").forEach(function(b){ b.setAttribute("aria-pressed",(b.dataset.pcu==="pct")===!!PCI.pct?"true":"false"); });
+    document.querySelectorAll("#pc-rev [data-pcr]").forEach(function(b){ b.setAttribute("aria-pressed",(b.dataset.pcr==="1")===!!PCI.rev?"true":"false"); });
+    document.querySelectorAll("#pc-wrap .pc-p").forEach(function(x){ x.hidden=!!PCI.rev; }); document.querySelectorAll("#pc-wrap .pc-r").forEach(function(x){ x.hidden=!PCI.rev; });
   }
   function pcList(){ var dl=$("pc-prods"); if(dl) dl.innerHTML=prodNames().map(function(x){ return '<option value="'+esc(x)+'"></option>'; }).join(""); }
+  // product se kharid rate, GST, pack (Maal kharida ka ausat rate, warna calculator ki product list)
+  function pcProdInp(nm){
+    var k=key(nm); if(!k) return null; var o=prodInfo()[k], p=prodRow(nm), x={k:k}, hit=false;
+    if(o&&o.q>0){ x.buy=r2(o.v/o.q*(1+o.g/100)); x.incl=true; x.g=o.g; hit=true; }
+    else if(p&&n(p[2])>0){ x.buy=r2(n(p[2])); x.incl=true; x.g=n(p[1]); hit=true; }
+    if(p){ x.pcs=Math.max(1,Math.round(n(p[10]))||1); if(x.g==null) x.g=n(p[1]); hit=true; }
+    return hit?x:null;
+  }
   function pcFromProd(nm){
-    var k=key(nm); if(!k) return false; var o=prodInfo()[k], p=prodRow(nm), hit=false;
-    if(o&&o.q>0){ PCI.buy=r2(o.v/o.q*(1+o.g/100)); PCI.incl=true; PCI.g=o.g; hit=true; }
-    else if(p&&n(p[2])>0){ PCI.buy=r2(n(p[2])); PCI.incl=true; PCI.g=n(p[1]); hit=true; }
-    if(p){ PCI.pcs=Math.max(1,Math.round(n(p[10]))||1); if(!hit){ PCI.g=n(p[1]); } hit=true; }
-    if([0,5,12,18].indexOf(n(PCI.g))<0) PCI.g=n(PCI.g);
-    return hit;
+    var x=pcProdInp(nm); if(!x) return false;
+    ["buy","incl","g","pcs"].forEach(function(f){ if(x[f]!=null) PCI[f]=x[f]; });
+    var s=PCP[x.k]; PCI.wt=s&&s.wt!==""&&s.wt!=null?s.wt:""; PCI.baz=s&&s.baz!=null?s.baz:pcBzGuess(nm);
+    return true;
   }
   function pcInput(e){
-    var t=e.target; if(!t||!t.id) return;
+    var t=e.target; if(!t) return;
     if(t.closest("#pc-fees")) return;
+    if(t.dataset&&t.dataset.pcad){ PCI.adch[t.dataset.pcad]=t.checked; pcKeep(); pcRender(); return; }
+    if(!t.id) return;
+    var num=function(min){ return t.value===""?"":Math.max(min||0,n(t.value)); };
     if(t.id==="pc-prod"){ PCI.prod=t.value; if(e.type==="change"||prodNames().some(function(x){ return key(x)===key(t.value); })){ if(pcFromProd(t.value)) pcFill(); } }
-    if(t.id==="pc-buy") PCI.buy=t.value===""?"":Math.max(0,n(t.value)); if(t.id==="pc-incl") PCI.incl=t.checked;
-    if(t.id==="pc-pcs") PCI.pcs=Math.max(1,Math.round(n(t.value))||1); if(t.id==="pc-want") PCI.want=Math.max(0,n(t.value)); if(t.id==="pc-fkset") PCI.fkSet=t.value===""?"":Math.max(0,n(t.value));
+    if(t.id==="pc-buy") PCI.buy=num(); if(t.id==="pc-incl") PCI.incl=t.checked;
+    if(t.id==="pc-pcs") PCI.pcs=Math.max(1,Math.round(n(t.value))||1); if(t.id==="pc-want") PCI.want=Math.max(0,n(t.value)); if(t.id==="pc-fkset") PCI.fkSet=num();
+    if(t.id==="pc-my") PCI.my=num(); if(t.id==="pc-my2") PCI.my2=num();
+    if(t.id==="pc-wt"){ PCI.wt=num(); pcProdSave(); } if(t.id==="pc-baz"){ PCI.baz=t.value; pcProdSave(); }
+    if(t.id==="pc-real") PCI.real=t.checked; if(t.id==="pc-ads"){ PCI.ads=t.checked; pcFill(); }
+    if(t.id==="pc-cpc") PCI.cpc=Math.max(0,n(t.value)); if(t.id==="pc-clk") PCI.clk=Math.max(1,Math.round(n(t.value))||1);
     pcKeep(); pcRender();
   }
+  function pcInpNow(){ return {buy:PCI.buy,incl:PCI.incl,g:PCI.g,pcs:PCI.pcs,wt:PCI.wt,k:key(PCI.prod)}; }
+  function pcWant(){ return {v:PCI.want,pct:PCI.pct}; }
+  // ek jagah ka result: daam batao (r) ya mera daam (at)
+  function pcRes(ch,inp,f){
+    if(PCI.rev) return n(PCI.my)>0?pcAt(PCI.my,inp,f):null;
+    if(ch==="flipkart"&&n(PCI.fkSet)>0) return pcFromSettle(inp,f,PCI.fkSet);
+    return pcPrice(inp,f,pcWant());
+  }
   function pcRender(){
-    var out=$("pc-out"); if(!out||$("pc-wrap").hidden) return;
+    var out=$("pc-out"); if(!out||!$("pc-wrap")||$("pc-wrap").hidden) return;
+    pcRC={};
     if(!(n(PCI.buy)>0)){ delete out.dataset.h; out.innerHTML='<div class="card pc-empty"><div class="card-b help">'+T2("Upar kharid rate daalo (ya product chuno), yahan teeno jagah ka daam aa jaayega.","Enter the buying rate above (or pick a product) and the price for all three shows here.")+'</div></div>'; return; }
-    var inp={buy:PCI.buy,incl:PCI.incl,g:PCI.g,pcs:PCI.pcs}, w={v:PCI.want,pct:PCI.pct}, E=T2;
-    var html=PCH.map(function(c){ var f=PCF[c[0]], r=(c[0]==="flipkart"&&n(PCI.fkSet)>0)?pcFromSettle(inp,f,PCI.fkSet):pcPrice(inp,f,w);
+    if(PCI.rev&&!(n(PCI.my)>0)){ delete out.dataset.h; out.innerHTML='<div class="card pc-empty"><div class="card-b help">'+T2("Upar apna daam daalo (jo customer ko dikhta hai), yahan teeno jagah ka munafa aa jaayega.","Enter your price above (what the customer sees) and the profit for all three shows here.")+'</div></div>'; return; }
+    var inp=pcInpNow(), E=T2, lim=pcBzLim(PCI.baz);
+    var row=function(x){ return '<div class="pc-row'+(x[2]?' '+x[2]:'')+'"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'; };
+    var html=PCH.map(function(c){ var f=pcEff(c[0],inp), r=pcRes(c[0],inp,f);
       var h='<div class="card pc-card" data-pcch="'+c[0]+'"><div class="card-b"><div class="pc-chn"><b>'+c[1]+'</b><button class="link" type="button" data-pcfee="'+c[0]+'">'+E("charges badlo","change charges")+'</button></div>';
-      if(!r) return h+'<div class="pc-sugg"><div class="help">'+E("Itna munafa is jagah nahi ban sakta. Munafa kam karo ya charges dekho.","This profit is not possible here. Lower the profit or check the charges.")+'</div></div></div></div>';
-      var b=r.b, cu=b.cust>0.005, row=function(x){ return '<div class="pc-row'+(x[2]?' '+x[2]:'')+'"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'; };
-      if(!cu){ h+='<div class="pc-sugg"><div class="pc-l">'+E("Itne mein becho","Sell at")+'</div><div class="pc-big">'+inr(r.sugg)+'</div><div class="pc-l">'+E("kam se kam "+inr(r.min)+" (isse neeche ghaata)","at least "+inr(r.min)+" (below this is a loss)")+'</div></div>'; }
+      if(!r) return h+'<div class="pc-sugg"><div class="help">'+(PCI.rev?E("Ye daam is jagah ke delivery fee se kam hai.","This price is below the delivery fee here."):E("Itna munafa is jagah nahi ban sakta. Munafa kam karo ya charges dekho.","This profit is not possible here. Lower the profit or check the charges."))+'</div></div></div></div>';
+      var b=r.b, cu=b.cust>0.005;
+      // data kahan se: asli ya charges
+      var bd=[]; if(f.src.fee) bd.push('<span class="pc-badge ok">'+E("✓ Asli fees: "+f.src.fee.nf+" order se","✓ Real fees: from "+f.src.fee.nf+" orders")+'</span>'); else bd.push('<span class="pc-badge">'+E("Fees: charges ke hisaab se","Fees: from the charges")+'</span>');
+      if(f.src.ret) bd.push('<span class="pc-badge ok">'+E("✓ Asli return "+f.ret.toFixed(0)+"% ("+f.src.ret.nr+" order, "+(f.src.ret.lvl==="prod"?"is product ke":"saare products")+")","✓ Real returns "+f.ret.toFixed(0)+"% ("+f.src.ret.nr+" orders, "+(f.src.ret.lvl==="prod"?"this product":"all products")+")")+'</span>');
+      if(PCI.rev){
+        h+='<div class="pc-sugg"><div class="pc-l">'+(cu?E("Customer ko "+inr(b.L)+" par aapka munafa","Your profit when customer pays "+inr(b.L)):E(inr(b.P)+" par aapka munafa","Your profit at "+inr(b.P)))+'</div><div class="pc-big '+(b.prof>=0?"":"neg")+'">'+inr(b.prof)+'</div><div class="pc-l">'+(r.min!=null?E("kam se kam "+inr(r.min+b.cust)+" rakho (isse neeche ghaata)","keep at least "+inr(r.min+b.cust)+" (below this is a loss)"):"")+'</div>'+(cu?'<div class="pc-l">'+E("Panel mein bank settlement: ","Bank settlement in panel: ")+'<b>'+inr(b.settle)+'</b></div>':'')+'</div>';
+      } else if(!cu){ h+='<div class="pc-sugg"><div class="pc-l">'+E("Itne mein becho","Sell at")+'</div><div class="pc-big">'+inr(r.sugg)+'</div><div class="pc-l">'+E("kam se kam "+inr(r.min)+" (isse neeche ghaata)","at least "+inr(r.min)+" (below this is a loss)")+'</div></div>'; }
       else {
         h+='<div class="pc-sugg"><div class="pc-l">'+(r.own?E("Aapke settlement par customer ko dikhega","Customer sees, at your settlement"):E("Customer ko dikhega (Listing Price)","Customer sees (Listing Price)"))+'</div><div class="pc-big">'+inr(b.L)+'</div><div class="pc-l">'+E("Panel mein bank settlement daalo: ","Set bank settlement in panel: ")+'<b>'+inr(b.settle)+'</b></div>'+(r.min!=null?'<div class="pc-l">'+E("kam se kam settlement "+inr(pcBreak(r.min,inp,f).settle)+" (isse neeche ghaata)","at least "+inr(pcBreak(r.min,inp,f).settle)+" settlement (below this is a loss)")+'</div>':'')+'</div>';
-        h+=[[E("Bank settlement (aapko milega)","Bank settlement (you get)"),inr(b.settle)],[E("Fees aur taxes","Fees and taxes"),"+"+inr(b.comm+b.close+b.collect+b.ship)],[E("Seller Price","Seller Price"),inr(b.P),"s"],[E("Customer delivery fee (customer deta hai)","Customer logistics fee (customer pays)"),"+"+inr(b.cust)],[E("Listing Price (customer ko)","Listing Price (to customer)"),inr(b.L),"s"]].map(row).join("");
+        h+=[[E("Bank settlement (aapko milega)","Bank settlement (you get)"),inr(b.settle)],[E("Fees aur taxes","Fees and taxes"),"+"+inr(b.comm+b.close+b.collect+b.ship+b.store)],[E("Seller Price","Seller Price"),inr(b.P),"s"],[E("Customer delivery fee (customer deta hai)","Customer logistics fee (customer pays)"),"+"+inr(b.cust)],[E("Listing Price (customer ko)","Listing Price (to customer)"),inr(b.L),"s"]].map(row).join("");
         h+='<div class="pc-sub">'+E("Aapka hisaab","Your numbers")+'</div>';
       }
+      h+='<div class="pc-bd">'+bd.join("")+'</div>';
       var rows=[[E("Kharid (GST ke bina)","Buying (excl. GST)"),b.buy],[E("Bikri ka GST (sarkar ko)","GST on sale (to govt)"),b.gst]];
-      if(!cu){ rows.push([E("Commission","Commission"),b.comm],[E("Closing / fixed fee","Closing / fixed fee"),b.close]); if(b.collect>0.005) rows.push([E("Collection fee","Collection fee"),b.collect]); rows.push([E("Shipping","Shipping"),b.ship]); }
+      if(b.real) rows.push([cu?E("Flipkart fees aur taxes (asli)","Flipkart fees and taxes (real)"):E("Marketplace fees (asli, GST ke bina)","Marketplace fees (real, excl. GST)"),b.ship]);
+      else if(!cu){ rows.push([E("Commission","Commission"),b.comm],[E("Closing / fixed fee","Closing / fixed fee"),b.close]); if(b.collect>0.005) rows.push([E("Collection fee","Collection fee"),b.collect]); rows.push([b.xs?E("Shipping ("+n(inp.wt)*pcPcs(inp)+" g)","Shipping ("+n(inp.wt)*pcPcs(inp)+" g)"):E("Shipping","Shipping"),b.ship]); }
       else rows.push([E("Flipkart fees aur taxes","Flipkart fees and taxes"),b.comm+b.close+b.collect+b.ship]);
-      rows.push([E("Packing","Packing"),b.pack],[E("Return ka kharcha ("+n(f.ret)+"% return)","Cost of returns ("+n(f.ret)+"% returns)"),b.ret]);
+      if(b.store>0.005) rows.push([E("Storage","Storage"),b.store]);
+      rows.push([E("Packing","Packing"),b.pack],[E("Return ka kharcha ("+r2(n(f.ret))+"% return)","Cost of returns ("+r2(n(f.ret))+"% returns)"),b.ret]);
+      if(b.ads>0.005) rows.push([E("Ads ("+inr(PCI.cpc)+" × "+n(PCI.clk)+" click)","Ads ("+inr(PCI.cpc)+" × "+n(PCI.clk)+" clicks)"),b.ads]);
       h+=rows.map(function(x){ return row([x[0],inr(x[1])]); }).join("");
       h+='<div class="pc-row t"><span>'+E("Aapka munafa","Your profit")+'</span><b class="'+(b.prof>=0?"pos":"neg")+'">'+inr(b.prof)+(b.P>0?' <small>('+(b.prof/b.P*100).toFixed(0)+'%)</small>':'')+'</b></div>';
+      if(b.ads>0.005){ var mx=b.pre/Math.max(1,n(PCI.clk)); h+=row([E("Ads ke bina munafa","Profit without ads"),inr(b.pre)])+'<div class="pc-x"><b>'+E("Ek click pe zyada se zyada: ","Most you can pay per click: ")+(mx>0?'₹'+mx.toFixed(2):'₹0')+'</b><div class="pc-l">'+(mx>0?E("Isse mehenga click = har ads wale order pe ghaata (agar "+n(PCI.clk)+" click pe 1 order aaye).","A costlier click = a loss on every ad order (if "+n(PCI.clk)+" clicks bring 1 order)."):E("Is daam par ads se har order pe ghaata hoga.","At this price every ad order is a loss."))+'</div></div>'; }
+      // Amazon Bazaar
+      if(c[0]==="amazon"&&lim){ var cp=b.L, okb=cp<=lim+1e-9;
+        h+='<div class="pc-x '+(okb?"good":"bad")+'"><b>'+(okb?E("✓ Amazon Bazaar ki limit ke andar (₹"+lim+")","✓ Inside the Amazon Bazaar limit (₹"+lim+")"):E("⚠ ₹"+lim+" se upar: Amazon Bazaar mein nahi dikhega","⚠ Above ₹"+lim+": won't show in Amazon Bazaar"))+'</b>';
+        if(!okb){ var zb=pcAt(lim,inp,f); if(zb) h+='<div class="pc-l">'+(zb.b.prof>=0?E("Bazaar ke liye ₹"+lim+" rakho: munafa "+inr(zb.b.prof),"For Bazaar keep ₹"+lim+": profit "+inr(zb.b.prof)):E("₹"+lim+" par ghaata "+inr(zb.b.prof)+", isliye Bazaar is product ke liye theek nahi","At ₹"+lim+" the loss is "+inr(zb.b.prof)+", so Bazaar does not suit this product"))+'</div>'; }
+        h+='<div class="pc-l">'+E("Delivery charge 0 hona chahiye, seller ya Easy Ship (FBA nahi).","Delivery charge must be 0, seller or Easy Ship shipping (not FBA).")+'</div></div>'; }
+      // Easy Ship ya FBA
+      if(c[0]==="amazon"){ var ff=pcEff("fba",inp), rf=PCI.rev?pcAt(PCI.my,inp,ff):pcPrice(inp,ff,pcWant());
+        h+='<div class="pc-x"><b>'+E("FBA se","With FBA")+'</b>';
+        if(!rf) h+='<div class="pc-l">'+E("FBA mein itna munafa nahi ban sakta.","This profit is not possible with FBA.")+'</div>';
+        else if(PCI.rev){ var dd=rf.b.prof-b.prof; h+='<div class="pc-l">'+E("Munafa "+inr(rf.b.prof)+" (fees "+inr(rf.b.comm+rf.b.close+rf.b.ship+rf.b.store)+"). Easy Ship se "+inr(Math.abs(dd))+(dd>=0?" zyada":" kam")+".","Profit "+inr(rf.b.prof)+" (fees "+inr(rf.b.comm+rf.b.close+rf.b.ship+rf.b.store)+"). "+inr(Math.abs(dd))+(dd>=0?" more":" less")+" than Easy Ship.")+'</div>'; }
+        else { var d2=rf.sugg-r.sugg; h+='<div class="pc-l">'+E("Daam "+inr(rf.sugg)+", munafa "+inr(rf.b.prof)+". Easy Ship se "+inr(Math.abs(d2))+(d2>=0?" mehenga":" sasta")+" daam.","Price "+inr(rf.sugg)+", profit "+inr(rf.b.prof)+". "+inr(Math.abs(d2))+(d2>=0?" higher":" lower")+" than Easy Ship.")+'</div>'; }
+        h+='<div class="pc-l">'+E("FBA mein warehouse tak maal bhejna aur GST mein warehouse jodna bhi padta hai.","FBA also needs stock sent to the warehouse and the warehouse added to GST.")+'</div></div>'; }
+      // Pack of 2
+      var i2=JSON.parse(JSON.stringify(inp)); i2.pcs=pcPcs(inp)*2; var f2=pcEff(c[0],i2), r2p;
+      if(PCI.rev) r2p=n(PCI.my2)>0?pcAt(PCI.my2,i2,f2):pcPrice(i2,f2,{v:Math.max(0,2*b.prof)});
+      else r2p=pcPrice(i2,f2,PCI.pct?pcWant():{v:2*n(PCI.want)});
+      h+='<div class="pc-x"><b>'+E("Pack of 2 ("+i2.pcs+" piece)","Pack of 2 ("+i2.pcs+" pieces)")+'</b>';
+      if(!r2p) h+='<div class="pc-l">'+E("Pack mein itna munafa nahi ban sakta.","This profit is not possible for the pack.")+'</div>';
+      else { var own2=PCI.rev&&n(PCI.my2)>0; h+='<div class="pc-l">'+(own2?E("Aapke "+inr(r2p.b.L)+" par munafa ","At your "+inr(r2p.b.L)+" the profit is "):E("Daam "+inr(r2p.b.L)+" rakho, munafa ","Price it at "+inr(r2p.b.L)+", profit "))+'<b class="'+(r2p.b.prof>=0?"pos":"neg")+'">'+inr(r2p.b.prof)+'</b>'+E(" (1 set ka "+inr(r2p.b.prof/2)+")"," ("+inr(r2p.b.prof/2)+" per set)")+'</div>';
+        if(c[0]==="amazon"&&lim&&r2p.b.L>lim+1e-9) h+='<div class="pc-l">'+E("Pack Bazaar ki limit (₹"+lim+") se upar hai.","The pack is above the Bazaar limit (₹"+lim+").")+'</div>'; }
+      h+='</div>';
       return h+'</div></div>'; }).join("");
     if(out.dataset.h!==html){ out.dataset.h=html; out.innerHTML=html; } // same numbers: leave buttons alone so a click is not lost
   }
+  // saare products ka daam ek Excel mein (abhi ke munafa, ads aur asli data ke hisaab se)
+  function pcExcel(b){
+    var m=$("pc-xlmsg"); if(b.dataset.busy) return; pcRC={};
+    var w=pcWant(), head=[T2("Product","Product"),T2("Kharid (1 piece, GST sahit)","Buying (1 piece, incl. GST)"),"GST %",T2("Piece / order","Pieces / order"),T2("Wazan (g)","Weight (g)")], rows=[], cnt=0;
+    PCHT.forEach(function(c){ head.push(c[1]+" "+T2("daam","price"),c[1]+" "+T2("kam se kam","minimum"),c[1]+" "+T2("munafa","profit")); });
+    head.push(T2("Amazon Bazaar limit","Amazon Bazaar limit"),T2("Amazon Bazaar mein?","In Amazon Bazaar?"),T2("Pack of 2 daam (Amazon)","Pack of 2 price (Amazon)"),T2("Pack of 2 munafa (Amazon)","Pack of 2 profit (Amazon)"));
+    rows.push([T2("Daam list","Price list")+" · "+today()+" · "+T2("munafa chahiye: ","profit wanted: ")+(w.pct?n(w.v)+"%":"₹"+n(w.v))+(PCI.ads?" · "+T2("ads ke saath","with ads"):"")+(PCI.real?" · "+T2("asli data","real data"):"")]); rows.push([]); rows.push(head);
+    prodNames().forEach(function(nm){ var x=pcProdInp(nm); if(!x||!(n(x.buy)>0)) return; var s=PCP[x.k]||{}; x.wt=s.wt||""; var bz=s.baz!=null?s.baz:pcBzGuess(nm), lim=pcBzLim(bz), am=null;
+      var r=[nm,n(x.buy),n(x.g),pcPcs(x),x.wt===""?"":n(x.wt)];
+      PCHT.forEach(function(c){ var f=pcEff(c[0],x), p=pcPrice(x,f,w); if(c[0]==="amazon") am=p; if(p) r.push(r2(p.b.L),p.min!=null?r2(p.min+p.b.cust):"",r2(p.b.prof)); else r.push("—","—","—"); });
+      var i2=JSON.parse(JSON.stringify(x)); i2.pcs=pcPcs(x)*2; var p2=pcPrice(i2,pcEff("amazon",i2),w.pct?w:{v:2*n(w.v)});
+      r.push(lim||"",lim?(am&&am.b.L<=lim?T2("Haan","Yes"):T2("Nahi","No")):"",p2?r2(p2.b.L):"—",p2?r2(p2.b.prof):"—");
+      rows.push(r); cnt++; });
+    if(!cnt){ m.className="formmsg err"; m.textContent=T2("Kisi product ka kharid rate nahi mila. Pehle Maal kharida likho ya product list mein rate daalo.","No product has a buying rate yet. Enter a purchase or a rate in the product list first."); return; }
+    b.dataset.busy="1"; m.className="formmsg"; m.textContent=T2("Excel ban rahi hai…","Making the Excel…");
+    saveBlob(xlsx([{name:"Daam list",rows:rows,bold:[0,2]}]),"aspire-daam-list-"+today()+".xlsx").then(function(){ m.className="formmsg ok"; m.textContent=T2("✓ "+cnt+" product ki Excel download ho gayi","✓ Excel with "+cnt+" products downloaded"); },function(){ m.className="formmsg err"; m.textContent=T2("Download nahi hua, dobara try karo.","Download failed, try again."); }).then(function(){ delete b.dataset.busy; });
+  }
   function pcTable(src){
     var tb=$("pc-fbody"); if(!tb) return;
-    tb.innerHTML=PCK.map(function(k){ return '<tr><td class="l">'+esc(k[1])+'</td>'+PCH.map(function(c){ return '<td><input type="number" min="0" step="any" inputmode="decimal" data-pcf="'+c[0]+'|'+k[0]+'" value="'+pcGet(src[c[0]],k[0])+'" aria-label="'+esc(c[1]+" "+k[1])+'"></td>'; }).join("")+'</tr>'; }).join("");
+    tb.innerHTML=PCK.map(function(k){ return '<tr><td class="l">'+esc(k[1])+'</td>'+PCHT.map(function(c){ return '<td><input type="number" min="0" step="any" inputmode="decimal" data-pcf="'+c[0]+'|'+k[0]+'" value="'+pcGet(src[c[0]]||PCDEF[c[0]],k[0])+'" aria-label="'+esc(c[1]+" "+k[1])+'"></td>'; }).join("")+'</tr>'; }).join("");
   }
   function pcSave(){
     var m=$("pc-fmsg"), x=JSON.parse(JSON.stringify(PCF)), bad=false;
-    document.querySelectorAll("#pc-fbody [data-pcf]").forEach(function(i){ var p=i.dataset.pcf.split("|"), v=i.value.trim()===""?0:parseFloat(i.value); if(!isFinite(v)||v<0||(p[1]==="ret"&&v>90)||(/^comm|collect/.test(p[1])&&v>60)){ bad=true; i.setAttribute("aria-invalid","true"); } else { i.removeAttribute("aria-invalid"); pcSet(x[p[0]],p[1],v); } });
+    document.querySelectorAll("#pc-fbody [data-pcf]").forEach(function(i){ var p=i.dataset.pcf.split("|"), v=i.value.trim()===""?0:parseFloat(i.value); if(!isFinite(v)||v<0||(p[1]==="ret"&&v>90)||(/^comm|collect/.test(p[1])&&v>60)){ bad=true; i.setAttribute("aria-invalid","true"); } else { i.removeAttribute("aria-invalid"); x[p[0]]=x[p[0]]||JSON.parse(JSON.stringify(PCDEF[p[0]])); pcSet(x[p[0]],p[1],v); } });
     if(bad){ m.className="formmsg err"; m.textContent=T2("Laal khane mein number sahi nahi hai (return % 90 tak, commission 60% tak).","A red box has a wrong number (return % up to 90, commission up to 60%)."); return; }
     if(!db||dead){ m.className="formmsg err"; m.textContent=T2("Abhi save nahi ho sakta, page reload karo.","Cannot save now, reload the page."); return; }
     m.className="formmsg"; m.textContent=T2("Save ho raha hai…","Saving…");
     var old=PCF; PCF=x; pcRender();
-    db.doc("settings/fees").set({v:2,at:new Date().toISOString(),ch:x}).then(function(){ m.className="formmsg ok"; m.textContent=T2("✓ Charges save ho gaye","✓ Charges saved"); audLog("edit","fees",{txt:"Daam calculator ke charges badle"}); },function(){ PCF=old; pcRender(); m.className="formmsg err"; m.textContent=T2("Save nahi hua, dobara try karo.","Not saved, try again."); });
+    db.doc("settings/fees").set({v:3,at:new Date().toISOString(),ch:x}).then(function(){ m.className="formmsg ok"; m.textContent=T2("✓ Charges save ho gaye","✓ Charges saved"); audLog("edit","fees",{txt:"Daam calculator ke charges badle"}); },function(){ PCF=old; pcRender(); m.className="formmsg err"; m.textContent=T2("Save nahi hua, dobara try karo.","Not saved, try again."); });
   }
   function role30(x){
     pcMount();
-    try{ db.doc("settings/fees").onSnapshot(function(sn){ var d=sn&&sn.exists?(sn.data()||{}).ch:null; if(d){ var vv=n((sn.data()||{}).v)||1; PCH.forEach(function(c){ PCF[c[0]]=pcClean(d[c[0]],PCDEF[c[0]]); }); var fk=PCF.flipkart, od=d.flipkart||{}; if(vv<2){ if(n(od.ship)===45) fk.ship=0; if(Array.isArray(od.close)&&od.close.every(function(x){ return n(x)===20; })) fk.close=[13,13,13,13]; } } pcGot=true; var a=document.activeElement; if(!(a&&$("pc-fees")&&$("pc-fees").contains(a))) pcTable(PCF); pcRender(); },function(){}); }catch(e){}
+    try{ db.doc("settings/fees").onSnapshot(function(sn){ var d=sn&&sn.exists?(sn.data()||{}).ch:null; if(d){ var vv=n((sn.data()||{}).v)||1; PCHT.forEach(function(c){ PCF[c[0]]=pcClean(d[c[0]],PCDEF[c[0]]); }); var fk=PCF.flipkart, od=d.flipkart||{}; if(vv<2){ if(n(od.ship)===45) fk.ship=0; if(Array.isArray(od.close)&&od.close.every(function(x){ return n(x)===20; })) fk.close=[13,13,13,13]; } } pcGot=true; var a=document.activeElement; if(!(a&&$("pc-fees")&&$("pc-fees").contains(a))) pcTable(PCF); pcRender(); },function(){}); }catch(e){}
+    try{ db.doc("settings/pcprod").onSnapshot(function(sn){ PCP=sn&&sn.exists?((sn.data()||{}).map||{}):{}; },function(){}); }catch(e){}
   }
-  if(window.aspTest) window.aspTest.v30={settle:function(inp,ch,S){ return pcFromSettle(inp,PCF[ch],S); },price:function(inp,ch,w){ return pcPrice(inp,PCF[ch],w); },brk:function(P,inp,ch){ return pcBreak(P,inp,PCF[ch]); }};
+  if(window.aspTest){ window.aspTest.v30={settle:function(inp,ch,S){ return pcFromSettle(inp,PCF[ch],S); },price:function(inp,ch,w){ return pcPrice(inp,PCF[ch],w); },brk:function(P,inp,ch){ return pcBreak(P,inp,PCF[ch]); }};
+    window.aspTest.v35={real:function(ch,k){ pcRC={}; return pcReal(ch,key(k)); },eff:function(ch,inp){ pcRC={}; return pcEff(ch,inp); },price:function(inp,f,w){ return pcPrice(inp,f,w); },at:function(X,inp,f){ return pcAt(X,inp,f); },brk:function(P,inp,f){ return pcBreak(P,inp,f); },guess:pcBzGuess,pcp:function(){ return PCP; }}; }
   // ---------- bhasha / language ----------
   var LANG=window.aspLang==="en"?"en":"hi";
   document.querySelectorAll("#lang-seg button").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.lang===LANG?"true":"false"); });
@@ -6551,7 +6701,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 34 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 35 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
