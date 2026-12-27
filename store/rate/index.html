@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspire Enterprises - Rating do / Kharido</title>
+<meta name="description" content="Aspire Enterprises ke Amazon products: AC cover sets aur apron. Kharido ya apne kharide product ki rating do.">
+<style>
+  :root{--bk:#111111;--or:#FF4D1A;--cr:#F6F2EA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cr);color:var(--bk);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{text-align:center;padding:22px 16px 8px}
+  header img{height:46px}
+  h1{font-size:22px;margin:14px 0 4px}
+  .sub{margin:0 auto;max-width:460px;color:#555;font-size:15px;line-height:1.45}
+  main{max-width:520px;margin:0 auto;padding:12px 14px 30px;display:grid;gap:14px}
+  .card{background:#fff;border-radius:18px;padding:12px;display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card img{width:110px;height:110px;object-fit:contain;border-radius:12px;background:#fafafa}
+  .ph{width:110px;height:110px;border-radius:12px;background:#f1ece2;display:flex;align-items:center;justify-content:center;font-size:13px;color:#777;text-align:center;padding:6px}
+  .name{font-weight:700;font-size:17px;margin:0 0 2px}
+  .meta{font-size:13px;color:#666;margin:0 0 10px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btns a{flex:1;min-width:110px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;padding:11px 8px;border-radius:12px}
+  .rate{background:var(--or);color:#fff}
+  .buy{background:var(--bk);color:#fff}
+  .note{max-width:520px;margin:0 auto;padding:0 18px 30px;color:#666;font-size:13px;line-height:1.5;text-align:center}
+  .note a{color:var(--bk);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/logo.png" alt="Aspire Enterprises">
+  <h1>Aapne kaunsa product kharida?</h1>
+  <p class="sub">Apna product chuno aur <b style="color:var(--or)">Rating do</b> dabao. Naya lena hai toh <b>Kharido</b> dabao.</p>
+</header>
+<main id="list"></main>
+<p class="note">Rating sirf Amazon pe kharide gaye product ki hi de sakte hain (Amazon login zaroori hai).<br>
+Koi problem? WhatsApp karein: <a href="https://wa.me/919990602827">9990602827</a><br>Aspire Enterprises</p>
+<script>
+var P=[
+ ["B0HSL8J5HL","Blue Leaf AC Cover Set","Indoor + Outdoor | 1.5 Ton Split AC","blue-leaf"],
+ ["B0HVYH1KNF","Brown Print AC Cover Set","Indoor + Outdoor | Split AC","brown"],
+ ["B0HVYPZGNZ","Cream Daisy AC Cover Set","Indoor + Outdoor | Split AC","cream-daisy"],
+ ["B0HVYBDR7S","Grey Geometric AC Cover Set","Indoor + Outdoor | Split AC","grey-geo"],
+ ["B0HVYLM3R1","White Daisy AC Cover Set","Indoor + Outdoor | Split AC","white-daisy"],
+ ["B0HVYR7LTL","Golden Circle AC Cover Set","Indoor + Outdoor | Split AC",""],
+ ["B0HXZLR5ZY","Golden AC Cover Set","Indoor + Outdoor | Split AC",""],
+ ["B0HSNXL4RV","Kitchen Apron Combo","Pack of 2","apron"]
+];
+var list=document.getElementById("list");
+P.forEach(function(p){
+  var c=document.createElement("div");c.className="card";
+  var pic;
+  if(p[3]){pic=document.createElement("img");pic.src="img/"+p[3]+".jpg";pic.alt=p[1];pic.loading="lazy";}
+  else{pic=document.createElement("div");pic.className="ph";pic.textContent="Photo Amazon pe dekhein";}
+  var r=document.createElement("div");
+  var n=document.createElement("p");n.className="name";n.textContent=p[1];
+  var m=document.createElement("p");m.className="meta";m.textContent=p[2];
+  var b=document.createElement("div");b.className="btns";
+  var a1=document.createElement("a");a1.className="rate";a1.textContent="\u2605 Rating do";
+  a1.href="https://www.amazon.in/review/create-review?asin="+p[0];
+  var a2=document.createElement("a");a2.className="buy";a2.textContent="Kharido";
+  a2.href="https://www.amazon.in/dp/"+p[0];
+  b.appendChild(a1);b.appendChild(a2);r.appendChild(n);r.appendChild(m);r.appendChild(b);
+  c.appendChild(pic);c.appendChild(r);list.appendChild(c);
+});
+</script>
+</body>
+</html>
