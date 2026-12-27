@@ -541,7 +541,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
 .lp-ck{display:flex;gap:8px;align-items:center;font-size:.86rem}.lp-ck input{width:16px;height:16px;flex:none;margin:0}
 .lp-nm{font-size:.78rem;color:var(--muted);font-weight:400}
 #lp-pk td{vertical-align:top}
-#lp-pk table.cnt{min-width:0}#lp-pk td.l,#lp-pk th.l{text-align:left;white-space:normal}#lp-pk td{padding:8px 6px}
+#lp-pk table.cnt{min-width:0}#lp-pk td.l,#lp-pk th.l{text-align:left;white-space:normal}#lp-pk td{padding:8px 6px}.lp-fh{flex:1 0 100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.85rem}.lp-more{color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}.lp-clr{background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline;padding:0}.lp-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;padding:0 0 0 4px;line-height:1}.lp-x:hover{color:#b3261e}.lp-drop{position:relative}.lp-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.lp-pickb{align-self:center;pointer-events:none;border:1px solid var(--line);padding:7px 16px;border-radius:10px;background:#fff;font-weight:700;color:var(--ink);margin-top:6px}
 </style>
 
 <div class="top">
@@ -867,7 +867,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
       <div class="card" id="lp-card">
         <div class="card-h"><h3>Label print (A4 printer)</h3><span>sirf label, bina invoice</span></div>
         <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
-          <label class="lp-drop" id="lp-drop" for="lp-file"><b>Label wali PDF yahan chhodo ya chuno</b><span>ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.</span><input type="file" id="lp-file" accept="application/pdf,.pdf" multiple></label>
+          <label class="lp-drop" id="lp-drop" for="lp-file"><b>Label wali PDF yahan chhodo ya chuno</b><span>Ek saath kai saari chuno, ya kai baar mein jodte jao. Amazon / Flipkart / Meesho mila ke bhi.</span><span class="btn ghost sm lp-pickb">📄 PDF chuno</span><input type="file" id="lp-file" accept="application/pdf,.pdf" multiple></label>
           <div id="lp-files" class="lp-files"></div>
           <div class="lp-opts">
             <div><label class="fl">Ek A4 page par</label><div class="seg" id="lp-per" role="group" aria-label="Labels per page"><button type="button" data-per="0" aria-pressed="true">Jitne aa sakein</button><button type="button" data-per="1" aria-pressed="false">1 label</button></div></div>
@@ -887,7 +887,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
             <div class="form-grid"><div><label class="fl" for="lp-t">Upar se %</label><input type="number" id="lp-t" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-b">Neeche tak %</label><input type="number" id="lp-b" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-l">Baayen se %</label><input type="number" id="lp-l" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-r">Daayen tak %</label><input type="number" id="lp-r" min="0" max="100" step="0.5"></div></div>
             <button class="btn ghost sm" type="button" id="lp-reset" style="margin-top:8px">Pehle jaisa karo</button>
           </details>
-          <div class="btnrow"><button class="btn" type="button" id="lp-go">Label PDF banao</button><button class="btn ghost" type="button" id="lp-dl" hidden>Download</button><button class="btn ghost" type="button" id="lp-pr" hidden>Print</button></div>
+          <div class="btnrow"><button class="btn" type="button" id="lp-go" disabled>Submit: final label PDF</button><button class="btn ghost" type="button" id="lp-dl" hidden>Download</button><button class="btn ghost" type="button" id="lp-pr" hidden>Print</button></div>
           <div class="help" id="lp-msg">Print karte waqt paper A4 aur scale 100% (Actual size) rakho, "Fit to page" nahi. File kahin upload nahi hoti.</div>
           <div id="lp-prev" style="display:none;flex-wrap:wrap;gap:10px;align-items:flex-end"></div>
         </div>
@@ -1027,7 +1027,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
   document.documentElement.lang="en";
   var EX={
 "Label banao":"Make labels","Amazon, Flipkart, Meesho ki label PDF daalo. Sirf label kaat ke A4 par jitne aa sakein laga deta hai, saath mein packing list.":"Add Amazon, Flipkart, Meesho label PDFs. Only the labels are cut out and as many as fit go on each A4 page, with a packing list.","Label wali PDF yahan chhodo ya chuno":"Drop label PDFs here or choose","ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.":"one or many, Amazon / Flipkart / Meesho mixed too. Labels are made as soon as you choose.","Aadha bacha page? Kahan se shuru":"Half-used sheet? Start at","Pehli jagah se (naya page)":"First place (new sheet)","2nd jagah se":"2nd place","3rd jagah se":"3rd place","4th jagah se":"4th place","5th jagah se":"5th place","6th jagah se":"6th place","Packing list bhi banao (aakhri page)":"Also make a packing list (last page)","Ek jaise product ke label saath (SKU se)":"Keep the same product's labels together (by SKU)","Ek order ka label do baar aaye to ek hi":"Same order twice: keep one label","Packing list":"Packing list","kya pack karna hai":"what to pack","SKU / Product":"SKU / Product","SKU label ke text se padha gaya hai. \"SKU nahi mila\" wale label khud dekh lo.":"SKU is read from the label text. Check the labels marked \"SKU not found\" yourself.","SKU nahi mila":"SKU not found","✂ Label banao":"✂ Make labels","Label":"Labels",
-"(PDF se apne aap bhi pehchan leta hai)":"(also detected from the PDF)","Label ka hissa khud set karo (sirf agar label kata hua aaye)":"Set the label area yourself (only if the label comes out cut)","Label apne aap dhundo (sahi tarika)":"Find the label automatically (recommended)","Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (":"Untick to use the size below: which % of the page is the label (","). Har marketplace ka alag yaad rehta hai.":"). Remembered separately for each marketplace.","Label print (A4 printer)":"Label print (A4 printer)","sirf label, bina invoice":"only the label, no invoice","Kahan ka order":"Order from","Label wali PDF (ek ya kai saari)":"Label PDF (one or many)","Ek A4 page par":"On one A4 page","Jitne aa sakein":"As many as fit","1 label":"1 label","Katne ki line":"Cut lines","Label ke neeche product ka naam (rang, size)":"Product name under each label (colour, size)","Label ka hissa theek karo (agar label kata hua aaye)":"Adjust the label area (if the label comes out cut)","Page ka kitna % hissa label hai. Har marketplace ka alag yaad rehta hai.":"Which % of the page is the label. Remembered separately for each marketplace.","Upar se %":"From top %","Neeche tak %":"Down to %","Baayen se %":"From left %","Daayen tak %":"Right up to %","Pehle jaisa karo":"Reset","Label PDF banao":"Make label PDF","Print karte waqt paper A4 aur scale 100% (Actual size) rakho, \"Fit to page\" nahi. File kahin upload nahi hoti.":"When printing, use A4 paper and 100% scale (Actual size), not \"Fit to page\". The file is never uploaded.","Bana rahe hain...":"Making...","Pehle label wali PDF chuno.":"First choose the label PDF.","GST Excel (CA ke liye)":"GST Excel (for CA)","GSTR-1 aur GSTR-3B ka summary, upar chuni hui date ka.":"GSTR-1 and GSTR-3B summary for the period chosen above.","Purchase order (party ko order bhejo)":"Purchase order (send an order to a party)","Factory ya party ko maal ka order PDF mein bhejo. Isse stock ya khata nahi badalta, maal aane par \"Maal kharida\" se entry karo.":"Send a goods order to the factory or party as a PDF. It does not change stock or the ledger; when the goods arrive, enter them with \"Bought goods\".","Kis party ko":"To which party","Rate ₹ (GST ke bina)":"Rate ₹ (excl. GST)","Note (delivery date, colour, kuch bhi)":"Note (delivery date, colour, anything)","Order save karo":"Save order","roz ke 7 + khaas 5":"7 daily + 5 special","ho to":"if any","Roz ka backup (apne aap)":"Daily backup (automatic)",
+"(PDF se apne aap bhi pehchan leta hai)":"(also detected from the PDF)","Label ka hissa khud set karo (sirf agar label kata hua aaye)":"Set the label area yourself (only if the label comes out cut)","Label apne aap dhundo (sahi tarika)":"Find the label automatically (recommended)","Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (":"Untick to use the size below: which % of the page is the label (","). Har marketplace ka alag yaad rehta hai.":"). Remembered separately for each marketplace.","Label print (A4 printer)":"Label print (A4 printer)","sirf label, bina invoice":"only the label, no invoice","Kahan ka order":"Order from","Label wali PDF (ek ya kai saari)":"Label PDF (one or many)","Ek A4 page par":"On one A4 page","Jitne aa sakein":"As many as fit","1 label":"1 label","Katne ki line":"Cut lines","Submit: final label PDF":"Submit: final label PDF","+ Aur PDF jodo":"+ Add more PDFs","Sab hatao":"Remove all","📄 PDF chuno":"📄 Choose PDFs","Ek saath kai saari chuno, ya kai baar mein jodte jao. Amazon / Flipkart / Meesho mila ke bhi.":"Choose many at once, or keep adding in steps. Amazon / Flipkart / Meesho mixed is fine.","Label ke neeche product ka naam (rang, size)":"Product name under each label (colour, size)","Label ka hissa theek karo (agar label kata hua aaye)":"Adjust the label area (if the label comes out cut)","Page ka kitna % hissa label hai. Har marketplace ka alag yaad rehta hai.":"Which % of the page is the label. Remembered separately for each marketplace.","Upar se %":"From top %","Neeche tak %":"Down to %","Baayen se %":"From left %","Daayen tak %":"Right up to %","Pehle jaisa karo":"Reset","Label PDF banao":"Make label PDF","Print karte waqt paper A4 aur scale 100% (Actual size) rakho, \"Fit to page\" nahi. File kahin upload nahi hoti.":"When printing, use A4 paper and 100% scale (Actual size), not \"Fit to page\". The file is never uploaded.","Bana rahe hain...":"Making...","Pehle label wali PDF chuno.":"First choose the label PDF.","GST Excel (CA ke liye)":"GST Excel (for CA)","GSTR-1 aur GSTR-3B ka summary, upar chuni hui date ka.":"GSTR-1 and GSTR-3B summary for the period chosen above.","Purchase order (party ko order bhejo)":"Purchase order (send an order to a party)","Factory ya party ko maal ka order PDF mein bhejo. Isse stock ya khata nahi badalta, maal aane par \"Maal kharida\" se entry karo.":"Send a goods order to the factory or party as a PDF. It does not change stock or the ledger; when the goods arrive, enter them with \"Bought goods\".","Kis party ko":"To which party","Rate ₹ (GST ke bina)":"Rate ₹ (excl. GST)","Note (delivery date, colour, kuch bhi)":"Note (delivery date, colour, anything)","Order save karo":"Save order","roz ke 7 + khaas 5":"7 daily + 5 special","ho to":"if any","Roz ka backup (apne aap)":"Daily backup (automatic)",
 "Report PDF":"Report PDF","Pichhle 6 mahine":"Last 6 months","bikri aur munafa":"sales and profit","Kahan se kitni bikri":"Sales by channel","QR label":"QR labels","Scan":"Scan","Bill PDF":"Bill PDF","UPI ID (bill par pay karne ka QR banega)":"UPI ID (adds a pay QR on the bill)","Khali chhodoge to bill par QR nahi aayega.":"Leave empty and the bill will have no QR.","jaise naam@okhdfcbank":"e.g. name@okhdfcbank","UPI ID sahi nahi lag rahi. Aisi hoti hai: naam@bank":"UPI ID does not look right. It looks like: name@bank",
 "+ Ek aur product":"+ Add another product","+ Maal becha (naya bill)":"+ Sold goods (new bill)","+ Maal kharida":"+ Bought goods","+ Naya marketplace (Amazon, Flipkart…)":"+ New marketplace (Amazon, Flipkart…)","+ Nayi party add karo":"+ Add new party","+ Party add karo":"+ Add party",
 "(0 = time fix nahi)":"(0 = no fixed time)","15 akshar ka number":"15-character number",
@@ -6595,7 +6595,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 37 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 38 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -6652,13 +6652,20 @@ var qrcode = function() {
   $("lp-skip").value=String(O.skip||0); $("lp-skip").addEventListener("change",function(){ O.skip=Math.max(0,+this.value||0); keepO(); });
   ["lp-t","lp-b","lp-l","lp-r"].forEach(function(id){ $(id).addEventListener("change",function(){ store(); $("lp-auto").checked=false; }); });
   $("lp-reset").onclick=function(){ var s=saved(); delete s[ch]; try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} $("lp-auto").checked=true; fill(); };
-  function fileList(){ var fs=Array.prototype.slice.call($("lp-file").files||[]); $("lp-files").innerHTML=fs.map(function(f){ return '<span class="lp-chip">📄 '+f.name.replace(/[&<>"]/g,"")+'</span>'; }).join(""); return fs; }
-  // PDF chunte hi label ban jaate hain, alag button dabane ki zarurat nahi
-  $("lp-file").addEventListener("change",function(){ var fs=fileList(); if(fs.length) run(); else say(""); });
+  // Kai baar mein PDF jodo (har baar list mein judti jaati hain), phir Submit: ek final PDF download
+  var FL=[];
+  function fileList(){
+    var h=FL.map(function(f,i){ return '<span class="lp-chip">📄 '+f.name.replace(/[&<>"]/g,"")+' <button type="button" class="lp-x" data-i="'+i+'" aria-label="Hatao">✕</button></span>'; }).join("");
+    if(FL.length) h='<div class="lp-fh"><b>'+FL.length+' PDF chuni</b> <label class="lp-more" for="lp-file">+ Aur PDF jodo</label> <button type="button" class="lp-clr" id="lp-clr">Sab hatao</button></div>'+h;
+    $("lp-files").innerHTML=h; $("lp-go").disabled=busy||!FL.length; return FL; }
+  function addFiles(list){ Array.prototype.slice.call(list||[]).forEach(function(f){ if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf") return; if(!FL.some(function(g){ return g.name===f.name&&g.size===f.size; })) FL.push(f); });
+    fileList(); $("lp-dl").hidden=true; $("lp-pr").hidden=true; say(FL.length?"Saari PDF jod lo, phir \"Submit\" dabao. Ek hi final label PDF ban jaayegi.":""); }
+  $("lp-file").addEventListener("change",function(){ addFiles(this.files); try{ this.value=""; }catch(e){} });
+  $("lp-files").addEventListener("click",function(e){ var x=e.target.closest(".lp-x"); if(x){ FL.splice(+x.getAttribute("data-i"),1); addFiles([]); return; } if(e.target.id==="lp-clr"){ FL=[]; addFiles([]); } });
   var dz=$("lp-drop");
   ["dragenter","dragover"].forEach(function(t){ dz.addEventListener(t,function(e){ e.preventDefault(); dz.classList.add("on"); }); });
   ["dragleave","drop"].forEach(function(t){ dz.addEventListener(t,function(e){ e.preventDefault(); dz.classList.remove("on"); }); });
-  dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files; if(!f||!f.length) return; try{ $("lp-file").files=f; }catch(er){ return; } $("lp-file").dispatchEvent(new Event("change")); });
+  dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files; if(f&&f.length) addFiles(f); });
   fill();
   function say(t,bad){ var m=$("lp-msg"); m.textContent=t; m.style.color=bad?"#b3261e":""; }
 
@@ -6734,7 +6741,7 @@ var qrcode = function() {
 
   async function build(r){
     var PL=r[0], PJ=r[1];
-    var files=Array.prototype.slice.call($("lp-file").files||[]);
+    var files=FL.slice();
     if(!files.length) throw new Error("Pehle label wali PDF chuno.");
     var out=await PL.PDFDocument.create(), L=[], blank=0, guess=0, dup=0, seen={}, seenK={}, cv=document.createElement("canvas");
     for(var i=0;i<files.length;i++){
@@ -6833,7 +6840,7 @@ var qrcode = function() {
     if(guess) t+=" "+guess+" label apne aap nahi mile, andaze se kaate: photo dekh lo.";
     if(shrunk) t+=" Label bada tha isliye thoda chhota kiya.";
     if(nmOff) t+=" Kuch label ke neeche naam ki jagah kam thi"+(O.pick?", unka naam packing list mein hai.":".");
-    t+=" Print mein scale 100% rakho.";
+    t+=" Final PDF tayyar hai, \"Download\" dabao. Print mein scale 100% rakho.";
     say(t);
     if(order.length===1&&order[0]!==ch) pick(order[0]);
     $("lp-dl").hidden=false; $("lp-pr").hidden=false;
@@ -6881,10 +6888,11 @@ var qrcode = function() {
 
   function run(){
     if(busy) return; busy=true; var b=$("lp-go"); b.disabled=true; say("Bana rahe hain..."); $("lp-dl").hidden=true; $("lp-pr").hidden=true;
-    libs().then(build).catch(function(e){ say(e&&e.message&&e.message!=="lib"?e.message:"Label tool load nahi hua. Internet check karke dobara try karo.",true); }).then(function(){ b.disabled=false; busy=false; });
+    libs().then(build).catch(function(e){ say(e&&e.message&&e.message!=="lib"?e.message:"Label tool load nahi hua. Internet check karke dobara try karo.",true); }).then(function(){ busy=false; b.disabled=!FL.length; });
   }
   $("lp-go").onclick=run;
-  $("lp-dl").onclick=function(){ if(!url) return; var d=new Date(), a=document.createElement("a"); a.href=url; a.download="Labels-"+d.toISOString().slice(0,10)+".pdf"; document.body.appendChild(a); a.click(); a.remove(); };
+  function save(){ if(!url) return; var d=new Date(), a=document.createElement("a"); a.href=url; a.download="Labels-"+d.toISOString().slice(0,10)+".pdf"; document.body.appendChild(a); a.click(); a.remove(); }
+  $("lp-dl").onclick=save;
   $("lp-pr").onclick=function(){
     if(!url) return;
     if(/Android|iPhone|iPad/i.test(navigator.userAgent)){ window.open(url,"_blank"); return; }
