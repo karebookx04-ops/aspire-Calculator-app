@@ -6819,31 +6819,42 @@ var qrcode = function() {
   function script(src,g){ if(window[g]) return Promise.resolve(window[g]); return LP[src]||(LP[src]=new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; s.onload=function(){ window[g]?res(window[g]):rej(new Error("lib")); }; s.onerror=function(){ delete LP[src]; rej(new Error("lib")); }; document.head.appendChild(s); })); }
   function libs(){ return Promise.all([script("vendor/pdf-lib.min.js","PDFLib"),script("vendor/pdfjs/pdf.min.js","pdfjsLib")]).then(function(r){ r[1].GlobalWorkerOptions.workerSrc="vendor/pdfjs/pdf.worker.min.js"; return r; }); }
 
-  function whichSite(txt){ txt=txt.toLowerCase(); if(/meesho/.test(txt)) return "meesho"; if(/flipkart|ekart|e-kart/.test(txt)) return "flipkart"; if(/amazon|amzn/.test(txt)) return "amazon"; return null; }
+  function whichSite(txt){ txt=txt.toLowerCase(); if(/meesho|valmo|if undelivered,? return to/.test(txt)) return "meesho"; if(/flipkart|ekart|e-kart/.test(txt)) return "flipkart"; if(/amazon|amzn|bill of supply\/cash memo/.test(txt)) return "amazon"; return null; }
   // Page ke text se order no., AWB, SKU, qty, COD
   function readInfo(txt,site){
-    var t=" "+txt.replace(/\s+/g," ")+" ", x={order:"",awb:"",items:[],cod:null};
-    var m=/\b(OD\d{12,})\b/.exec(t)||/\b(\d{3}-\d{7}-\d{7})\b/.exec(t)||/(?:sub ?order|order) ?(?:no|id|number)\.? ?:? ?([A-Z0-9][A-Z0-9_\-]{5,})/i.exec(t)||/\b(\d{9,}_\d{1,3})\b/.exec(t);
+    var t=" "+txt.replace(/[\u2010-\u2015]/g,"-").replace(/\s+/g," ")+" ", x={order:"",awb:"",items:[],cod:null};
+    var m=/\b(OD\d{12,})\b/.exec(t);
     if(m) x.order=m[1];
+    else if((m=/\b(\d{3}) ?- ?(\d{7}) ?- ?(\d{7})\b/.exec(t))) x.order=m[1]+"-"+m[2]+"-"+m[3]; // Amazon
+    else if((m=/\b(\d{9,}_\d{1,3})\b/.exec(t)||/(?:sub ?order|order) ?(?:no|id|number)\.? ?:? ?([A-Z0-9][A-Z0-9_\-]{5,})/i.exec(t))) x.order=m[1]; // Meesho sub order
     m=/AWB ?(?:No\.?|Number)? ?:? ?([A-Z0-9]{8,})/i.exec(t)||/\b(FMP[CP]\d{8,})\b/.exec(t); if(m) x.awb=m[1];
-    if(/\bCOD\b|cash on delivery|collect ?(rs|₹|inr)/i.test(t)) x.cod=true; else if(/prepaid|do not collect|no cash/i.test(t)) x.cod=false;
+    if(/\bCOD\b|cash on delivery|collect ?(rs|₹|inr)/i.test(t)) x.cod=true; else if(/prepaid|do not collect|no cash|mode of payment:? ?(upi|card|credit|debit|net ?banking|wallet|amazon ?pay|emi)/i.test(t)) x.cod=false;
     // Flipkart: "SKU ID | Description QTY 1 AE001-AC | ASPIREG Air ... 1 FMPC..."
     var fk=/SKU ID ?\| ?Description ?QTY (.*?)(?:FMP[CP]\d|Tax Invoice|Not for resale|$)/i.exec(t);
     if(fk){ var re=/(?:^|\s)\d{1,2} ([A-Za-z0-9][A-Za-z0-9_\-\.\/]{1,40}) ?\| ?(.+?) (\d{1,3})(?= \d{1,2} [A-Za-z0-9][A-Za-z0-9_\-\.\/]* ?\||\s*$)/g, mm; while((mm=re.exec(fk[1]))){ x.items.push({sku:mm[1],name:mm[2].trim().slice(0,60),qty:+mm[3]||1}); } }
+    // Meesho: "SKU Size Qty Color Order No. AE-001-MEESHO Free Size 1 NA 368829935567256128_1"
+    var ms=!x.items.length&&/SKU Size Qty Colou?r Order No\.? (.*?)(?:TAX INVOICE|$)/i.exec(t);
+    if(ms){ var mre=/(\S+) (.+?) (\d{1,3}) (.+?) (\d{9,}_\d{1,3})/g, mm2; while((mm2=mre.exec(ms[1]))){ x.items.push({sku:mm2[1],name:"",qty:+mm2[3]||1}); }
+      var dn=/Taxes Total (.+?) \d{4,8} (?:\d{1,3}|NA) Rs/i.exec(t); if(dn&&x.items.length===1) x.items[0].name=dn[1].trim().slice(0,70); }
+    // Amazon bill: "1 Gate Light ... | B0HTZB5G4J ( ASP-GL-291-177 ) HSN:94054900 Rs643.22 2 Rs1,286.44"
+    if(!x.items.length){ var are=/(?:^|\s)\d{1,2} ([^|()]{3,200}?) \|.*?\(\s*([A-Za-z0-9][\w\-\.\/]{1,40})\s*\)\s*HSN:?\s*\d+\s*\u20b9?\s?[\d,]+\.\d{2}\s+(\d{1,3})\s/g, am;
+      while((am=are.exec(t))){ x.items.push({sku:am[2],name:am[1].trim().slice(0,60),qty:+am[3]||1}); } }
     if(!x.items.length){ var sk=/\bSKU(?: ?ID)? ?[:\-]? ?([A-Za-z0-9][A-Za-z0-9_\-\.\/]{2,40})/i.exec(t), q=/\b(?:Qty|Quantity) ?[:\-]? ?(\d{1,3})\b/i.exec(t);
       if(sk&&!/^(id|description|qty|size)$/i.test(sk[1])) x.items.push({sku:sk[1],name:"",qty:q?+q[1]:1}); }
     return x;
   }
 
   // Look at the rendered page and find the label: the printed block above the dashed tear line (or above the first big blank gap).
-  function findLabel(cv){
+  // opt.all: label is the whole printed area (Amazon). opt.cut: label ends at this row (Meesho: above "TAX INVOICE").
+  function findLabel(cv,opt){ opt=opt||{};
     var W=cv.width, H=cv.height, d=cv.getContext("2d").getImageData(0,0,W,H).data;
     var dark=new Uint8Array(W*H), rowN=new Int32Array(H), rowRuns=new Int32Array(H), total=0;
     for(var y=0;y<H;y++){ var prev=0; for(var x=0;x<W;x++){ var i=(y*W+x)*4, v=(d[i]+d[i+1]+d[i+2]<510&&d[i+3]>100)?1:0; dark[y*W+x]=v; rowN[y]+=v; if(v&&!prev) rowRuns[y]++; prev=v; } total+=rowN[y]; }
     if(total<W*H*0.002) return { blank:true };
     var y0=0; while(y0<H&&rowN[y0]===0) y0++;
     var cut=-1, gap=Math.round(H*0.025), blankRun=0;
-    for(y=y0;y<H*0.85;y++){
+    if(opt.all) cut=H; else if(opt.cut>y0+H*0.1) cut=Math.min(H,Math.round(opt.cut));
+    for(y=y0;cut<0&&y<H*0.85;y++){
       if(y>y0+H*0.15&&rowRuns[y]>=15&&rowN[y]>W*0.25&&rowN[y]<W*0.8){ cut=y; break; } // dashed tear line
       if(rowN[y]===0){ blankRun++; if(blankRun>=gap&&y-blankRun>y0+H*0.15){ cut=y-blankRun+1; break; } } else blankRun=0;
     }
@@ -6854,7 +6865,7 @@ var qrcode = function() {
     if(maxX<0) return null;
     var bw=maxX-minX, bh=maxY-minY;
     if(bh<H*0.12||bw<W*0.2) return null;
-    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, whole:cut===H };
+    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, whole:cut===H&&!opt.all };
   }
 
   function pctBox(mb,c){ var w=mb.width,h=mb.height; return { left:mb.x+w*c[2]/100, right:mb.x+w*c[3]/100, top:mb.y+h*(1-c[0]/100), bottom:mb.y+h*(1-c[1]/100) }; }
@@ -6871,18 +6882,35 @@ var qrcode = function() {
       var buf=await files[i].arrayBuffer(), src, pj;
       try{ src=await PL.PDFDocument.load(buf.slice(0),{ignoreEncryption:true}); pj=await PJ.getDocument({data:new Uint8Array(buf.slice(0))}).promise; }
       catch(e){ throw new Error(files[i].name+" khul nahi rahi. Kya ye sahi PDF hai?"); }
-      var pages=src.getPages();
-      for(var p=0;p<pages.length;p++){
-        var page=pages[p], mb=page.getMediaBox(), jp=await pj.getPage(p+1), site=null, f=null, txt="";
-        try{ var tc=await jp.getTextContent(); txt=tc.items.map(function(t){ return t.str; }).join(" "); site=whichSite(txt); }catch(e){}
-        site=site||ch; var info=readInfo(txt,site), k=info.order||info.awb;
+      var pages=src.getPages(), TX=[], fsite=null, pend=null;
+      for(var p=0;p<pages.length;p++){ var tc=null; try{ tc=await (await pj.getPage(p+1)).getTextContent(); }catch(e){}
+        TX.push(tc); if(!fsite&&tc) fsite=whichSite(tc.items.map(function(t){ return t.str; }).join(" ")); }
+      for(p=0;p<pages.length;p++){
+        var page=pages[p], mb=page.getMediaBox(), jp=await pj.getPage(p+1), site=null, f=null, txt="", tc=TX[p];
+        if(tc){ txt=tc.items.map(function(t){ return t.str; }).join(" "); site=whichSite(txt); }
+        site=site||fsite||ch; var info=readInfo(txt,site), k=info.order||info.awb;
+        // Amazon: label page (picture, no text) + bill page after it. Bill is not printed; its order/SKU/qty go to its label.
+        if(site==="amazon"&&/bill of supply|tax invoice/i.test(txt)&&!/ship to/i.test(txt)){
+          var lb=null; for(var z=L.length-1;z>=0;z--){ if(L[z].fi===i&&L[z].site==="amazon"){ lb=L[z]; break; } }
+          if(lb&&!lb.bare){ if(lb.info.order&&lb.info.order===info.order){ if(!lb.info.items.length) lb.info.items=info.items; if(lb.info.cod===null) lb.info.cod=info.cod; } else pend=info; continue; }
+          if(!lb){ pend=info; continue; }
+          lb.info=info; lb.bare=false;
+          if(k&&O.dup&&seenK["amazon|"+k]){ L.splice(L.indexOf(lb),1); seen.amazon--; dup++; }
+          else if(k) seenK["amazon|"+k]=1;
+          continue;
+        }
+        var bare=site==="amazon"&&!k&&!info.items.length;
+        if(bare&&pend){ info=pend; pend=null; k=info.order||info.awb; bare=false; }
         if(O.dup&&k&&seenK[site+"|"+k]){ dup++; continue; }
         var rot=((jp.rotate||0)%360+360)%360, a4=mb.height/mb.width>1.3&&mb.height/mb.width<1.5&&mb.width>500, box;
         if(!manual()&&rot===0){
           var vp=jp.getViewport({scale:RS}); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
           var cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height);
           await jp.render({canvasContext:cx,viewport:vp}).promise;
-          f=findLabel(cv);
+          var fo={};
+          if(site==="amazon") fo.all=true;
+          else if(site==="meesho"&&tc){ tc.items.some(function(t){ if(!/^\s*tax invoice\s*$/i.test(t.str)) return false; var q=vp.convertToViewportPoint(t.transform[4],t.transform[5]), fh=Math.hypot(t.transform[2],t.transform[3])||8; fo.cut=q[1]-fh*RS*1.3; return true; }); }
+          f=findLabel(cv,fo);
           if(f&&f.blank){ blank++; continue; }
         }
         if(k) seenK[site+"|"+k]=1; seen[site]=(seen[site]||0)+1;
@@ -6892,7 +6920,7 @@ var qrcode = function() {
                 top:Math.min(mb.y+mb.height,mb.y+mb.height-f.y0/RS+pad), bottom:Math.max(mb.y,mb.y+mb.height-(f.y1+1)/RS-pad) };
         } else if(a4){ box=pctBox(mb,crop(site)); if(!manual()) guess++; }
         else box={ left:mb.x, right:mb.x+mb.width, bottom:mb.y, top:mb.y+mb.height };
-        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length });
+        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length, fi:i, bare:bare });
       }
       pj.destroy();
     }
@@ -6905,10 +6933,11 @@ var qrcode = function() {
     order.forEach(function(s,gi){
       var G=groups[s];
       var cw=Math.max.apply(null,G.map(function(x){return x.w;})), chh=Math.max.apply(null,G.map(function(x){return x.h;}));
-      var cols=Math.max(1,Math.floor((A4W-20)/cw)), rows=Math.max(1,Math.floor((A4H-20)/chh));
-      if(O.per===1){ cols=1; rows=1; }
-      var n=cols*rows, sc=Math.min(1,(A4W-20)/(cw*cols),(A4H-20)/(chh*rows)), gw=cw*sc, gh=chh*sc;
-      if(sc<0.97) shrunk=true;
+      var minW=s==="amazon"?270:1e9, cols=1, rows=1, sc=Math.min(1,(A4W-20)/cw,(A4H-20)/chh);
+      if(O.per!==1) for(var c2=1;c2<=4;c2++) for(var r2=1;r2<=5;r2++){ var s2=Math.min(1,(A4W-20)/(cw*c2),(A4H-20)/(chh*r2));
+        if(s2<0.95&&cw*s2<Math.min(cw,minW)) continue; if(c2*r2>cols*rows||(c2*r2===cols*rows&&s2>sc)){ cols=c2; rows=r2; sc=s2; } }
+      var n=cols*rows, gw=cw*sc, gh=chh*sc;
+      if(sc<0.97&&s!=="amazon") shrunk=true;
       var mx=(A4W-gw*cols)/2, my=(A4H-gh*rows)/2, st=gi===0?Math.min(skip,n-1):0; skipped=gi===0?st:skipped;
       var slots=[]; for(var q=0;q<st;q++) slots.push(null); G.forEach(function(x){ slots.push(x); });
       for(var k=0;k<slots.length;k+=n){
