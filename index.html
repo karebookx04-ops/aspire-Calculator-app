@@ -6749,7 +6749,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 38 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 39 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -6851,6 +6851,8 @@ var qrcode = function() {
       while((am=are.exec(t))){ x.items.push({sku:am[2],name:am[1].trim().slice(0,160),qty:+am[3]||1}); } }
     if(!x.items.length){ var sk=/\bSKU(?: ?ID)? ?[:\-]? ?([A-Za-z0-9][A-Za-z0-9_\-\.\/]{2,40})/i.exec(t), q=/\b(?:Qty|Quantity) ?[:\-]? ?(\d{1,3})\b/i.exec(t);
       if(sk&&!/^(id|description|qty|size)$/i.test(sk[1])) x.items.push({sku:sk[1],name:"",qty:q?+q[1]:1}); }
+    // same SKU ki kai line (Flipkart 1+1+1) ek saath: AE001-AC x3
+    var mg=[]; x.items.forEach(function(it){ var o=mg.filter(function(q){ return q.sku.toLowerCase()===it.sku.toLowerCase(); })[0]; if(o) o.qty+=it.qty; else mg.push(it); }); x.items=mg;
     return x;
   }
 
@@ -6875,7 +6877,7 @@ var qrcode = function() {
     if(maxX<0) return null;
     var bw=maxX-minX, bh=maxY-minY;
     if(bh<H*0.12||bw<W*0.2) return null;
-    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, whole:cut===H&&!opt.all };
+    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, cut:cut, whole:cut===H&&!opt.all };
   }
 
   function nmText(P,items,x,y,w,lines,F,B){
@@ -6938,7 +6940,7 @@ var qrcode = function() {
         if(f&&!(a4&&f.whole)){
           var pad=4;
           box={ left:Math.max(mb.x,mb.x+f.x0/RS-pad), right:Math.min(mb.x+mb.width,mb.x+(f.x1+1)/RS+pad),
-                top:Math.min(mb.y+mb.height,mb.y+mb.height-f.y0/RS+pad), bottom:Math.max(mb.y,mb.y+mb.height-(f.y1+1)/RS-pad) };
+                top:Math.min(mb.y+mb.height,mb.y+mb.height-f.y0/RS+pad), bottom:Math.max(mb.y,mb.y+mb.height-Math.min(f.y1+1+pad*RS,Math.max(f.y1+1,f.cut-RS))/RS) }; // Flipkart ki apni dashed line label mein na aaye (cut line do baar dikhti thi)
         } else if(a4){ box=pctBox(mb,crop(site)); if(!manual()) guess++; }
         else box={ left:mb.x, right:mb.x+mb.width, bottom:mb.y, top:mb.y+mb.height };
         L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length, fi:i, bare:bare });
