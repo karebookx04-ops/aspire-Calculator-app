@@ -363,7 +363,7 @@ span.pcs{display:none}
 @media(max-width:899px){
   .tabrow{position:fixed;left:0;right:0;bottom:0;z-index:25;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
   .tabrow .in{padding:0}
-  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:0;overflow:visible}
+  .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:0;overflow:visible}
   [data-adv] .tabs{display:flex;overflow-x:auto;min-width:0}
   [data-adv] .tabs a{flex:none;padding-inline:10px}
   .tabs a{padding:7px 2px 8px;text-align:center;font-size:.68rem;border:0;display:flex;flex-direction:column;align-items:center;gap:0}
@@ -531,6 +531,25 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
 .pc-xla{margin:12px 0 4px}
 .pc-in [hidden]{display:none}
 #pc-baz{width:100%}
+.lb-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.lb-grid{grid-template-columns:1fr}}
+.lp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--line-2);border-radius:12px;padding:26px 16px;background:var(--field);cursor:pointer}
+.lp-drop b{font:700 1rem var(--f-head);color:var(--ink)}.lp-drop span{font-size:.82rem;color:var(--muted)}
+.lp-drop.on{border-color:var(--accent);background:var(--brand-soft)}
+.lp-drop input{width:auto;max-width:100%;margin-top:8px;font-size:.8rem}
+.lp-files{display:flex;flex-wrap:wrap;gap:6px}.lp-files:empty{display:none}
+.lp-chip{font-size:.78rem;padding:3px 9px;border-radius:99px;background:var(--field);border:1px solid var(--line);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-chip.b{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+#lp-pks{margin-bottom:10px}
+.lp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.lp-opts{grid-template-columns:1fr}}
+.lp-opts [hidden]{display:none}#lp-skip{width:100%}
+.lp-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+@media(max-width:600px){.lp-checks{grid-template-columns:1fr}}
+.lp-ck{display:flex;gap:8px;align-items:center;font-size:.86rem}.lp-ck input{width:16px;height:16px;flex:none;margin:0}
+.lp-nm{font-size:.78rem;color:var(--muted);font-weight:400}
+#lp-pk td{vertical-align:top}
+#lp-pk table.cnt{min-width:0}#lp-pk td.l,#lp-pk th.l{text-align:left;white-space:normal}#lp-pk td{padding:8px 6px}
 </style>
 <style>
 body{margin:0}
@@ -693,6 +712,7 @@ img{max-width:100%}
       <a href="#stock" data-v="stock" data-i="▦">Stock</a>
       <a href="#khata" data-v="khata" data-i="☰">Khata</a>
       <a href="#bill" data-v="bill" data-i="▤">Bills</a>
+      <a href="#label" data-v="label" data-i="✂">Label</a>
       <a href="#actual" data-v="actual" data-i="∑">Report</a>
       <a href="#more" data-v="more" data-i="⚙">Settings</a>
       <a class="adv" href="#products" data-v="products">Products</a>
@@ -992,33 +1012,59 @@ img{max-width:100%}
     </div>
   </div>
 
+  <!-- LABEL -->
+  <div class="view" id="v-label" hidden>
+    <div class="view-head">
+      <div><h2>Label banao</h2><p>Amazon, Flipkart, Meesho ki label PDF daalo. Sirf label kaat ke A4 par jitne aa sakein laga deta hai, saath mein packing list.</p></div>
+    </div>
+    <div class="lb-grid">
+      <div class="card" id="lp-card">
+        <div class="card-h"><h3>Label print (A4 printer)</h3><span>sirf label, bina invoice</span></div>
+        <div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+          <label class="lp-drop" id="lp-drop" for="lp-file"><b>Label wali PDF yahan chhodo ya chuno</b><span>ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.</span><input type="file" id="lp-file" accept="application/pdf,.pdf" multiple></label>
+          <div id="lp-files" class="lp-files"></div>
+          <div class="lp-opts">
+            <div><label class="fl">Ek A4 page par</label><div class="seg" id="lp-per" role="group" aria-label="Labels per page"><button type="button" data-per="0" aria-pressed="true">Jitne aa sakein</button><button type="button" data-per="1" aria-pressed="false">1 label</button></div></div>
+            <div id="lp-skipw"><label class="fl" for="lp-skip">Aadha bacha page? Kahan se shuru</label><select id="lp-skip"><option value="0">Pehli jagah se (naya page)</option><option value="1">2nd jagah se</option><option value="2">3rd jagah se</option><option value="3">4th jagah se</option><option value="4">5th jagah se</option><option value="5">6th jagah se</option></select></div>
+          </div>
+          <div class="lp-checks">
+            <label class="lp-ck"><input type="checkbox" id="lp-pick" checked> Packing list bhi banao (aakhri page)</label>
+            <label class="lp-ck"><input type="checkbox" id="lp-sort" checked> Ek jaise product ke label saath (SKU se)</label>
+            <label class="lp-ck"><input type="checkbox" id="lp-dup" checked> Ek order ka label do baar aaye to ek hi</label>
+            <label class="lp-ck"><input type="checkbox" id="lp-cut" checked> Katne ki line</label>
+          </div>
+          <details id="lp-adj"><summary style="cursor:pointer;font-size:.82rem;color:var(--muted)">Label ka hissa khud set karo (sirf agar label kata hua aaye)</summary>
+            <div style="margin-top:8px"><label class="fl">Kahan ka order <span style="font-weight:400;color:var(--muted)">(PDF se apne aap bhi pehchan leta hai)</span></label><div class="seg" id="lp-ch" role="group" aria-label="Marketplace"><button type="button" data-ch="flipkart" aria-pressed="true">Flipkart</button><button type="button" data-ch="amazon" aria-pressed="false">Amazon</button><button type="button" data-ch="meesho" aria-pressed="false">Meesho</button></div></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;width:max-content;margin-top:8px"><input type="checkbox" id="lp-auto" checked style="width:auto;flex:none;margin:0"> Label apne aap dhundo (sahi tarika)</label>
+            <div class="help" style="margin:8px 0">Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (<span id="lp-adjn">Flipkart</span>). Har marketplace ka alag yaad rehta hai.</div>
+            <div class="form-grid"><div><label class="fl" for="lp-t">Upar se %</label><input type="number" id="lp-t" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-b">Neeche tak %</label><input type="number" id="lp-b" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-l">Baayen se %</label><input type="number" id="lp-l" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-r">Daayen tak %</label><input type="number" id="lp-r" min="0" max="100" step="0.5"></div></div>
+            <button class="btn ghost sm" type="button" id="lp-reset" style="margin-top:8px">Pehle jaisa karo</button>
+          </details>
+          <div class="btnrow"><button class="btn" type="button" id="lp-go">Label PDF banao</button><button class="btn ghost" type="button" id="lp-dl" hidden>Download</button><button class="btn ghost" type="button" id="lp-pr" hidden>Print</button></div>
+          <div class="help" id="lp-msg">Print karte waqt paper A4 aur scale 100% (Actual size) rakho, "Fit to page" nahi. File kahin upload nahi hoti.</div>
+          <div id="lp-prev" style="display:none;flex-wrap:wrap;gap:10px;align-items:flex-end"></div>
+        </div>
+      </div>
+      <div class="card" id="lp-pk" hidden>
+        <div class="card-h"><h3>Packing list</h3><span>kya pack karna hai</span></div>
+        <div class="card-b">
+          <div class="lp-files" id="lp-pks"></div>
+          <div class="tscroll"><table class="cnt"><thead><tr><th class="l">SKU / Product</th><th>Kahan</th><th>Order</th><th>Qty</th></tr></thead><tbody id="lp-pkb"></tbody></table></div>
+          <div class="help" style="margin-top:8px">SKU label ke text se padha gaya hai. "SKU nahi mila" wale label khud dekh lo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- BILL -->
   <div class="view" id="v-bill" hidden>
     <div class="view-head">
       <div><h2>Bills</h2><p>Bane hue saare GST bill. Kabhi bhi dobara download ya cancel kar sakte ho.</p></div>
-      <div class="btnrow"><button class="btn" type="button" data-qgo="sell">+ Maal becha (naya bill)</button></div>
+      <div class="btnrow"><a class="btn ghost" href="#label">✂ Label banao</a><button class="btn" type="button" data-qgo="sell">+ Maal becha (naya bill)</button></div>
     </div>
     <div class="banner" id="b-warn" hidden></div>
     <div class="b-grid">
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-        <div class="card" id="lp-card">
-          <div class="card-h"><h3>Label print (A4 printer)</h3><span>sirf label, bina invoice</span></div>
-          <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
-            <div><label class="fl">Kahan ka order <span style="font-weight:400;color:var(--muted)">(PDF se apne aap bhi pehchan leta hai)</span></label><div class="seg" id="lp-ch" role="group" aria-label="Marketplace"><button type="button" data-ch="flipkart" aria-pressed="true">Flipkart</button><button type="button" data-ch="amazon" aria-pressed="false">Amazon</button><button type="button" data-ch="meesho" aria-pressed="false">Meesho</button></div></div>
-            <div><label class="fl" for="lp-file">Label wali PDF (ek ya kai saari)</label><input type="file" id="lp-file" accept="application/pdf,.pdf" multiple></div>
-            <div><label class="fl">Ek A4 page par</label><div class="seg" id="lp-per" role="group" aria-label="Labels per page"><button type="button" data-per="0" aria-pressed="true">Jitne aa sakein</button><button type="button" data-per="1" aria-pressed="false">1 label</button></div></div>
-            <label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;font-size:.85rem;width:max-content"><input type="checkbox" id="lp-cut" checked style="width:auto;flex:none;margin:0"> Katne ki line</label>
-            <details id="lp-adj"><summary style="cursor:pointer;font-size:.82rem;color:var(--muted)">Label ka hissa khud set karo (sirf agar label kata hua aaye)</summary>
-              <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;width:max-content;margin-top:8px"><input type="checkbox" id="lp-auto" checked style="width:auto;flex:none;margin:0"> Label apne aap dhundo (sahi tarika)</label>
-              <div class="help" style="margin:8px 0">Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (<span id="lp-adjn">Flipkart</span>). Har marketplace ka alag yaad rehta hai.</div>
-              <div class="form-grid"><div><label class="fl" for="lp-t">Upar se %</label><input type="number" id="lp-t" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-b">Neeche tak %</label><input type="number" id="lp-b" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-l">Baayen se %</label><input type="number" id="lp-l" min="0" max="100" step="0.5"></div><div><label class="fl" for="lp-r">Daayen tak %</label><input type="number" id="lp-r" min="0" max="100" step="0.5"></div></div>
-              <button class="btn ghost sm" type="button" id="lp-reset" style="margin-top:8px">Pehle jaisa karo</button>
-            </details>
-            <div class="btnrow"><button class="btn" type="button" id="lp-go">Label PDF banao</button><button class="btn ghost" type="button" id="lp-dl" hidden>Download</button><button class="btn ghost" type="button" id="lp-pr" hidden>Print</button></div>
-            <div class="help" id="lp-msg">Print karte waqt paper A4 aur scale 100% (Actual size) rakho, "Fit to page" nahi. File kahin upload nahi hoti.</div>
-            <div id="lp-prev" style="display:none;flex-wrap:wrap;gap:10px;align-items:flex-end"></div>
-          </div>
-        </div>
         <div class="card">
           <div class="card-h"><h3>Bane hue bills</h3><span id="b-count">&nbsp;</span></div>
           <div class="card-b" id="b-list"></div>
@@ -1133,6 +1179,7 @@ img{max-width:100%}
   if(L!=="en") return;
   document.documentElement.lang="en";
   var EX={
+"Label banao":"Make labels","Amazon, Flipkart, Meesho ki label PDF daalo. Sirf label kaat ke A4 par jitne aa sakein laga deta hai, saath mein packing list.":"Add Amazon, Flipkart, Meesho label PDFs. Only the labels are cut out and as many as fit go on each A4 page, with a packing list.","Label wali PDF yahan chhodo ya chuno":"Drop label PDFs here or choose","ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.":"one or many, Amazon / Flipkart / Meesho mixed too. Labels are made as soon as you choose.","Aadha bacha page? Kahan se shuru":"Half-used sheet? Start at","Pehli jagah se (naya page)":"First place (new sheet)","2nd jagah se":"2nd place","3rd jagah se":"3rd place","4th jagah se":"4th place","5th jagah se":"5th place","6th jagah se":"6th place","Packing list bhi banao (aakhri page)":"Also make a packing list (last page)","Ek jaise product ke label saath (SKU se)":"Keep the same product's labels together (by SKU)","Ek order ka label do baar aaye to ek hi":"Same order twice: keep one label","Packing list":"Packing list","kya pack karna hai":"what to pack","SKU / Product":"SKU / Product","SKU label ke text se padha gaya hai. \"SKU nahi mila\" wale label khud dekh lo.":"SKU is read from the label text. Check the labels marked \"SKU not found\" yourself.","SKU nahi mila":"SKU not found","✂ Label banao":"✂ Make labels","Label":"Labels",
 "(PDF se apne aap bhi pehchan leta hai)":"(also detected from the PDF)","Label ka hissa khud set karo (sirf agar label kata hua aaye)":"Set the label area yourself (only if the label comes out cut)","Label apne aap dhundo (sahi tarika)":"Find the label automatically (recommended)","Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (":"Untick to use the size below: which % of the page is the label (","). Har marketplace ka alag yaad rehta hai.":"). Remembered separately for each marketplace.","Label print (A4 printer)":"Label print (A4 printer)","sirf label, bina invoice":"only the label, no invoice","Kahan ka order":"Order from","Label wali PDF (ek ya kai saari)":"Label PDF (one or many)","Ek A4 page par":"On one A4 page","Jitne aa sakein":"As many as fit","1 label":"1 label","Katne ki line":"Cut lines","Label ka hissa theek karo (agar label kata hua aaye)":"Adjust the label area (if the label comes out cut)","Page ka kitna % hissa label hai. Har marketplace ka alag yaad rehta hai.":"Which % of the page is the label. Remembered separately for each marketplace.","Upar se %":"From top %","Neeche tak %":"Down to %","Baayen se %":"From left %","Daayen tak %":"Right up to %","Pehle jaisa karo":"Reset","Label PDF banao":"Make label PDF","Print karte waqt paper A4 aur scale 100% (Actual size) rakho, \"Fit to page\" nahi. File kahin upload nahi hoti.":"When printing, use A4 paper and 100% scale (Actual size), not \"Fit to page\". The file is never uploaded.","Bana rahe hain...":"Making...","Pehle label wali PDF chuno.":"First choose the label PDF.","GST Excel (CA ke liye)":"GST Excel (for CA)","GSTR-1 aur GSTR-3B ka summary, upar chuni hui date ka.":"GSTR-1 and GSTR-3B summary for the period chosen above.","Purchase order (party ko order bhejo)":"Purchase order (send an order to a party)","Factory ya party ko maal ka order PDF mein bhejo. Isse stock ya khata nahi badalta, maal aane par \"Maal kharida\" se entry karo.":"Send a goods order to the factory or party as a PDF. It does not change stock or the ledger; when the goods arrive, enter them with \"Bought goods\".","Kis party ko":"To which party","Rate ₹ (GST ke bina)":"Rate ₹ (excl. GST)","Note (delivery date, colour, kuch bhi)":"Note (delivery date, colour, anything)","Order save karo":"Save order","roz ke 7 + khaas 5":"7 daily + 5 special","ho to":"if any","Roz ka backup (apne aap)":"Daily backup (automatic)",
 "Report PDF":"Report PDF","Pichhle 6 mahine":"Last 6 months","bikri aur munafa":"sales and profit","Kahan se kitni bikri":"Sales by channel","QR label":"QR labels","Scan":"Scan","Bill PDF":"Bill PDF","UPI ID (bill par pay karne ka QR banega)":"UPI ID (adds a pay QR on the bill)","Khali chhodoge to bill par QR nahi aayega.":"Leave empty and the bill will have no QR.","jaise naam@okhdfcbank":"e.g. name@okhdfcbank","UPI ID sahi nahi lag rahi. Aisi hoti hai: naam@bank":"UPI ID does not look right. It looks like: name@bank",
 "+ Ek aur product":"+ Add another product","+ Maal becha (naya bill)":"+ Sold goods (new bill)","+ Maal kharida":"+ Bought goods","+ Naya marketplace (Amazon, Flipkart…)":"+ New marketplace (Amazon, Flipkart…)","+ Nayi party add karo":"+ Add new party","+ Party add karo":"+ Add party",
@@ -1245,7 +1292,7 @@ img{max-width:100%}
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 
   // ---------- views ----------
-  var VIEWS=["home","more","actual","dashboard","products","khata","stock","bill","assumptions","plan"];
+  var VIEWS=["home","more","actual","dashboard","products","khata","stock","bill","label","assumptions","plan"];
   function show(){
     var v=(location.hash||"").slice(1); if(VIEWS.indexOf(v)<0) v="home";
     VIEWS.forEach(function(x){ $("v-"+x).hidden=(x!==v); });
@@ -6701,7 +6748,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 35 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 36 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -6724,7 +6771,9 @@ var qrcode = function() {
 })();
 </script>
 <script>
-/* Label print: find the shipping label on each page of marketplace label PDFs, cut it out and put several on one A4 page. Runs fully in the browser (pdf.js to look at pages, pdf-lib to build the new PDF). */
+/* Label banao (v36): find the shipping label on each page of marketplace label PDFs, cut it out and put several on one A4 page.
+   Also reads order no., SKU, qty and COD from the page text for a packing list, skips the same order twice, can sort by product
+   and can start on a half-used sheet. Runs fully in the browser (pdf.js to look at pages, pdf-lib to build the new PDF). */
 (function(){
   var $=function(id){ return document.getElementById(id); };
   if(!$("lp-card")) return;
@@ -6733,7 +6782,10 @@ var qrcode = function() {
   // Fallback label area as % of an A4 page [top, bottom, left, right], used only when the label cannot be found automatically.
   // Flipkart measured from a real label PDF; Amazon/Meesho are first guesses.
   var DEF={ flipkart:[2.85,45.5,31.3,68.6], amazon:[0,50,0,100], meesho:[0,48,0,100] };
-  var KEY="aspire_lblcrop", ch="flipkart", per=0, url=null, busy=false;
+  var KEY="aspire_lblcrop", OKEY="aspire_lblopt", ch="flipkart", url=null, busy=false, last=null;
+  var O={per:0,cut:true,sort:true,pick:true,dup:true,skip:0};
+  try{ var o0=JSON.parse(localStorage.getItem(OKEY)||"null"); if(o0&&typeof o0==="object") Object.keys(O).forEach(function(k){ if(o0[k]!=null) O[k]=o0[k]; }); }catch(e){}
+  function keepO(){ try{ localStorage.setItem(OKEY,JSON.stringify(O)); }catch(e){} }
   function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } }
   function crop(c){ var s=saved()[c]; return (s&&s.length===4)?s:DEF[c]; }
   function manual(){ return !$("lp-auto").checked; }
@@ -6744,12 +6796,22 @@ var qrcode = function() {
     var s=saved(); s[ch]=v; try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){}
   }
   function seg(box,attr,cb){ box.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); }); cb(b.getAttribute(attr)); }); }
-  function pick(v){ ch=v; $("lp-ch").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-ch")===v?"true":"false"); }); fill(); }
+  function press(box,attr,v){ box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x.getAttribute(attr)===String(v)?"true":"false"); }); }
+  function pick(v){ ch=v; press($("lp-ch"),"data-ch",v); fill(); }
   seg($("lp-ch"),"data-ch",function(v){ pick(v); });
-  seg($("lp-per"),"data-per",function(v){ per=+v; });
+  seg($("lp-per"),"data-per",function(v){ O.per=+v; keepO(); $("lp-skipw").hidden=O.per===1; });
+  press($("lp-per"),"data-per",O.per); $("lp-skipw").hidden=O.per===1;
+  [["lp-cut","cut"],["lp-sort","sort"],["lp-pick","pick"],["lp-dup","dup"]].forEach(function(x){ var el=$(x[0]); el.checked=!!O[x[1]]; el.addEventListener("change",function(){ O[x[1]]=el.checked; keepO(); }); });
+  $("lp-skip").value=String(O.skip||0); $("lp-skip").addEventListener("change",function(){ O.skip=Math.max(0,+this.value||0); keepO(); });
   ["lp-t","lp-b","lp-l","lp-r"].forEach(function(id){ $(id).addEventListener("change",function(){ store(); $("lp-auto").checked=false; }); });
   $("lp-reset").onclick=function(){ var s=saved(); delete s[ch]; try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} $("lp-auto").checked=true; fill(); };
-  $("lp-file").addEventListener("change",function(){ var n=(this.files||[]).length; say(n?n+" PDF chuni. Ab \"Label PDF banao\" dabao.":""); });
+  function fileList(){ var fs=Array.prototype.slice.call($("lp-file").files||[]); $("lp-files").innerHTML=fs.map(function(f){ return '<span class="lp-chip">📄 '+f.name.replace(/[&<>"]/g,"")+'</span>'; }).join(""); return fs; }
+  // PDF chunte hi label ban jaate hain, alag button dabane ki zarurat nahi
+  $("lp-file").addEventListener("change",function(){ var fs=fileList(); if(fs.length) run(); else say(""); });
+  var dz=$("lp-drop");
+  ["dragenter","dragover"].forEach(function(t){ dz.addEventListener(t,function(e){ e.preventDefault(); dz.classList.add("on"); }); });
+  ["dragleave","drop"].forEach(function(t){ dz.addEventListener(t,function(e){ e.preventDefault(); dz.classList.remove("on"); }); });
+  dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files; if(!f||!f.length) return; try{ $("lp-file").files=f; }catch(er){ return; } $("lp-file").dispatchEvent(new Event("change")); });
   fill();
   function say(t,bad){ var m=$("lp-msg"); m.textContent=t; m.style.color=bad?"#b3261e":""; }
 
@@ -6757,17 +6819,42 @@ var qrcode = function() {
   function script(src,g){ if(window[g]) return Promise.resolve(window[g]); return LP[src]||(LP[src]=new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; s.onload=function(){ window[g]?res(window[g]):rej(new Error("lib")); }; s.onerror=function(){ delete LP[src]; rej(new Error("lib")); }; document.head.appendChild(s); })); }
   function libs(){ return Promise.all([script("vendor/pdf-lib.min.js","PDFLib"),script("vendor/pdfjs/pdf.min.js","pdfjsLib")]).then(function(r){ r[1].GlobalWorkerOptions.workerSrc="vendor/pdfjs/pdf.worker.min.js"; return r; }); }
 
-  function whichSite(txt){ txt=txt.toLowerCase(); if(/meesho/.test(txt)) return "meesho"; if(/flipkart|ekart|e-kart/.test(txt)) return "flipkart"; if(/amazon|amzn/.test(txt)) return "amazon"; return null; }
+  function whichSite(txt){ txt=txt.toLowerCase(); if(/meesho|valmo|if undelivered,? return to/.test(txt)) return "meesho"; if(/flipkart|ekart|e-kart/.test(txt)) return "flipkart"; if(/amazon|amzn|bill of supply\/cash memo/.test(txt)) return "amazon"; return null; }
+  // Page ke text se order no., AWB, SKU, qty, COD
+  function readInfo(txt,site){
+    var t=" "+txt.replace(/[\u2010-\u2015]/g,"-").replace(/\s+/g," ")+" ", x={order:"",awb:"",items:[],cod:null};
+    var m=/\b(OD\d{12,})\b/.exec(t);
+    if(m) x.order=m[1];
+    else if((m=/\b(\d{3}) ?- ?(\d{7}) ?- ?(\d{7})\b/.exec(t))) x.order=m[1]+"-"+m[2]+"-"+m[3]; // Amazon
+    else if((m=/\b(\d{9,}_\d{1,3})\b/.exec(t)||/(?:sub ?order|order) ?(?:no|id|number)\.? ?:? ?([A-Z0-9][A-Z0-9_\-]{5,})/i.exec(t))) x.order=m[1]; // Meesho sub order
+    m=/AWB ?(?:No\.?|Number)? ?:? ?([A-Z0-9]{8,})/i.exec(t)||/\b(FMP[CP]\d{8,})\b/.exec(t); if(m) x.awb=m[1];
+    if(/\bCOD\b|cash on delivery|collect ?(rs|₹|inr)/i.test(t)) x.cod=true; else if(/prepaid|do not collect|no cash|mode of payment:? ?(upi|card|credit|debit|net ?banking|wallet|amazon ?pay|emi)/i.test(t)) x.cod=false;
+    // Flipkart: "SKU ID | Description QTY 1 AE001-AC | ASPIREG Air ... 1 FMPC..."
+    var fk=/SKU ID ?\| ?Description ?QTY (.*?)(?:FMP[CP]\d|Tax Invoice|Not for resale|$)/i.exec(t);
+    if(fk){ var re=/(?:^|\s)\d{1,2} ([A-Za-z0-9][A-Za-z0-9_\-\.\/]{1,40}) ?\| ?(.+?) (\d{1,3})(?= \d{1,2} [A-Za-z0-9][A-Za-z0-9_\-\.\/]* ?\||\s*$)/g, mm; while((mm=re.exec(fk[1]))){ x.items.push({sku:mm[1],name:mm[2].trim().slice(0,60),qty:+mm[3]||1}); } }
+    // Meesho: "SKU Size Qty Color Order No. AE-001-MEESHO Free Size 1 NA 368829935567256128_1"
+    var ms=!x.items.length&&/SKU Size Qty Colou?r Order No\.? (.*?)(?:TAX INVOICE|$)/i.exec(t);
+    if(ms){ var mre=/(\S+) (.+?) (\d{1,3}) (.+?) (\d{9,}_\d{1,3})/g, mm2; while((mm2=mre.exec(ms[1]))){ x.items.push({sku:mm2[1],name:"",qty:+mm2[3]||1}); }
+      var dn=/Taxes Total (.+?) \d{4,8} (?:\d{1,3}|NA) Rs/i.exec(t); if(dn&&x.items.length===1) x.items[0].name=dn[1].trim().slice(0,70); }
+    // Amazon bill: "1 Gate Light ... | B0HTZB5G4J ( ASP-GL-291-177 ) HSN:94054900 Rs643.22 2 Rs1,286.44"
+    if(!x.items.length){ var are=/(?:^|\s)\d{1,2} ([^|()]{3,200}?) \|.*?\(\s*([A-Za-z0-9][\w\-\.\/]{1,40})\s*\)\s*HSN:?\s*\d+\s*\u20b9?\s?[\d,]+\.\d{2}\s+(\d{1,3})\s/g, am;
+      while((am=are.exec(t))){ x.items.push({sku:am[2],name:am[1].trim().slice(0,60),qty:+am[3]||1}); } }
+    if(!x.items.length){ var sk=/\bSKU(?: ?ID)? ?[:\-]? ?([A-Za-z0-9][A-Za-z0-9_\-\.\/]{2,40})/i.exec(t), q=/\b(?:Qty|Quantity) ?[:\-]? ?(\d{1,3})\b/i.exec(t);
+      if(sk&&!/^(id|description|qty|size)$/i.test(sk[1])) x.items.push({sku:sk[1],name:"",qty:q?+q[1]:1}); }
+    return x;
+  }
 
   // Look at the rendered page and find the label: the printed block above the dashed tear line (or above the first big blank gap).
-  function findLabel(cv){
+  // opt.all: label is the whole printed area (Amazon). opt.cut: label ends at this row (Meesho: above "TAX INVOICE").
+  function findLabel(cv,opt){ opt=opt||{};
     var W=cv.width, H=cv.height, d=cv.getContext("2d").getImageData(0,0,W,H).data;
     var dark=new Uint8Array(W*H), rowN=new Int32Array(H), rowRuns=new Int32Array(H), total=0;
     for(var y=0;y<H;y++){ var prev=0; for(var x=0;x<W;x++){ var i=(y*W+x)*4, v=(d[i]+d[i+1]+d[i+2]<510&&d[i+3]>100)?1:0; dark[y*W+x]=v; rowN[y]+=v; if(v&&!prev) rowRuns[y]++; prev=v; } total+=rowN[y]; }
     if(total<W*H*0.002) return { blank:true };
     var y0=0; while(y0<H&&rowN[y0]===0) y0++;
     var cut=-1, gap=Math.round(H*0.025), blankRun=0;
-    for(y=y0;y<H*0.85;y++){
+    if(opt.all) cut=H; else if(opt.cut>y0+H*0.1) cut=Math.min(H,Math.round(opt.cut));
+    for(y=y0;cut<0&&y<H*0.85;y++){
       if(y>y0+H*0.15&&rowRuns[y]>=15&&rowN[y]>W*0.25&&rowN[y]<W*0.8){ cut=y; break; } // dashed tear line
       if(rowN[y]===0){ blankRun++; if(blankRun>=gap&&y-blankRun>y0+H*0.15){ cut=y-blankRun+1; break; } } else blankRun=0;
     }
@@ -6778,75 +6865,102 @@ var qrcode = function() {
     if(maxX<0) return null;
     var bw=maxX-minX, bh=maxY-minY;
     if(bh<H*0.12||bw<W*0.2) return null;
-    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, whole:cut===H };
+    return { x0:minX, x1:maxX, y0:minY, y1:maxY, W:W, H:H, whole:cut===H&&!opt.all };
   }
 
   function pctBox(mb,c){ var w=mb.width,h=mb.height; return { left:mb.x+w*c[2]/100, right:mb.x+w*c[3]/100, top:mb.y+h*(1-c[0]/100), bottom:mb.y+h*(1-c[1]/100) }; }
+  function asc(s){ return String(s||"").replace(/[·•]/g,"-").replace(/₹/g,"Rs ").replace(/[^\x20-\x7E]/g,"").trim(); }
+  function skuOf(x){ return x.info.items.length?x.info.items[0].sku:""; }
 
   async function build(r){
     var PL=r[0], PJ=r[1];
     var files=Array.prototype.slice.call($("lp-file").files||[]);
     if(!files.length) throw new Error("Pehle label wali PDF chuno.");
-    var out=await PL.PDFDocument.create(), L=[], blank=0, guess=0, seen={}, cv=document.createElement("canvas");
+    var out=await PL.PDFDocument.create(), L=[], blank=0, guess=0, dup=0, seen={}, seenK={}, cv=document.createElement("canvas");
     for(var i=0;i<files.length;i++){
       say("PDF padh rahe hain... ("+(i+1)+"/"+files.length+")");
       var buf=await files[i].arrayBuffer(), src, pj;
       try{ src=await PL.PDFDocument.load(buf.slice(0),{ignoreEncryption:true}); pj=await PJ.getDocument({data:new Uint8Array(buf.slice(0))}).promise; }
       catch(e){ throw new Error(files[i].name+" khul nahi rahi. Kya ye sahi PDF hai?"); }
-      var pages=src.getPages();
-      for(var p=0;p<pages.length;p++){
-        var page=pages[p], mb=page.getMediaBox(), jp=await pj.getPage(p+1), site=null, f=null;
-        try{ var tc=await jp.getTextContent(); site=whichSite(tc.items.map(function(t){ return t.str; }).join(" ")); }catch(e){}
-        site=site||ch; seen[site]=(seen[site]||0)+1;
+      var pages=src.getPages(), TX=[], fsite=null, pend=null;
+      for(var p=0;p<pages.length;p++){ var tc=null; try{ tc=await (await pj.getPage(p+1)).getTextContent(); }catch(e){}
+        TX.push(tc); if(!fsite&&tc) fsite=whichSite(tc.items.map(function(t){ return t.str; }).join(" ")); }
+      for(p=0;p<pages.length;p++){
+        var page=pages[p], mb=page.getMediaBox(), jp=await pj.getPage(p+1), site=null, f=null, txt="", tc=TX[p];
+        if(tc){ txt=tc.items.map(function(t){ return t.str; }).join(" "); site=whichSite(txt); }
+        site=site||fsite||ch; var info=readInfo(txt,site), k=info.order||info.awb;
+        // Amazon: label page (picture, no text) + bill page after it. Bill is not printed; its order/SKU/qty go to its label.
+        if(site==="amazon"&&/bill of supply|tax invoice/i.test(txt)&&!/ship to/i.test(txt)){
+          var lb=null; for(var z=L.length-1;z>=0;z--){ if(L[z].fi===i&&L[z].site==="amazon"){ lb=L[z]; break; } }
+          if(lb&&!lb.bare){ if(lb.info.order&&lb.info.order===info.order){ if(!lb.info.items.length) lb.info.items=info.items; if(lb.info.cod===null) lb.info.cod=info.cod; } else pend=info; continue; }
+          if(!lb){ pend=info; continue; }
+          lb.info=info; lb.bare=false;
+          if(k&&O.dup&&seenK["amazon|"+k]){ L.splice(L.indexOf(lb),1); seen.amazon--; dup++; }
+          else if(k) seenK["amazon|"+k]=1;
+          continue;
+        }
+        var bare=site==="amazon"&&!k&&!info.items.length;
+        if(bare&&pend){ info=pend; pend=null; k=info.order||info.awb; bare=false; }
+        if(O.dup&&k&&seenK[site+"|"+k]){ dup++; continue; }
         var rot=((jp.rotate||0)%360+360)%360, a4=mb.height/mb.width>1.3&&mb.height/mb.width<1.5&&mb.width>500, box;
         if(!manual()&&rot===0){
           var vp=jp.getViewport({scale:RS}); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
           var cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height);
           await jp.render({canvasContext:cx,viewport:vp}).promise;
-          f=findLabel(cv);
+          var fo={};
+          if(site==="amazon") fo.all=true;
+          else if(site==="meesho"&&tc){ tc.items.some(function(t){ if(!/^\s*tax invoice\s*$/i.test(t.str)) return false; var q=vp.convertToViewportPoint(t.transform[4],t.transform[5]), fh=Math.hypot(t.transform[2],t.transform[3])||8; fo.cut=q[1]-fh*RS*1.3; return true; }); }
+          f=findLabel(cv,fo);
           if(f&&f.blank){ blank++; continue; }
         }
+        if(k) seenK[site+"|"+k]=1; seen[site]=(seen[site]||0)+1;
         if(f&&!(a4&&f.whole)){
           var pad=4;
           box={ left:Math.max(mb.x,mb.x+f.x0/RS-pad), right:Math.min(mb.x+mb.width,mb.x+(f.x1+1)/RS+pad),
                 top:Math.min(mb.y+mb.height,mb.y+mb.height-f.y0/RS+pad), bottom:Math.max(mb.y,mb.y+mb.height-(f.y1+1)/RS-pad) };
         } else if(a4){ box=pctBox(mb,crop(site)); if(!manual()) guess++; }
         else box={ left:mb.x, right:mb.x+mb.width, bottom:mb.y, top:mb.y+mb.height };
-        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site });
+        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length, fi:i, bare:bare });
       }
       pj.destroy();
     }
-    if(!L.length) throw new Error("PDF mein koi label nahi mila.");
-    // Each marketplace gets its own pages so same-size labels sit together.
+    if(!L.length) throw new Error(dup?"Saare label pehle hi aa chuke hain (same order dobara).":"PDF mein koi label nahi mila.");
+    // Each marketplace gets its own pages so same-size labels sit together; inside, same product together (SKU) if chosen.
     var groups={}, order=[]; L.forEach(function(x){ if(!groups[x.site]){ groups[x.site]=[]; order.push(x.site); } groups[x.site].push(x); });
-    var grey=PL.rgb(.55,.55,.55), cut=$("lp-cut").checked, sheets=0, shrunk=false;
-    order.forEach(function(s){
+    if(O.sort) order.forEach(function(s){ groups[s].sort(function(a,b){ var A=skuOf(a).toLowerCase(), B=skuOf(b).toLowerCase(); return A===B?a.n-b.n:(!A?1:!B?-1:A<B?-1:1); }); });
+    L=[].concat.apply([],order.map(function(s){ return groups[s]; })); // labels jis kram mein chhape, usi kram mein list
+    var grey=PL.rgb(.55,.55,.55), sheets=0, shrunk=false, skip=O.per===1?0:Math.max(0,+O.skip||0), skipped=0;
+    order.forEach(function(s,gi){
       var G=groups[s];
       var cw=Math.max.apply(null,G.map(function(x){return x.w;})), chh=Math.max.apply(null,G.map(function(x){return x.h;}));
-      var cols=Math.max(1,Math.floor((A4W-20)/cw)), rows=Math.max(1,Math.floor((A4H-20)/chh));
-      if(per===1){ cols=1; rows=1; }
-      var n=cols*rows, sc=Math.min(1,(A4W-20)/(cw*cols),(A4H-20)/(chh*rows)), gw=cw*sc, gh=chh*sc;
-      if(sc<0.97) shrunk=true;
-      var mx=(A4W-gw*cols)/2, my=(A4H-gh*rows)/2;
-      for(var k=0;k<G.length;k+=n){
+      var minW=s==="amazon"?270:1e9, cols=1, rows=1, sc=Math.min(1,(A4W-20)/cw,(A4H-20)/chh);
+      if(O.per!==1) for(var c2=1;c2<=4;c2++) for(var r2=1;r2<=5;r2++){ var s2=Math.min(1,(A4W-20)/(cw*c2),(A4H-20)/(chh*r2));
+        if(s2<0.95&&cw*s2<Math.min(cw,minW)) continue; if(c2*r2>cols*rows||(c2*r2===cols*rows&&s2>sc)){ cols=c2; rows=r2; sc=s2; } }
+      var n=cols*rows, gw=cw*sc, gh=chh*sc;
+      if(sc<0.97&&s!=="amazon") shrunk=true;
+      var mx=(A4W-gw*cols)/2, my=(A4H-gh*rows)/2, st=gi===0?Math.min(skip,n-1):0; skipped=gi===0?st:skipped;
+      var slots=[]; for(var q=0;q<st;q++) slots.push(null); G.forEach(function(x){ slots.push(x); });
+      for(var k=0;k<slots.length;k+=n){
         var P=out.addPage([A4W,A4H]); sheets++;
-        var used=Math.min(n,G.length-k);
-        for(var j=0;j<used;j++){
-          var x=G[k+j], col=j%cols, row=Math.floor(j/cols), top=A4H-my-row*gh;
-          P.drawPage(x.e,{x:mx+col*gw+(gw-x.w*sc)/2, y:top-gh+(gh-x.h*sc)/2, width:x.w*sc, height:x.h*sc});
-        }
-        if(cut){
-          var ur=Math.ceil(used/cols), uc=ur>1?cols:used, yb=A4H-my-ur*gh;
-          for(var c2=0;c2<=uc;c2++) P.drawLine({start:{x:mx+c2*gw,y:yb-8},end:{x:mx+c2*gw,y:A4H-my+8},thickness:.6,color:grey,dashArray:[4,4]});
-          for(var z=0;z<=ur;z++) P.drawLine({start:{x:mx-8,y:A4H-my-z*gh},end:{x:mx+uc*gw+8,y:A4H-my-z*gh},thickness:.6,color:grey,dashArray:[4,4]});
+        for(var j=0;j<n&&k+j<slots.length;j++){
+          var x=slots[k+j]; if(!x) continue; var col=j%cols, row=Math.floor(j/cols), top=A4H-my-row*gh, X=mx+col*gw, Y=top-gh;
+          P.drawPage(x.e,{x:X+(gw-x.w*sc)/2, y:Y+(gh-x.h*sc)/2, width:x.w*sc, height:x.h*sc});
+          if(O.cut) P.drawRectangle({x:X,y:Y,width:gw,height:gh,borderColor:grey,borderWidth:.6,borderDashArray:[4,4]});
         }
       }
     });
+    // Packing list: kya pack karna hai (SKU wise) + har order
+    var PK={}, cod=0, pre=0, unk=0; L.forEach(function(x){ var it=x.info.items; if(x.info.cod===true) cod++; else if(x.info.cod===false) pre++; if(!it.length){ unk++; var u=PK["?"]||(PK["?"]={sku:"",name:"",qty:0,orders:0,site:{}}); u.qty+=1; u.orders++; u.site[x.site]=1; return; }
+      it.forEach(function(y){ var kk=y.sku.toLowerCase(), z=PK[kk]||(PK[kk]={sku:y.sku,name:y.name,qty:0,orders:0,site:{}}); z.qty+=y.qty; z.orders++; z.site[x.site]=1; if(!z.name&&y.name) z.name=y.name; }); });
+    var pk=Object.keys(PK).map(function(k){ return PK[k]; }).sort(function(a,b){ return !a.sku?1:!b.sku?-1:b.qty-a.qty; });
+    if(O.pick) await pickPage(PL,out,pk,L,cod,pre);
     var bytes=await out.save();
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
     var parts=order.map(function(s){ return NAME[s]+" "+groups[s].length; }).join(", ");
-    var t=L.length+" label tayyar ("+parts+"), "+sheets+" A4 page.";
+    var t=L.length+" label tayyar ("+parts+"), "+sheets+" A4 page"+(O.pick?" + 1 packing list page":"")+".";
+    if(dup) t+=" "+dup+" label dobara the (same order), chhod diye.";
+    if(skipped) t+=" Pehla page "+(skipped+1)+"vi jagah se shuru.";
     if(blank) t+=" "+blank+" khali page chhod diye.";
     if(guess) t+=" "+guess+" label apne aap nahi mile, andaze se kaate: photo dekh lo.";
     if(shrunk) t+=" Label bada tha isliye thoda chhota kiya.";
@@ -6854,7 +6968,31 @@ var qrcode = function() {
     say(t);
     if(order.length===1&&order[0]!==ch) pick(order[0]);
     $("lp-dl").hidden=false; $("lp-pr").hidden=false;
-    await preview(PJ,bytes,sheets);
+    last={L:L,pk:pk,cod:cod,pre:pre,dup:dup,sheets:sheets}; window.__lpLast=last;
+    showPack(pk,L,cod,pre);
+    await preview(PJ,bytes,sheets+(O.pick?1:0));
+  }
+
+  async function pickPage(PL,out,pk,L,cod,pre){
+    var P=out.addPage([A4W,A4H]), F=await out.embedFont(PL.StandardFonts.Helvetica), B=await out.embedFont(PL.StandardFonts.HelveticaBold), y=A4H-50, ink=PL.rgb(.07,.07,.07), mut=PL.rgb(.45,.45,.45);
+    function tx(s,x,yy,sz,f,c){ P.drawText(asc(s),{x:x,y:yy,size:sz,font:f||F,color:c||ink}); }
+    function fit(s,w,sz,f){ s=asc(s); while(s.length>1&&(f||F).widthOfTextAtSize(s,sz)>w) s=s.slice(0,-1); return s; }
+    var d=new Date(); tx("Packing list",40,y,18,B); tx(d.toLocaleDateString("en-IN")+"  -  "+L.length+" orders"+(cod||pre?"  -  COD "+cod+", Prepaid "+pre:""),40,y-18,10,F,mut); y-=50;
+    tx("Kya pack karna hai",40,y,12,B); y-=18;
+    tx("SKU",40,y,9,B,mut); tx("Product",190,y,9,B,mut); tx("Orders",440,y,9,B,mut); tx("Qty",505,y,9,B,mut); y-=6; P.drawLine({start:{x:40,y:y},end:{x:555,y:y},thickness:.5,color:mut}); y-=14;
+    pk.forEach(function(z){ if(y<60){ P=out.addPage([A4W,A4H]); y=A4H-50; } tx(fit(z.sku||"(SKU nahi mila)",140,10,B),40,y,10,B); tx(fit(z.name,240,10),190,y,10); tx(String(z.orders),440,y,10); tx(String(z.qty),505,y,11,B); y-=17; });
+    y-=16; if(y<120){ P=out.addPage([A4W,A4H]); y=A4H-50; }
+    tx("Har order",40,y,12,B); y-=18;
+    L.forEach(function(x,i){ if(y<50){ P=out.addPage([A4W,A4H]); y=A4H-50; } var it=x.info.items, s=it.length?it.map(function(z){ return z.sku+" x"+z.qty; }).join(", "):"-";
+      P.drawRectangle({x:40,y:y-2,width:9,height:9,borderColor:mut,borderWidth:.7}); tx((i+1)+".",56,y,9,F,mut); tx(NAME[x.site]||x.site,80,y,9); tx(fit(x.info.order||x.info.awb||"-",140,9),140,y,9); tx(fit(s,230,9),290,y,9); tx(x.info.cod===true?"COD":x.info.cod===false?"Prepaid":"",525,y,9,B); y-=15; });
+  }
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function showPack(pk,L,cod,pre){
+    var c=$("lp-pk"); if(!c) return; c.hidden=false;
+    var by={}; L.forEach(function(x){ by[x.site]=(by[x.site]||0)+1; });
+    $("lp-pks").innerHTML='<span class="lp-chip b">'+L.length+' order</span>'+Object.keys(by).map(function(s){ return '<span class="lp-chip">'+NAME[s]+' '+by[s]+'</span>'; }).join("")+(cod||pre?'<span class="lp-chip">COD '+cod+'</span><span class="lp-chip">Prepaid '+pre+'</span>':'');
+    $("lp-pkb").innerHTML=pk.map(function(z){ return '<tr><td class="l"><b>'+esc(z.sku||"SKU nahi mila")+'</b>'+(z.name?'<div class="lp-nm">'+esc(z.name)+'</div>':'')+'</td><td>'+Object.keys(z.site).map(function(s){ return NAME[s]; }).join(", ")+'</td><td>'+z.orders+'</td><td><b>'+z.qty+'</b></td></tr>'; }).join("");
   }
 
   async function preview(PJ,bytes,sheets){
@@ -6870,10 +7008,11 @@ var qrcode = function() {
     doc.destroy();
   }
 
-  $("lp-go").onclick=function(){
-    if(busy) return; busy=true; var b=this; b.disabled=true; say("Bana rahe hain..."); $("lp-dl").hidden=true; $("lp-pr").hidden=true;
+  function run(){
+    if(busy) return; busy=true; var b=$("lp-go"); b.disabled=true; say("Bana rahe hain..."); $("lp-dl").hidden=true; $("lp-pr").hidden=true;
     libs().then(build).catch(function(e){ say(e&&e.message&&e.message!=="lib"?e.message:"Label tool load nahi hua. Internet check karke dobara try karo.",true); }).then(function(){ b.disabled=false; busy=false; });
-  };
+  }
+  $("lp-go").onclick=run;
   $("lp-dl").onclick=function(){ if(!url) return; var d=new Date(), a=document.createElement("a"); a.href=url; a.download="Labels-"+d.toISOString().slice(0,10)+".pdf"; document.body.appendChild(a); a.click(); a.remove(); };
   $("lp-pr").onclick=function(){
     if(!url) return;
@@ -6883,6 +7022,7 @@ var qrcode = function() {
     f.onload=function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ window.open(url,"_blank"); } };
     document.body.appendChild(f);
   };
+  if(window.aspTest) window.aspTest.lp={info:readInfo};
 })();
 </script>
 
