@@ -1172,6 +1172,7 @@ img{max-width:100%}
       <div class="card kpi"><div class="l">Bechne ka daam baaki</div><div class="v" id="st-nop">—</div><div class="s">daam likhoge to munafa dikhega</div></div>
     </div>
     <div id="st-fix" class="fixb" hidden></div>
+    <div class="card" id="mv-card" hidden></div>
     <div class="card" id="stk-panel" hidden>
       <div class="card-h"><h3>Stock ginti / reset</h3><span>asli stock bharo, farak apne aap entry ban jaayega</span></div>
       <div class="tscroll"><table class="cnt"><thead><tr><th class="l">Product</th><th>Abhi stock</th><th>Asli stock</th></tr></thead><tbody id="cnt-body"></tbody></table></div>
@@ -5273,7 +5274,7 @@ var qrcode = function() {
     var b2b={}, b2c={}, hsn={}, all=[], O={tx:0,i:0,c:0,s:0}, guess=0;
     D.sales.forEach(function(s){ if(!inR(s.date)) return;
       var v=s.invoiceId?find("invoices",s.invoiceId):null; if(v&&v.status==="cancelled") return;
-      var ln=null; if(v) (v.lines||[]).forEach(function(l){ if(!ln&&key(l.desc)===key(s.product)) ln=l; });
+      var ln=null; if(v) (v.lines||[]).forEach(function(l){ if(!ln&&(key(l.desc)===key(s.product)||s.prodWas&&key(l.desc)===key(s.prodWas))) ln=l; });
       var g=ln?n(ln.gst):gstOf(s.product,info), amt=n(s.amount), tx=amt/(1+g/100), tax=amt-tx, cust=v&&v.cust||{}, pos=String(cust.state||"")||my, intra=pos===my; if(!(v&&cust.state)) guess++;
       var ig=intra?0:tax, cg=intra?tax/2:0, sg=intra?tax/2:0, h=ln&&ln.hsn?String(ln.hsn):"", ch=saleCh(s), p=party(s.partyId);
       O.tx+=tx; O.i+=ig; O.c+=cg; O.s+=sg;
@@ -6211,7 +6212,7 @@ var qrcode = function() {
     var box=$("stk-det"); if(!box) return; if(!detName){ box.hidden=true; return; }
     var ae=document.activeElement; if(ae&&box.contains(ae)&&ae.tagName==="INPUT") return;
     var info=prodInfo(), o=info[key(detName)], avg=o&&o.q?o.v/o.q:0, g=gstOf(detName,info), ch=curCh(), c=costOf(detName,ch), H=detHist(detName), T=H.T, ps=psOf(detName);
-    var h='<div class="card-h"><h3>'+esc(detName)+'</h3><span><button class="btn ghost sm" type="button" id="det-close">Band karo</button></span></div><div class="card-b">';
+    var h='<div class="card-h"><h3>'+esc(detName)+'</h3><span><button class="btn ghost sm own" type="button" data-mv="'+esc(detName)+'">'+T2("Bikri doosre product mein badlo","Move sales to another product")+'</button> <button class="btn ghost sm" type="button" id="det-close">Band karo</button></span></div><div class="card-b">';
     h+='<div class="detk"><div><b>'+T.buy+'</b>kharida</div><div><b>'+T.sold+'</b>becha</div><div><b>'+T.rb+'</b>party ko wapas</div><div><b>'+T.rs+'</b>customer se wapas</div><div><b>'+T.left+'</b>abhi stock mein</div></div>';
     h+='<div class="det-pack"><label class="fl" for="dc-ps">Ek order mein kitne piece bikte hain (pack)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="number" id="dc-ps" min="1" step="1" inputmode="numeric" value="'+ps+'" style="width:90px"><button class="btn ghost" type="button" id="dc-ps-save">Pack save karo</button><span class="help">Chhota maal 12 ka pack bikta hai to yahan 12 likho. Stock piece mein hi ginta hai.</span></div></div>';
     h+='<div class="det-2"><div><h4>Ek order ka kharcha</h4><div class="seg ch-seg" style="margin-bottom:10px">'+chSegHtml()+'</div><div class="form-grid">'
@@ -6765,13 +6766,13 @@ var qrcode = function() {
   function renderFix(){
     var hb=$("h-fix"), sb=$("st-fix"); if(!hb||!sb||fxBusy) return;
     var neg=stock().map(function(x){ return {name:x.name,left:Math.round((x.inq-x.out+x.adj)*100)/100}; }).filter(function(x){ return x.left<0; }).sort(function(a,b){ return a.left-b.left; }), m="";
-    if(neg.length) m='<div class="banner fx-neg"><b>'+T2("Stock minus mein hai: itne piece ki kharid abhi nahi likhi","Stock is below zero: these pieces have no purchase entry")+'</b>'+neg.slice(0,5).map(function(x){ return esc(x.name)+": "+(-x.left)+" piece"; }).join("<br>")+(neg.length>5?"<br>+ "+(neg.length-5):"")+'<div class="help" style="margin-top:6px">'+T2("Jitna maal party se aaya tha wo Maal kharida mein likho. Kharid likh chuke ho aur ginti alag hai to Stock ginti karo.","Enter the goods you received under Maal kharida. If purchases are entered but the count differs, do a stock count.")+'</div><div class="btnrow">'+(isStaff()?"":'<button type="button" class="btn sm" data-qgo="buy">'+T2("Maal kharida likho","Enter purchase")+'</button>')+'<button type="button" class="btn ghost sm" data-fxcnt="1">'+T2("Stock ginti","Stock count")+'</button></div></div>';
+    if(neg.length) m='<div class="banner fx-neg"><b>'+T2("Stock minus mein hai: itne piece ki kharid abhi nahi likhi","Stock is below zero: these pieces have no purchase entry")+'</b>'+neg.slice(0,5).map(function(x){ return esc(x.name)+": "+(-x.left)+" piece"; }).join("<br>")+(neg.length>5?"<br>+ "+(neg.length-5):"")+'<div class="help" style="margin-top:6px">'+T2("Jitna maal party se aaya tha wo Maal kharida mein likho. Kharid likh chuke ho aur ginti alag hai to Stock ginti karo.","Enter the goods you received under Maal kharida. If purchases are entered but the count differs, do a stock count.")+'</div><div class="btnrow">'+(isStaff()?"":'<button type="button" class="btn sm" data-qgo="buy">'+T2("Maal kharida likho","Enter purchase")+'</button>')+'<button type="button" class="btn ghost sm" data-fxcnt="1">'+T2("Stock ginti","Stock count")+'</button>'+(isStaff()?"":'<button type="button" class="btn ghost sm" data-mv="'+esc(neg[0].name)+'">'+T2("Bikri doosre product ki thi","Sales were of another product")+'</button>')+'</div></div>';
     sb.innerHTML=m; sb.hidden=!m;
     var f="", L=isStaff()||!got.sales||fxNo()?[]:fxList();
     if(fxDone) f='<div class="banner" data-tone="info">'+fxDone+'</div>';
     else if(L.length){ var a=0, b=0, d=0, mo=today().slice(0,7); L.forEach(function(s){ var x=fxNew(s); a+=n(s.fees); b+=x; if(String(s.date).slice(0,7)===mo) d+=n(s.fees)-x; });
       f='<div class="banner fx-fee"><b>'+T2("Flipkart ki fees zyada likhi hui hai","Flipkart fees are written too high")+'</b>'+T2(L.length+" bikri mein app ne andaze se delivery ka kharcha bhi kaata tha. Aapke Flipkart panel ke hisaab se delivery ka paisa customer alag se deta hai.","In "+L.length+" sale(s) the app also subtracted an estimated delivery charge. Your Flipkart panel shows that the customer pays delivery separately.")+'<div class="pl" style="margin-top:8px">'+lr(T2("Abhi likhi fees","Fees now"),inr(a))+lr(T2("Theek karne par","After the fix"),inr(b))+(d?lr(T2("Is mahine ka munafa","Profit this month"),inr(NOWP)+" → "+inr(NOWP+d)):"")+'</div><div class="help" style="margin-top:6px">'+T2("Ye bhi andaza hai. Payment report daalne par asli fees aa jayegi. Bikri, stock aur rakam nahi badlegi.","This is still an estimate. Real fees come when you upload the payment report. Sales, stock and amounts do not change.")+'</div><div class="btnrow"><button type="button" class="btn sm" id="fx-yes">'+T2("Haan, theek karo","Yes, fix it")+'</button><button type="button" class="btn ghost sm" id="fx-no">'+T2("Nahi, aise hi rehne do","No, leave it")+'</button></div><div class="formmsg" id="fx-msg" aria-live="polite"></div></div>'; }
-    hb.innerHTML=f+m; hb.hidden=!(f||m);
+    hb.innerHTML=f+m; hb.hidden=!(f||m); mvRender();
   }
   function fxGo(){
     var L=fxList().map(function(s){ return {id:s.id,o:n(s.fees),f:fxNew(s)}; }), m=$("fx-msg"); if(!L.length||fxBusy||!db||dead) return; fxBusy=true; $("fx-yes").disabled=$("fx-no").disabled=true; m.textContent=T2("Backup ban raha hai, phir fees theek hogi…","Making a backup, then fixing the fees…");
@@ -6784,6 +6785,39 @@ var qrcode = function() {
   }
   document.addEventListener("click",function(e){ var t=e.target; if(t.id==="fx-yes") fxGo(); else if(t.id==="fx-no"){ fxNo(true); renderFix(); } else if(t.dataset&&t.dataset.fxcnt){ location.hash="#stock"; setTimeout(function(){ openCount(false); },80); } });
   if(window.aspTest) window.aspTest.v46={fix:fxList,bk:autoBackup,read:bkRead,D:D,avg:feeAvg,cost:costOf,set:function(a,b){ BKMAX=a; BKPART=b; }};
+  // ---------- v47: galat product mein likhi bikri ko sahi product mein badalna (date, piece, rakam, order no. wahi rehte hain) ----------
+  var MV=null, mvBusy=false; // {f:"AC Cover GOLD", t:"AC Cover KUMKUM"}
+  function mvLeft(nm){ var k=key(nm), x=stock().filter(function(z){ return key(z.name)===k; })[0]; return x?Math.round((x.inq-x.out+x.adj)*100)/100:0; }
+  function mvList(f){ var k=key(f); return k?D.sales.filter(function(s){ return key(s.product)===k; }):[]; }
+  function mvGuess(f){ var w=key(f).split(/[^a-z0-9.]+/).filter(Boolean), L=mrProds().filter(function(x){ return key(x)!==key(f); }).map(function(x){ var z=key(x).split(/[^a-z0-9.]+/); return {x:x,n:w.filter(function(a){ return z.indexOf(a)>=0; }).length}; }).sort(function(a,b){ return b.n-a.n; }); return L.length&&L[0].n>=2&&!(L[1]&&L[1].n===L[0].n)?L[0].x:""; }
+  // in bikri ke SKU aage se naye product mein judenge, warna agla label phir purane product mein chala jata
+  function mvMap(f,t,L){ var m={}, k=key(f); Object.keys(MRMAP).forEach(function(z){ if(key(MRMAP[z])===k) m[z]=t; }); L.forEach(function(s){ var c=s.mrSku?chOfName(pname(s.partyId)):""; if(c) m[c+"|"+key(s.mrSku)]=t; }); return m; }
+  function mvOpen(f){ MV={f:f,t:mvGuess(f)}; if(location.hash!=="#stock") location.hash="#stock"; setTimeout(function(){ mvRender(); var c=$("mv-card"); if(c&&!c.hidden) c.scrollIntoView({block:"center"}); },80); }
+  function mvRender(){ var c=$("mv-card"); if(!c||mvBusy) return; if(!MV||isStaff()){ c.hidden=true; c.innerHTML=""; return; }
+    var ae=document.activeElement; if(ae&&c.contains(ae)&&ae.tagName==="SELECT"&&!MV.ch) return; MV.ch=0;
+    var P=mrProds(), L=mvList(MV.f), q=0, a=0, bill=0, o=function(pick,skip){ return '<option value="">'+T2("Product chuno","Choose product")+'</option>'+P.filter(function(x){ return !skip||key(x)!==key(skip); }).map(function(x){ return '<option'+(key(x)===key(pick)?" selected":"")+'>'+esc(x)+'</option>'; }).join(""); };
+    L.forEach(function(s){ q+=n(s.qty); a+=n(s.amount); if(s.invoiceId) bill++; }); q=Math.round(q*100)/100; MV.n=L.length;
+    var h='<div class="card-h"><h3>'+T2("Bikri doosre product mein badlo","Move sales to another product")+'</h3><span><button class="btn ghost sm" type="button" id="mv-x">'+T2("Band karo","Close")+'</button></span></div><div class="card-b"><div class="form-grid"><div><label class="fl" for="mv-f">'+T2("Abhi kis product mein likhi hai","Now saved under")+'</label><select id="mv-f">'+o(MV.f)+'</select></div><div><label class="fl" for="mv-t">'+T2("Asal mein kaunsa bika tha","What was really sold")+'</label><select id="mv-t">'+o(MV.t,MV.f)+'</select></div></div>';
+    if(MV.f&&!L.length) h+='<div class="help" style="margin-top:10px">'+T2(esc(MV.f)+" mein koi bikri nahi hai.","No sales under "+esc(MV.f)+".")+'</div>';
+    else if(MV.f&&MV.t){ var f0=mvLeft(MV.f), t0=mvLeft(MV.t), r=function(x){ return Math.round(x*100)/100; }, sk={}; Object.keys(mvMap(MV.f,MV.t,L)).forEach(function(k){ sk[k.slice(k.indexOf("|")+1)]=1; }); sk=Object.keys(sk);
+      h+='<div class="pl" style="margin-top:12px">'+lr(T2("Kitni bikri badlegi","Sales to move"),L.length+" ("+q+" piece, "+inr(a)+")")+lr(esc(MV.f)+T2(" ka stock"," stock"),f0+" → "+r(f0+q))+lr(esc(MV.t)+T2(" ka stock"," stock"),t0+" → "+r(t0-q),"",t0-q<0?"neg":"")+'</div>'
+        +(t0-q<0?'<div class="help neg" style="margin-top:6px">'+T2(esc(MV.t)+" minus mein jayega, yaani uski "+r(q-t0)+" piece ki kharid likhni baaki rahegi.",esc(MV.t)+" goes below zero: purchases of "+r(q-t0)+" pieces still need to be entered.")+'</div>':"")
+        +'<div class="help" style="margin-top:6px">'+T2("Date, piece, rakam aur order no. wahi rahenge. Pehle backup apne aap banega.","Date, pieces, amount and order no. stay the same. A backup is made first.")+(sk.length?" "+T2("Aage se ye SKU bhi "+esc(MV.t)+" mein judenge: ","From now on these SKUs go to "+esc(MV.t)+": ")+'<b>'+esc(sk.slice(0,12).join(", ").toUpperCase())+(sk.length>12?" +"+(sk.length-12):"")+'</b>.':"")+(bill?" "+T2(bill+" bikri GST bill se judi hai, bill par chhapa naam nahi badlega.",bill+" sale(s) belong to GST bills; the name printed on the bill does not change."):"")+'</div>'
+        +'<div class="btnrow" style="margin-top:12px"><button type="button" class="btn" id="mv-go">'+T2("Haan, "+L.length+" bikri badlo","Yes, move "+L.length+" sale(s)")+'</button></div>'; }
+    c.innerHTML=h+'<div class="formmsg" id="mv-msg" aria-live="polite"></div></div>'; c.hidden=false; }
+  function mvGo(){ if(!MV||mvBusy||!db||dead||isStaff()) return; var f=MV.f, t=MV.t, L=mvList(f), m=$("mv-msg");
+    if(!got.sales){ m.className="formmsg err"; m.textContent=bkErr({code:"loading"}); return; }
+    if(!f||!t||key(f)===key(t)||!L.length) return; if(L.length!==MV.n){ mvRender(); return; }
+    var old=L.map(function(s){ return {id:s.id,p:s.product,w:s.prodWas||null}; }), nm=mvMap(f,t,L), om={}; Object.keys(nm).forEach(function(k){ om[k]=MRMAP[k]||f; });
+    mvBusy=true; $("mv-go").disabled=$("mv-f").disabled=$("mv-t").disabled=true; m.className="formmsg"; m.textContent=T2("Backup ban raha hai, phir bikri badlegi…","Making a backup, then moving the sales…");
+    function put(back){ return pool(old.map(function(x){ return function(){ return db.collection("sales").doc(x.id).update(back?{product:x.p,prodWas:x.w}:{product:t,prodWas:x.w||x.p}).catch(function(e){ if(e&&e.code==="not-found") return; throw e; }); }; }))
+      .then(function(){ var z=back?om:nm; if(!Object.keys(z).length) return; Object.assign(MRMAP,z); return db.doc("settings/skumap").set({map:z},{merge:true}); }); }
+    autoBackup(T2("Bikri ka product badalne se pehle","Before moving sales")).then(function(){ return put(false); }).then(function(){
+      mvBusy=false; MV=null; audLog("edit","sales",{txt:old.length+" bikri ka product badla: "+f+" se "+t}); mvRender(); drawSoon();
+      toast(T2(old.length+" bikri "+t+" mein badal gayi.",old.length+" sale(s) moved to "+t+"."),T2("Wapas lao","Undo"),function(){ put(true).catch(function(){ toast(T2("Wapas nahi hua, internet check karo.","Could not undo, check the internet.")); }); });
+    }).catch(function(e){ mvBusy=false; $("mv-go").disabled=$("mv-f").disabled=$("mv-t").disabled=false; m.className="formmsg err"; m.textContent=bkErr(e,T2("Poora nahi hua. Internet check karke dobara dabao, jo bacha hai wo badal jayega.","Not finished. Check the internet and press again to move the rest.")); MV.n=mvList(f).length; }); }
+  document.addEventListener("click",function(e){ var t=e.target.closest?e.target.closest("[data-mv],#mv-x,#mv-go"):null; if(!t) return; if(t.id==="mv-x"){ MV=null; mvRender(); } else if(t.id==="mv-go") mvGo(); else mvOpen(t.dataset.mv); });
+  document.addEventListener("change",function(e){ if(!MV||(e.target.id!=="mv-f"&&e.target.id!=="mv-t")) return; if(e.target.id==="mv-f"){ MV.f=e.target.value; if(key(MV.t)===key(MV.f)||!MV.t) MV.t=mvGuess(MV.f); } else MV.t=e.target.value; MV.ch=1; mvRender(); });
   // ----- poori financial report (Report tab) -----
   var FIN={cap:0}, rpOpen="";
   function exNet(e){ return n(e.amount)/(1+n(e.gst)/100); }
@@ -6949,7 +6983,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 46 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 47 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
