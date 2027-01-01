@@ -29,6 +29,7 @@ img{max-width:100%}
 #app-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
 #app-user button{background:none;border:1px solid var(--bar-muted);color:var(--bar-ink);border-radius:7px;font:600 .76rem var(--f-body);padding:5px 10px;cursor:pointer}
 @media(max-width:640px){#app-user span{display:none}#savenote{display:none}}
+#net-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:90;pointer-events:none;max-width:min(560px,calc(100vw - 24px));width:max-content;background:#7a3b00;color:#fff;font:600 .84rem var(--f-body);padding:10px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#net-bar[hidden]{display:none}@media(max-width:900px){#net-bar{bottom:auto;top:8px}}#net-bar.ok{background:#1c6b3a}#net-bar.bad{background:#a32018}
 #demo-note{background:var(--warn-soft);color:var(--warn);font-size:.82rem;padding:8px 16px;text-align:center}
 </style>
 <script src="config.js"></script>
@@ -77,16 +78,32 @@ img{max-width:100%}
     function ref(c,id){ return {id:id,
       set:function(d){ (store[c]=store[c]||{})[id]=copy(d); persist(); fire(c); return Promise.resolve(); },
       delete:function(){ if(store[c]) delete store[c][id]; persist(); fire(c); return Promise.resolve(); },
-      onSnapshot:function(fn){ var f=function(){ var d=(store[c]||{})[id]; fn({exists:!!d,data:function(){ return d?copy(d):undefined; },metadata:{fromCache:false,hasPendingWrites:false}}); }; (dsubs[c+"/"+id]=dsubs[c+"/"+id]||[]).push(f); setTimeout(f,0); return function(){}; } }; }
+      onSnapshot:function(o,fn){ if(typeof o==="function") fn=o; var f=function(){ var d=(store[c]||{})[id]; fn({exists:!!d,data:function(){ return d?copy(d):undefined; },metadata:{fromCache:false,hasPendingWrites:false}}); }; (dsubs[c+"/"+id]=dsubs[c+"/"+id]||[]).push(f); setTimeout(f,0); return function(){}; } }; }
     return { doc:function(p){ var a=p.split("/"); return ref(a[0],a[1]); },
       collection:function(c){ return { onSnapshot:function(fn){ (subs[c]=subs[c]||[]).push(fn); setTimeout(function(){ fire(c); },0); return function(){}; },
         add:function(d){ var r=ref(c,newId()); return r.set(d).then(function(){ return r; }); }, doc:function(id){ return ref(c,id||newId()); } }; } };
   }
 
+  // ----- internet band ho to: entry device mein save hoti hai, online baad mein jaati hai -----
+  // Firestore ka jawab internet aane tak nahi aata. Pehle app "Save ho raha hai" par atak jaata tha aur entry do baar likhi ja sakti thi.
+  var NET={keep:true,wait:null,t:null};
+  function netBar(k){ var b=$("net-bar"), L=window.aspLang==="en"; if(!b){ b=document.createElement("div"); b.id="net-bar"; b.setAttribute("role","status"); document.body.appendChild(b); } clearTimeout(NET.t); b.hidden=!k; b.className=k||"";
+    b.textContent=k==="off"?(L?"No internet. Entries are saved on this device and go online by themselves. Do not enter them again.":"Internet nahi hai. Entry isi device mein save ho rahi hai aur internet aate hi apne aap online jayegi. Dobara mat likhna.")+(NET.keep?"":(L?" Keep this page open until then.":" Tab tak ye page band mat karna."))
+      :k==="slow"?(L?"Slow internet. The entry is saved on this device and is going online. Do not enter it again.":"Internet dheema hai. Entry device mein save hai, online ja rahi hai. Dobara mat likhna.")+(NET.keep?"":(L?" Keep this page open.":" Ye page band mat karna."))
+      :k==="ok"?(L?"✓ Everything is saved online.":"✓ Sab entry online save ho gayi."):k==="bad"?(L?"One entry was not saved online. Reload the page and check it.":"Ek entry online save nahi hui. Page reload karke use check karo."):"";
+    if(k==="ok") NET.t=setTimeout(function(){ netBar(""); },4000); }
+  function netWait(fs){ if(NET.wait) return; netBar(navigator.onLine===false?"off":"slow"); if(!fs.waitForPendingWrites) return; NET.wait=fs.waitForPendingWrites().then(function(){ NET.wait=null; if($("net-bar").className!=="bad") netBar("ok"); },function(){ NET.wait=null; }); }
+  function soft(fs,p,v){ return new Promise(function(res,rej){ var done=false, t=setTimeout(function(){ done=true; netWait(fs); res(v); },navigator.onLine===false?300:8000);
+    p.then(function(x){ if(!done){ done=true; clearTimeout(t); res(v===undefined?x:v); } },function(e){ if(done){ netBar("bad"); return; } done=true; clearTimeout(t); rej(e); }); }); }
+  function softRef(fs,r){ var x=Object.create(r); ["set","update","delete"].forEach(function(m){ x[m]=function(){ return soft(fs,r[m].apply(r,arguments)); }; }); return x; }
+  window.addEventListener("offline",function(){ if(window.aspUser) netBar("off"); });
+  window.addEventListener("online",function(){ if(window.aspUser&&$("net-bar")) netBar(NET.wait?"slow":""); });
+
   // ----- calculator numbers: keep the browser copy and the online copy the same -----
   function syncCalc(db){
     var STORE="aspire_seller_calc_v1", last=null, synced=false, r=db.doc("calc/main");
-    r.onSnapshot(function(sn){
+    r.onSnapshot({includeMetadataChanges:true},function(sn){
+      if(!sn.exists&&sn.metadata&&sn.metadata.fromCache) return; // server ka jawab aane tak ruko, warna naye device ke khaali number purane daam mita dete
       var cur=localStorage.getItem(STORE);
       if(sn.exists){ var d=sn.data()||{}; if(d.json===cur) last=cur; else if(d.json&&d.json!==last){ try{ last=d.json; if(window.aspCalc) window.aspCalc.load(JSON.parse(d.json)); }catch(e){} } }
       synced=true;
@@ -116,7 +133,7 @@ img{max-width:100%}
       var fb=window.firebase; fb.initializeApp(CFG);
       var auth=fb.auth(), fs=fb.firestore(), given=false;
       try{ fs.settings({ignoreUndefinedProperties:true}); }catch(e){}
-      try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(e){}
+      try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){ NET.keep=false; }); }catch(e){}
       auth.onAuthStateChanged(function(u){
         if(!u){ if(given){ location.reload(); return; } $("auth").hidden=false; return; }
         $("auth").hidden=true;
@@ -133,7 +150,7 @@ img{max-width:100%}
             if(role==="staff"){ document.documentElement.setAttribute("data-role","staff"); sp.textContent=(u.email||"")+" (staff)"; }
             // includeMetadataChanges: without it Firestore stays silent when the server copy equals the
             // cached copy, and the app would wait forever for a "loaded from server" signal.
-            var db={collection:function(c){ var r=root.collection(c); return { onSnapshot:function(fn,er){ return r.onSnapshot({includeMetadataChanges:true},fn,er); }, add:function(d){ return r.add(d); }, doc:function(id){ return id?r.doc(id):r.doc(); } }; },doc:function(p){ var a=p.split("/"); return root.collection(a[0]).doc(a[1]); },
+            var db={collection:function(c){ var r=root.collection(c); return { onSnapshot:function(fn,er){ return r.onSnapshot({includeMetadataChanges:true},fn,er); }, add:function(d){ var k=r.doc(); return soft(fs,k.set(d),k); }, doc:function(id){ return softRef(fs,id?r.doc(id):r.doc()); } }; },doc:function(p){ var a=p.split("/"); return softRef(fs,root.collection(a[0]).doc(a[1])); },
               top:function(c){ return fs.collection(c); }, latest:function(c,f,k,fn,er){ return root.collection(c).orderBy(f,"desc").limit(k).onSnapshot(fn,er); }, user:window.aspUser};
             giveDb(db); syncCalc(db);
           };

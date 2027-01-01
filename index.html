@@ -278,6 +278,7 @@ table.cnt td input{max-width:110px}
 .h-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .sumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:900px){.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fixb{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.fixb[hidden]{display:none}.fixb .banner b{display:block;margin-bottom:3px}.fixb .btnrow{margin-top:10px}
 .banner{font-size:.86rem;padding:12px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
 .banner[data-tone="info"]{background:var(--brand-soft);color:var(--brand)}
 .k-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
@@ -572,6 +573,7 @@ img{max-width:100%}
 #app-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
 #app-user button{background:none;border:1px solid var(--bar-muted);color:var(--bar-ink);border-radius:7px;font:600 .76rem var(--f-body);padding:5px 10px;cursor:pointer}
 @media(max-width:640px){#app-user span{display:none}#savenote{display:none}}
+#net-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:90;pointer-events:none;max-width:min(560px,calc(100vw - 24px));width:max-content;background:#7a3b00;color:#fff;font:600 .84rem var(--f-body);padding:10px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}#net-bar[hidden]{display:none}@media(max-width:900px){#net-bar{bottom:auto;top:8px}}#net-bar.ok{background:#1c6b3a}#net-bar.bad{background:#a32018}
 #demo-note{background:var(--warn-soft);color:var(--warn);font-size:.82rem;padding:8px 16px;text-align:center}
 </style>
 <script src="config.js"></script>
@@ -620,16 +622,32 @@ img{max-width:100%}
     function ref(c,id){ return {id:id,
       set:function(d){ (store[c]=store[c]||{})[id]=copy(d); persist(); fire(c); return Promise.resolve(); },
       delete:function(){ if(store[c]) delete store[c][id]; persist(); fire(c); return Promise.resolve(); },
-      onSnapshot:function(fn){ var f=function(){ var d=(store[c]||{})[id]; fn({exists:!!d,data:function(){ return d?copy(d):undefined; },metadata:{fromCache:false,hasPendingWrites:false}}); }; (dsubs[c+"/"+id]=dsubs[c+"/"+id]||[]).push(f); setTimeout(f,0); return function(){}; } }; }
+      onSnapshot:function(o,fn){ if(typeof o==="function") fn=o; var f=function(){ var d=(store[c]||{})[id]; fn({exists:!!d,data:function(){ return d?copy(d):undefined; },metadata:{fromCache:false,hasPendingWrites:false}}); }; (dsubs[c+"/"+id]=dsubs[c+"/"+id]||[]).push(f); setTimeout(f,0); return function(){}; } }; }
     return { doc:function(p){ var a=p.split("/"); return ref(a[0],a[1]); },
       collection:function(c){ return { onSnapshot:function(fn){ (subs[c]=subs[c]||[]).push(fn); setTimeout(function(){ fire(c); },0); return function(){}; },
         add:function(d){ var r=ref(c,newId()); return r.set(d).then(function(){ return r; }); }, doc:function(id){ return ref(c,id||newId()); } }; } };
   }
 
+  // ----- internet band ho to: entry device mein save hoti hai, online baad mein jaati hai -----
+  // Firestore ka jawab internet aane tak nahi aata. Pehle app "Save ho raha hai" par atak jaata tha aur entry do baar likhi ja sakti thi.
+  var NET={keep:true,wait:null,t:null};
+  function netBar(k){ var b=$("net-bar"), L=window.aspLang==="en"; if(!b){ b=document.createElement("div"); b.id="net-bar"; b.setAttribute("role","status"); document.body.appendChild(b); } clearTimeout(NET.t); b.hidden=!k; b.className=k||"";
+    b.textContent=k==="off"?(L?"No internet. Entries are saved on this device and go online by themselves. Do not enter them again.":"Internet nahi hai. Entry isi device mein save ho rahi hai aur internet aate hi apne aap online jayegi. Dobara mat likhna.")+(NET.keep?"":(L?" Keep this page open until then.":" Tab tak ye page band mat karna."))
+      :k==="slow"?(L?"Slow internet. The entry is saved on this device and is going online. Do not enter it again.":"Internet dheema hai. Entry device mein save hai, online ja rahi hai. Dobara mat likhna.")+(NET.keep?"":(L?" Keep this page open.":" Ye page band mat karna."))
+      :k==="ok"?(L?"✓ Everything is saved online.":"✓ Sab entry online save ho gayi."):k==="bad"?(L?"One entry was not saved online. Reload the page and check it.":"Ek entry online save nahi hui. Page reload karke use check karo."):"";
+    if(k==="ok") NET.t=setTimeout(function(){ netBar(""); },4000); }
+  function netWait(fs){ if(NET.wait) return; netBar(navigator.onLine===false?"off":"slow"); if(!fs.waitForPendingWrites) return; NET.wait=fs.waitForPendingWrites().then(function(){ NET.wait=null; if($("net-bar").className!=="bad") netBar("ok"); },function(){ NET.wait=null; }); }
+  function soft(fs,p,v){ return new Promise(function(res,rej){ var done=false, t=setTimeout(function(){ done=true; netWait(fs); res(v); },navigator.onLine===false?300:8000);
+    p.then(function(x){ if(!done){ done=true; clearTimeout(t); res(v===undefined?x:v); } },function(e){ if(done){ netBar("bad"); return; } done=true; clearTimeout(t); rej(e); }); }); }
+  function softRef(fs,r){ var x=Object.create(r); ["set","update","delete"].forEach(function(m){ x[m]=function(){ return soft(fs,r[m].apply(r,arguments)); }; }); return x; }
+  window.addEventListener("offline",function(){ if(window.aspUser) netBar("off"); });
+  window.addEventListener("online",function(){ if(window.aspUser&&$("net-bar")) netBar(NET.wait?"slow":""); });
+
   // ----- calculator numbers: keep the browser copy and the online copy the same -----
   function syncCalc(db){
     var STORE="aspire_seller_calc_v1", last=null, synced=false, r=db.doc("calc/main");
-    r.onSnapshot(function(sn){
+    r.onSnapshot({includeMetadataChanges:true},function(sn){
+      if(!sn.exists&&sn.metadata&&sn.metadata.fromCache) return; // server ka jawab aane tak ruko, warna naye device ke khaali number purane daam mita dete
       var cur=localStorage.getItem(STORE);
       if(sn.exists){ var d=sn.data()||{}; if(d.json===cur) last=cur; else if(d.json&&d.json!==last){ try{ last=d.json; if(window.aspCalc) window.aspCalc.load(JSON.parse(d.json)); }catch(e){} } }
       synced=true;
@@ -659,7 +677,7 @@ img{max-width:100%}
       var fb=window.firebase; fb.initializeApp(CFG);
       var auth=fb.auth(), fs=fb.firestore(), given=false;
       try{ fs.settings({ignoreUndefinedProperties:true}); }catch(e){}
-      try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(e){}
+      try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){ NET.keep=false; }); }catch(e){}
       auth.onAuthStateChanged(function(u){
         if(!u){ if(given){ location.reload(); return; } $("auth").hidden=false; return; }
         $("auth").hidden=true;
@@ -676,7 +694,7 @@ img{max-width:100%}
             if(role==="staff"){ document.documentElement.setAttribute("data-role","staff"); sp.textContent=(u.email||"")+" (staff)"; }
             // includeMetadataChanges: without it Firestore stays silent when the server copy equals the
             // cached copy, and the app would wait forever for a "loaded from server" signal.
-            var db={collection:function(c){ var r=root.collection(c); return { onSnapshot:function(fn,er){ return r.onSnapshot({includeMetadataChanges:true},fn,er); }, add:function(d){ return r.add(d); }, doc:function(id){ return id?r.doc(id):r.doc(); } }; },doc:function(p){ var a=p.split("/"); return root.collection(a[0]).doc(a[1]); },
+            var db={collection:function(c){ var r=root.collection(c); return { onSnapshot:function(fn,er){ return r.onSnapshot({includeMetadataChanges:true},fn,er); }, add:function(d){ var k=r.doc(); return soft(fs,k.set(d),k); }, doc:function(id){ return softRef(fs,id?r.doc(id):r.doc()); } }; },doc:function(p){ var a=p.split("/"); return softRef(fs,root.collection(a[0]).doc(a[1])); },
               top:function(c){ return fs.collection(c); }, latest:function(c,f,k,fn,er){ return root.collection(c).orderBy(f,"desc").limit(k).onSnapshot(fn,er); }, user:window.aspUser};
             giveDb(db); syncCalc(db);
           };
@@ -744,6 +762,7 @@ img{max-width:100%}
     <div class="h-per" id="h-per"><div><label class="fl" for="h-period">Kab ka hisaab</label><select id="h-period" style="min-width:170px"><option value="all">Shuru se ab tak</option><option value="d0">Aaj</option><option value="d1">Kal</option><option value="w0">Is hafte</option><option value="m0" selected>Is mahine</option><option value="m1">Pichhla mahina</option><option value="m3">Pichhle 3 mahine</option><option value="fy">Is saal (April se)</option><option value="cust">Apni date chuno</option></select></div><div id="h-cust" hidden style="display:none;gap:8px;align-items:flex-end"><div><label class="fl" for="h-from">Kab se</label><input type="date" id="h-from"></div><div><label class="fl" for="h-to">Kab tak</label><input type="date" id="h-to"></div></div></div>
     <div class="card" id="q-card" hidden></div>
     <div class="banner" id="h-empty" data-tone="info" hidden>Abhi khata mein koi entry nahi hai, isliye neeche sab zero dikhega. Upar ke button se pehli entry karo: pehle "Maal kharida", phir "Maal becha". Baaki sab apne aap hoga.</div>
+    <div id="h-fix" class="fixb" hidden></div>
     <div class="sumrow">
       <div class="card kpi"><div class="l">Bikri</div><div class="v" id="h-sale">—</div><div class="s" id="h-sale-s">&nbsp;</div></div>
       <div class="card kpi"><div class="l">Munafa</div><div class="v" id="h-prof">—</div><div class="s" id="h-prof-s">&nbsp;</div></div>
@@ -1152,6 +1171,7 @@ img{max-width:100%}
       <div class="card kpi"><div class="l">Stock kam hai</div><div class="v" id="st-low">—</div><div class="s" id="st-low-s">&nbsp;</div></div>
       <div class="card kpi"><div class="l">Bechne ka daam baaki</div><div class="v" id="st-nop">—</div><div class="s">daam likhoge to munafa dikhega</div></div>
     </div>
+    <div id="st-fix" class="fixb" hidden></div>
     <div class="card" id="stk-panel" hidden>
       <div class="card-h"><h3>Stock ginti / reset</h3><span>asli stock bharo, farak apne aap entry ban jaayega</span></div>
       <div class="tscroll"><table class="cnt"><thead><tr><th class="l">Product</th><th>Abhi stock</th><th>Asli stock</th></tr></thead><tbody id="cnt-body"></tbody></table></div>
@@ -3959,7 +3979,7 @@ var qrcode = function() {
   function key(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g," "); }
 
   var COLS=["parties","purchases","payments","sales","adjustments","trash","backups","invoices","orders","expenses"];
-  var D={parties:[],purchases:[],payments:[],sales:[],adjustments:[],trash:[],backups:[],invoices:[],orders:[],expenses:[]}, got={}, db=null, dl=null;
+  var D={parties:[],purchases:[],payments:[],sales:[],adjustments:[],trash:[],backups:[],invoices:[],orders:[],expenses:[]}, got={}, seen={}, BKP=[], db=null, dl=null;
   var ADV=false; try{ ADV=localStorage.getItem("aspire_adv")==="1"; }catch(e){} if(ADV) document.documentElement.setAttribute("data-adv","1");
   var type=ADV?"purchase":"payment", sel=null, dead=false;
 
@@ -4042,7 +4062,7 @@ var qrcode = function() {
       head.innerHTML='<tr><th class="l">Date</th><th class="l">Entry</th><th>'+(m?"Aana tha":"Maal ka bill")+'</th><th>'+(m?"Mila":"Diya")+'</th><th>Baaki</th><th></th></tr>';
       var bal=0;
       var html=rows.map(function(r){ bal+=r.plus-r.minus; return '<tr><td class="l">'+fd(r.date)+'</td><td class="l"><span class="tag '+r.tag+'">'+r.tl+'</span> '+esc(r.desc)+'</td><td>'+(r.plus?inr(r.plus):"")+'</td><td>'+(r.minus?inr(r.minus):"")+'</td><td class="o">'+inr(bal)+'</td><td><button class="del" type="button" data-c="'+r.c+'" data-id="'+esc(r.id)+'" aria-label="Entry hatao">×</button></td></tr>'; });
-      body.innerHTML=html.reverse().join("")||'<tr><td colspan="6" class="l" style="color:var(--muted)">Is party ki abhi koi entry nahi hai.</td></tr>';
+      var nh=html.length; body.innerHTML=html.reverse().slice(0,300).join("")+(nh>300?'<tr><td colspan="6" class="l" style="color:var(--muted)">'+T2("Yahan nayi 300 entry dikh rahi hain, kul "+nh+". Baaki sahi jodi hui hai; poori list Statement PDF mein milegi.","Showing the newest 300 of "+nh+" entries. The balance includes all; the full list is in the Statement PDF.")+'</td></tr>':"")||'<tr><td colspan="6" class="l" style="color:var(--muted)">Is party ki abhi koi entry nahi hai.</td></tr>';
     } else {
       $("led-title").textContent="Saari entries"; $("led-sub").textContent=rows.length?rows.length+" entries, nayi upar":"";
       head.innerHTML='<tr><th class="l">Date</th><th class="l">Party</th><th class="l">Entry</th><th>Amount</th><th></th></tr>';
@@ -4072,7 +4092,11 @@ var qrcode = function() {
     if($("h-buy")){ $("h-buy").textContent=inr(tv); $("h-buy-s").textContent=pcs?pcs+" piece pade hain":"stock khali hai"; $("h-hero").textContent=inr(tv); }
   }
 
-  function renderAll(){ renderSummary(); renderParties(); renderLedger(); renderStock(); renderBin(); renderBills(); renderHome(); qSync(); prodStock(); renderActual(); renderPO(); renderDaily(); renderStore(); soRun(); }
+  function renderAll(){ renderSummary(); renderParties(); renderLedger(); renderStock(); renderBin(); renderBills(); renderHome(); qSync(); prodStock(); renderActual(); renderPO(); renderDaily(); renderStore(); soRun(); renderFix(); var ae=document.activeElement; if(!(ae&&ae.closest&&ae.closest("#lp-map"))) lbUp(); }
+  // kai entry ek saath aane par (26 label, report) screen baar baar nahi, ek hi baar banti hai
+  var drawT=null, drawAt=0;
+  function drawNow(){ clearTimeout(drawT); drawT=null; drawAt=0; renderAll(); var sig=D.parties.map(function(p){ return p.id+p.name+p.kind; }).join("|"); if(sig!==formSig){ formSig=sig; refreshForm(); } else calcLine(); diag(); }
+  function drawSoon(){ var t=Date.now(); if(!drawAt) drawAt=t; clearTimeout(drawT); if(t-drawAt>600){ drawNow(); return; } drawT=setTimeout(drawNow,40); }
 
   // ---------- entry form ----------
   function opts(list,pick){ return list.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===pick?" selected":"")+'>'+esc(p.name)+'</option>'; }).join(""); }
@@ -4265,26 +4289,49 @@ var qrcode = function() {
   }
   function snapshotAll(){ var s={}; DATA.forEach(function(c){ s[c]=D[c].map(function(o){ return Object.assign({},o); }); }); return s; }
   function countAll(s){ var k=0; DATA.forEach(function(c){ k+=(s[c]||[]).length; }); return k; }
-  function autoBackup(reason,daily){
-    var s=snapshotAll(), json=JSON.stringify(s);
-    if(json.length>230000) return Promise.reject({code:"too_big"});
-    var at=new Date().toISOString();
-    return db.collection("backups").doc("b"+Date.now()).set(daily?{at:at,reason:reason,count:countAll(s),json:json,daily:true}:{at:at,reason:reason,count:countAll(s),json:json}).then(function(){
-      var old=D.backups.filter(function(b){ return !!b.daily===!!daily; }).sort(function(a,b){ return a.at<b.at?1:-1; }).slice(daily?6:4);
-      return Promise.all(old.map(function(b){ return db.collection("backups").doc(b.id).delete(); }));
+  // Backup kitna bhi bada ho: chhota data seedha, bada data daba kar (gzip) aur zaroorat ho to kai hisson mein
+  var BKMAX=200000, BKPART=700000;
+  function b64(u){ var t="", i; for(i=0;i<u.length;i+=32768) t+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(t); }
+  function zip(str){ var u=new TextEncoder().encode(str);
+    if(!window.CompressionStream) return Promise.resolve({f:"b64",d:b64(u)});
+    return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer().then(function(a){ return {f:"gz",d:b64(new Uint8Array(a))}; }); }
+  function unzip(f,d){ var t=atob(d), u=new Uint8Array(t.length); for(var i=0;i<t.length;i++) u[i]=t.charCodeAt(i);
+    if(f!=="gz") return Promise.resolve(new TextDecoder().decode(u));
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }
+  function bkParts(id){ return BKP.filter(function(o){ return o.bk===id; }).sort(function(a,b){ return a.part-b.part; }); }
+  function bkRead(b){ if(b.json) return Promise.resolve().then(function(){ return JSON.parse(b.json); });
+    var L=[b.z||""].concat(bkParts(b.id).map(function(o){ return o.z||""; })); if(!b.z||L.length!==n(b.parts)) return Promise.reject({code:"parts"});
+    return Promise.resolve().then(function(){ return unzip(b.f,L.join("")); }).then(JSON.parse); }
+  function bkErr(e,x){ return e&&e.code==="loading"?T2("App ka data abhi poora load nahi hua. Internet check karo aur thodi der baad dobara dabao.","Your data has not fully loaded yet. Check the internet and try again in a moment."):x; }
+  function allOf(m){ return COLS.every(function(c){ return m[c]; }); }
+  // full=true: sab kuch badalne se pehle (reset, restore). Tab online data poora aana zaroori hai.
+  function autoBackup(reason,daily,full){
+    if(!allOf(full?got:seen)) return Promise.reject({code:"loading"});
+    var s=snapshotAll(), cnt=countAll(s); s.invoices=D.invoices; s.orders=D.orders; var json=JSON.stringify(s), id="b"+Date.now(), base={at:new Date().toISOString(),reason:reason,count:cnt}; if(daily) base.daily=true;
+    var put;
+    if(json.length<=BKMAX){ base.json=json; put=db.collection("backups").doc(id).set(base); }
+    else put=zip(json).then(function(z){ var P=[], i; for(i=0;i<z.d.length;i+=BKPART) P.push(z.d.slice(i,i+BKPART));
+      base.f=z.f; base.parts=P.length; base.z=P[0];
+      return Promise.all(P.slice(1).map(function(x,k){ return db.collection("backups").doc(id+"_p"+(k+1)).set({bk:id,part:k+1,at:base.at,z:x}); })).then(function(){ return db.collection("backups").doc(id).set(base); }); });
+    return put.then(function(){
+      var old=D.backups.filter(function(b){ return b.id!==id&&!!b.daily===!!daily; }).sort(function(a,b){ return a.at<b.at?1:-1; }).slice(daily?6:4), rm=[];
+      old.forEach(function(b){ rm.push(b.id); bkParts(b.id).forEach(function(o){ rm.push(o.id); }); });
+      return Promise.all(rm.map(function(x){ return db.collection("backups").doc(x).delete(); }));
     });
   }
   function seq(jobs){ return jobs.reduce(function(p,j){ return p.then(j); },Promise.resolve()); }
+  function pool(jobs){ var g=[], i; for(i=0;i<jobs.length;i+=40) g.push(jobs.slice(i,i+40)); return seq(g.map(function(x){ return function(){ return Promise.all(x.map(function(j){ return j(); })); }; })); }
+  function canon(x){ return JSON.stringify(x,function(k,v){ if(v&&typeof v==="object"&&!Array.isArray(v)){ var o={}; Object.keys(v).sort().forEach(function(z){ o[z]=v[z]; }); return o; } return v; }); }
   // make the five data collections exactly match a snapshot
   function applySnapshot(s){
     var jobs=[];
     DATA.forEach(function(c){
-      if(!(c in s)) return; var want={}; (s[c]||[]).forEach(function(o){ if(o&&o.id) want[o.id]=o; });
+      if(!(c in s)) return; var want={}, now={}; (s[c]||[]).forEach(function(o){ if(o&&o.id) want[o.id]=o; }); D[c].forEach(function(o){ now[o.id]=o; });
       D[c].forEach(function(o){ if(!want[o.id]) jobs.push(function(){ return db.collection(c).doc(o.id).delete(); }); });
-      Object.keys(want).forEach(function(id){ jobs.push(function(){ return db.collection(c).doc(id).set(strip(want[id])); }); });
+      Object.keys(want).forEach(function(id){ if(now[id]&&canon(strip(now[id]))===canon(strip(want[id]))) return; jobs.push(function(){ return db.collection(c).doc(id).set(strip(want[id])); }); });
     });
     audLog("edit","restore",{txt:"Backup se purana data wapas laya (restore)"}); audMute++;
-    return seq(jobs).then(function(x){ audMute--; return x; },function(e){ audMute--; throw e; });
+    return pool(jobs).then(function(x){ audMute--; return x; },function(e){ audMute--; throw e; });
   }
   function validSnap(s){ return s&&typeof s==="object"&&DATA.some(function(c){ return Array.isArray(s[c]); })&&DATA.every(function(c){ return s[c]==null||Array.isArray(s[c]); }); }
 
@@ -4297,16 +4344,16 @@ var qrcode = function() {
   $("k-rno").addEventListener("click",function(){ pendingRestore=null; pendingExtra=null; $("k-rconfirm").hidden=true; });
   $("k-ryes").addEventListener("click",function(){
     if(!pendingRestore) return; if(!db||dead){ $("k-rtext").textContent="Online khata abhi juda nahi hai, isliye restore nahi ho sakta. Page reload karke dobara try karo."; return; } var s=pendingRestore, b=$("k-ryes"); b.disabled=true; b.textContent="Restore ho raha hai…";
-    autoBackup("Restore se pehle").then(function(){ return applySnapshot(s); }).then(function(){
+    autoBackup("Restore se pehle",false,true).then(function(){ return applySnapshot(s); }).then(function(){
       var x=pendingExtra; if(x){ if(x.calc&&window.aspCalc) window.aspCalc.set(x.calc); if(x.plan&&window.aspPlan) window.aspPlan.set(x.plan); if(Array.isArray(x.invoices)) x.invoices.forEach(function(v){ if(v&&v.id&&!find("invoices",v.id)) db.collection("invoices").doc(v.id).set(strip(v)).catch(function(){}); }); if(Array.isArray(x.orders)) x.orders.forEach(function(v){ if(v&&v.id&&!find("orders",v.id)) db.collection("orders").doc(v.id).set(strip(v)).catch(function(){}); }); if(x.seller&&x.seller.gstin&&!seller.gstin) db.doc("settings/seller").set(x.seller).catch(function(){}); }
-      $("k-rconfirm").hidden=true; toast(x?"Restore ho gaya: khata, calculator ke numbers aur launch plan.":"Restore ho gaya.");
-    },function(){ $("k-rtext").textContent="Restore poora nahi hua. Internet check karke dobara try karo."; }).then(function(){ b.disabled=false; b.textContent="Haan, restore karo"; pendingRestore=null; pendingExtra=null; });
+      $("k-rconfirm").hidden=true; toast(x&&x.calc?"Restore ho gaya: khata, calculator ke numbers aur launch plan.":"Restore ho gaya.");
+    },function(e){ $("k-rtext").textContent=bkErr(e,"Restore poora nahi hua. Internet check karke dobara try karo."); }).then(function(){ b.disabled=false; b.textContent="Haan, restore karo"; pendingRestore=null; pendingExtra=null; });
   });
   $("bin-card").addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b||!db) return;
     if(b.dataset.restore){ b.disabled=true; restoreTrash(b.dataset.restore).catch(function(){ b.disabled=false; }); }
     else if(b.dataset.purge){ if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent="Hamesha ke liye?"; return; } b.disabled=true; db.collection("trash").doc(b.dataset.purge).delete().catch(function(){ b.disabled=false; }); }
-    else if(b.dataset.bk){ var bk=find("backups",b.dataset.bk); if(!bk) return; try{ var s=JSON.parse(bk.json); if(validSnap(s)) askRestore(s,"Is backup"); }catch(err){} }
+    else if(b.dataset.bk){ var bk=find("backups",b.dataset.bk); if(!bk) return; bkRead(bk).then(function(s){ if(!validSnap(s)) throw 0; askRestore(s,"Is backup"); pendingExtra={invoices:s.invoices,orders:s.orders}; }).catch(function(){ toast(T2("Ye backup khul nahi paaya. Page reload karke dobara try karo.","This backup could not be opened. Reload the page and try again.")); }); }
   });
   $("k-bkp").addEventListener("click",function(){
     var calc=null, plan=null;
@@ -4342,10 +4389,10 @@ var qrcode = function() {
     if(!db||dead) return; var b=$("k-nyes"), snap=snapshotAll(), jobs=[];
     b.disabled=true; b.textContent="Backup ban raha hai…";
     FRESH.forEach(function(c){ D[c].forEach(function(o){ jobs.push(function(){ return softDelete(c,o.id,true); }); }); });
-    autoBackup("Naya khata shuru se pehle").then(function(){ b.textContent="Hata raha hoon…"; return seq(jobs); }).then(function(){
+    autoBackup("Naya khata shuru se pehle",false,true).then(function(){ b.textContent="Hata raha hoon…"; audLog("del","restore",{txt:"Naya khata: saari entry Deleted items mein gayi"}); audMute++; return pool(jobs).then(function(){ audMute--; },function(e){ audMute--; throw e; }); }).then(function(){
       $("k-nconfirm").hidden=true; sel=null;
       toast("Khata naya ho gaya.","Wapas lao",function(){ askRestore(snap,"Pichhle khate"); });
-    },function(err){ $("k-ntext").textContent= err&&err.code==="too_big" ? "Data bahut bada hai. Pehle \"Backup file download\" karo, phir dobara try karo." : "Poora nahi hua. Internet check karke dobara try karo. Jo hata hai wo Deleted items mein hai."; }).then(function(){ b.disabled=false; b.textContent="Haan, sab hatao"; });
+    },function(err){ $("k-ntext").textContent= bkErr(err,"Poora nahi hua. Internet check karke dobara try karo. Jo hata hai wo Deleted items mein hai."); }).then(function(){ b.disabled=false; b.textContent="Haan, sab hatao"; });
   });
 
   // stock count / reset: writes adjustment entries, never touches party balances
@@ -4363,10 +4410,10 @@ var qrcode = function() {
     if(!adds.length){ $("cnt-msg").textContent="Koi farak nahi hai, kuch badla nahi."; return; }
     b.disabled=true; $("cnt-msg").textContent="Backup ban raha hai, phir stock set hoga…";
     var refs=adds.map(function(){ return db.collection("adjustments").doc(); });
-    autoBackup("Stock reset se pehle").then(function(){ return Promise.all(adds.map(function(a,i){ return refs[i].set(a); })); }).then(function(){
+    autoBackup("Stock reset se pehle",false,true).then(function(){ return Promise.all(adds.map(function(a,i){ return refs[i].set(a); })); }).then(function(){
       $("stk-panel").hidden=true;
       toast(adds.length+" product ka stock set ho gaya.","Wapas lao",function(){ refs.forEach(function(r){ r.delete().catch(function(){}); }); });
-    },function(err){ $("cnt-msg").textContent= err&&err.code==="too_big" ? "Data bahut bada hai, pehle Khata tab se Backup file download karo." : "Save nahi hua. Internet check karke dobara try karo."; }).then(function(){ b.disabled=false; });
+    },function(err){ $("cnt-msg").textContent= bkErr(err,"Save nahi hua. Internet check karke dobara try karo."); }).then(function(){ b.disabled=false; });
   });
 
   // ---------- business report: one clean page to print or save as PDF ----------
@@ -4598,6 +4645,7 @@ var qrcode = function() {
     box.innerHTML=rows.length? rows.slice(0,all?5:30).map(function(r){ var amt=r.plus||r.minus;
       return '<div class="hrow"><div class="a"><b><span class="tag '+r.tag+'">'+r.tl+'</span> '+esc(r.pid?pname(r.pid):"")+'</b><span>'+fd(r.date)+' · '+esc(r.desc)+'</span></div><div class="b">'+(amt?inr(amt):"")+'</div></div>'; }).join("") : '<div class="help">Abhi koi entry nahi hai.</div>';
   }
+  var NOWP=0;
   function renderHome(){
     if(!$("v-home")) return;
     var ms=months6(), sel=$("h-month"), cur=sel.value||ms[5];
@@ -4605,12 +4653,13 @@ var qrcode = function() {
     var info=prodInfo(), agg={}; ms.forEach(function(k){ agg[k]={sale:0,buy:0,prof:0,ns:0,nb:0,pcs:0,unk:0}; });
     D.sales.forEach(function(x){ var a=agg[mkey(x.date)]; if(!a) return; var r=saleProfit(x,info); a.sale+=n(x.amount); a.prof+=r.p; a.ns++; a.pcs+=n(x.qty); if(!r.known) a.unk++; });
     D.purchases.forEach(function(x){ var a=agg[mkey(x.date)]; if(!a) return; a.buy+=pTotal(x); a.nb++; });
+    ms.forEach(function(k){ agg[k].prof-=exSum([k+"-01",k+"-31"]); });
     var A=agg[cur], HR=null;
     if(!ADV){ HR=aRange("h"); A={sale:0,prof:0,ns:0,pcs:0,unk:0}; var cu=$("h-period").value==="cust"; $("h-cust").hidden=!cu; $("h-cust").style.display=cu?"flex":"none";
       D.sales.forEach(function(x){ var dd=String(x.date||""); if(dd<HR[0]||dd>HR[1]) return; var r=saleProfit(x,info); A.sale+=n(x.amount); A.prof+=r.p; A.ns++; A.pcs+=n(x.qty); if(!r.known) A.unk++; }); A.exp=exSum(HR); A.prof-=A.exp; }
     hRange=HR;
     $("h-empty").hidden=!!(D.sales.length||D.purchases.length||D.payments.length);
-    var NOW=agg[ms[5]]; NOW.prof-=exSum([ms[5]+"-01",ms[5]+"-31"]); if($("r-sale")){ $("r-sale").textContent=inr(NOW.sale); var rp=$("r-prof"); rp.textContent=inr(NOW.prof); rp.style.color=NOW.prof<0?"var(--bad)":""; }
+    var NOW=agg[ms[5]]; NOWP=NOW.prof; if($("r-sale")){ $("r-sale").textContent=inr(NOW.sale); var rp=$("r-prof"); rp.textContent=inr(NOW.prof); rp.style.color=NOW.prof<0?"var(--bad)":""; }
     $("h-sale").textContent=inr(A.sale); $("h-sale-s").textContent=A.ns? A.ns+" sale · "+A.pcs+" pcs" : (ADV?"is mahine koi sale nahi":"is dauran koi sale nahi");
 
     var pe=$("h-prof"); pe.textContent=inr(A.prof); pe.className="v "+(A.prof<0?"red":(A.prof>0?"grn":""));
@@ -4627,7 +4676,7 @@ var qrcode = function() {
     // low stock
     var lim=lowAt(); if(document.activeElement!==$("h-low")) $("h-low").value=lim;
     var low=stock().map(function(x){ return {name:x.name,left:x.inq-x.out+x.adj}; }).filter(function(x){ return x.left<=lim; }).sort(function(a,b){ return a.left-b.left; });
-    $("h-stock").innerHTML=low.length? low.slice(0,8).map(function(x){ return '<div class="hrow"><div class="a"><b>'+esc(x.name)+'</b></div><div class="b '+(x.left<=0?"red":"amb")+'">'+x.left+' pcs<small>'+(x.left<=0?"khatam":"kam hai")+'</small></div></div>'; }).join("") : '<div class="help">'+(stock().length?"Sab product ka stock "+lim+" se zyada hai.":"Abhi stock mein koi product nahi hai. \"+ Maal aaya\" se entry karo.")+'</div>';
+    $("h-stock").innerHTML=low.length? low.slice(0,8).map(function(x){ return '<div class="hrow"><div class="a"><b>'+esc(x.name)+'</b></div><div class="b '+(x.left<=0?"red":"amb")+'">'+x.left+' pcs<small>'+(x.left<0?T2("kharid likhni baaki","purchase not entered"):x.left<=0?"khatam":"kam hai")+'</small></div></div>'; }).join("") : '<div class="help">'+(stock().length?"Sab product ka stock "+lim+" se zyada hai.":"Abhi stock mein koi product nahi hai. \"+ Maal aaya\" se entry karo.")+'</div>';
     // chart
     var mx=1, mn=0; ms.forEach(function(k){ mx=Math.max(mx,agg[k].sale,agg[k].prof); mn=Math.min(mn,agg[k].prof); });
     var W=600,H=210,top=18,bot=30,ph=H-top-bot,sc=ph/(mx-mn),zero=top+mx*sc,g='',bw=28,step=W/6;
@@ -5309,11 +5358,10 @@ var qrcode = function() {
     function mark(){ try{ localStorage.setItem("aspire_daily",t); }catch(e){} }
     if(D.backups.some(function(b){ return b.daily&&iso(new Date(b.at))===t; })){ mark(); return; }
     if(!countAll(snapshotAll())) return;
-    bkBusy=true; autoBackup("Roz ka backup (apne aap)",true).then(mark,function(e){ if(e&&e.code==="too_big"){ mark(); window.__bkBig=1; renderDaily(); } }).then(function(){ bkBusy=false; });
+    bkBusy=true; autoBackup("Roz ka backup (apne aap)",true).then(mark,function(){}).then(function(){ bkBusy=false; });
   }
   function renderDaily(){
     var e=$("bk-daily"); if(!e) return; var L=D.backups.filter(function(b){ return b.daily; }).sort(function(a,b){ return a.at<b.at?1:-1; });
-    if(window.__bkBig){ e.textContent=T2("Data bada ho gaya hai, isliye roz ka online backup nahi ban paaya. \"Backup file download\" se file apne paas rakho.","Your data has grown large, so the daily online backup could not be made. Keep a file with \"Backup file download\"."); return; }
     if(!L.length){ e.textContent=T2("Roz ka backup apne aap banta hai (din mein pehli baar app kholne par). Pichhle 7 din ke backup rehte hain.","A backup is made by itself every day (the first time you open the app). The last 7 days are kept."); return; }
     var d=new Date(L[0].at); e.textContent=T2("✓ Roz ka backup apne aap ban raha hai. Aakhri: ","✓ Daily backup is running by itself. Last: ")+fd(iso(d))+", "+pad(d.getHours())+":"+pad(d.getMinutes())+T2(" · "+L.length+" din ke backup rakhe hain"," · "+L.length+" daily backups kept");
   }
@@ -5798,7 +5846,7 @@ var qrcode = function() {
     }).then(function(){
       $("imp-panel").hidden=true; impRows=null; try{ prodStock(); renderStock(); }catch(e){}
       toast(T2(act.length+" product import ho gaye.",act.length+" product(s) imported."),T2("Wapas lao","Undo"),function(){ refs.forEach(function(r){ r.delete().catch(function(){}); }); try{ window.aspCalc.load(prevCalc); prodStock(); renderStock(); }catch(e){} toast(T2("Import wapas le liya.","Import undone.")); });
-    },function(err){ b.disabled=false; msg.className="formmsg err"; msg.textContent=err&&err.code==="too_big"?T2("Data bahut bada hai, pehle Settings se Backup file download karo.","Data is too big, first download a backup file from Settings."):T2("Import nahi hua. Internet check karke dobara try karo.","Import failed. Check the internet and try again."); });
+    },function(err){ b.disabled=false; msg.className="formmsg err"; msg.textContent=bkErr(err,T2("Import nahi hua. Internet check karke dobara try karo.","Import failed. Check the internet and try again.")); });
   }
   function impMount(){
     var row=document.querySelector("#v-stock .view-head .btnrow"), pan=$("stk-panel"); if(!row||!pan||$("imp-open")) return;
@@ -6122,7 +6170,7 @@ var qrcode = function() {
   // ---------- v21: asli kharcha, product history, search ----------
   var COSTDEF={comm:0,fixed:0,ship:40,pack:5}, detName="";
   var CHS=[["amazon","Amazon"],["flipkart","Flipkart"],["meesho","Meesho"],["direct","Seedha"]];
-  var CHDEF={amazon:{comm:0,fixed:6,ship:40,pack:5},flipkart:{comm:0,fixed:5,ship:45,pack:5},meesho:{comm:0,fixed:0,ship:0,pack:5},direct:{comm:0,fixed:0,ship:0,pack:0}};
+  var CHDEF={amazon:{comm:0,fixed:6,ship:40,pack:5},flipkart:{comm:0,fixed:5,ship:0,pack:5},meesho:{comm:0,fixed:0,ship:0,pack:5},direct:{comm:0,fixed:0,ship:0,pack:0}};
   function chName(id){ for(var i=0;i<CHS.length;i++) if(CHS[i][0]===id) return CHS[i][1]; return id; }
   function curCh(){ var v=""; try{ v=localStorage.getItem("aspire_ch")||""; }catch(e){} return CHDEF[v]?v:"amazon"; }
   function chOfName(nm){ nm=key(nm); return nm.indexOf("amazon")>=0?"amazon":nm.indexOf("flipkart")>=0?"flipkart":nm.indexOf("meesho")>=0?"meesho":""; }
@@ -6133,7 +6181,7 @@ var qrcode = function() {
   function costCfg(){
     var c=null; try{ c=window.aspCalc.get().cost; }catch(e){} c=c||{};
     var out={v:2,ch:{},est:{},prod:{}};
-    if(c.v===2){ CHS.forEach(function(x){ out.ch[x[0]]=c4((c.ch||{})[x[0]],CHDEF[x[0]]); }); out.est=c.est||{}; out.prod=c.prod||{}; return out; }
+    if(c.v===2){ CHS.forEach(function(x){ out.ch[x[0]]=c4((c.ch||{})[x[0]],CHDEF[x[0]]); }); out.est=c.est||{}; out.prod=c.prod||{}; if(out.est.flipkart&&out.ch.flipkart.ship===45) out.ch.flipkart.ship=0; return out; } // V46: Flipkart mein delivery customer deta hai
     CHS.forEach(function(x){ var id=x[0]; if(id!=="direct"&&c.def) out.ch[id]=c4(c.def,COSTDEF); else { out.ch[id]=c4(CHDEF[id]); if(id!=="direct") out.est[id]=1; } });
     calcProds().forEach(function(p){ var k=key(p[0]); if(!k) return; if(!((c.own&&c.own[k])||n(p[4])||n(p[5])||n(p[6])||n(p[7]))) return;
       var v={comm:n(p[4]),fixed:n(p[5]),ship:n(p[6]),pack:n(p[7])}, d=out.ch.amazon;
@@ -6380,7 +6428,10 @@ var qrcode = function() {
     return mrMark({ch:ch,fkind:fk,hasType:c.type!=null,rows:out,d0:d0,d1:d1,manual:0,cols:c,fname:fname,more:rows.length-hd.i-1>MRMAX});
   }
   function mrAmt(o){ if(o.amt!=null) return o.amt; var p=prodRow(o.prod); return p?n(p[3])*o.qty:0; }
-  function mrFee(o,ch){ if(o.fee!=null) return o.fee; if(!o.prod||!ch) return 0; var c=costOf(o.prod,ch), a=mrAmt(o); return Math.round(a*c.comm/100+(c.fixed+c.ship)*o.qty); }
+  // payment report se 10+ order ki asli fees mil chuki ho to naya andaza usi se (beech wali rakam), warna settings se
+  var FA={s:null,m:{}};
+  function feeAvg(ch){ if(FA.s!==D.sales) FA={s:D.sales,m:{}}; if(!(ch in FA.m)){ var f=addDays(today(),-90), L=[]; D.sales.forEach(function(s){ if(s.feesReal&&n(s.qty)>0&&n(s.amount)>0&&String(s.date||"")>=f&&saleCh(s)===ch) L.push(n(s.fees)/Math.max(1,n(s.qty)/psOf(s.product))); }); L.sort(function(a,b){ return a-b; }); FA.m[ch]=L.length>=10?L[Math.floor(L.length/2)]:null; } return FA.m[ch]; }
+  function mrFee(o,ch){ if(o.fee!=null) return o.fee; if(!o.prod||!ch) return 0; var ra=feeAvg(ch); if(ra!=null) return Math.round(ra*o.qty); var c=costOf(o.prod,ch), a=mrAmt(o); return Math.round(a*c.comm/100+(c.fixed+c.ship)*o.qty); }
   function mrRender(){
     var P=mrPlanNow, box=$("mr-res"); if(!box) return; if(!P){ box.innerHTML=""; return; }
     if(P.err){ box.innerHTML='<div class="formmsg err">'+esc(P.err)+'</div>'; return; }
@@ -6459,7 +6510,7 @@ var qrcode = function() {
     var ns=0, nr=0, pcs=0;
     safeBk(T2("Report upload se pehle","Before report upload")).then(function(){ return pid0||findOrAdd(nm,"marketplace","",now); }).then(function(pid){
       audMute++;
-      var jobs=pick.map(function(o){ var ps=psOf(o.prod), q=o.qty*ps, a=r2(mrAmt(o)), r=o.kind!=="sale", d={date:o.date,partyId:pid,product:o.prod,qty:r?-q:q,amount:r?-a:a,fees:r?0:mrFee(o,ch),billNo:o.order,src:"report",mrSku:o.sku||o.title,item:o.item||"",createdAt:now};
+      var jobs=pick.map(function(o){ var ps=psOf(o.prod), q=o.qty*ps, a=r2(mrAmt(o)), r=o.kind!=="sale", d={date:o.date,partyId:pid,product:o.prod,qty:r?-q:q,amount:r?-a:a,fees:r?0:mrFee(o,ch),billNo:o.order,src:"report",feesEst:r||o.fee!=null?null:true,mrSku:o.sku||o.title,item:o.item||"",createdAt:now};
         if(r){ d.ret=true; d.rtype=String(o.type||(o.kind==="cx"?"cancel":"")).slice(0,40); nr++; } else ns++; pcs+=r?-q:q;
         return db.collection("sales").doc(o.id).set(d); }).concat(mrLinkJobs(link));
       if(Object.keys(maps).length) jobs.push(db.doc("settings/skumap").set({map:maps},{merge:true}).catch(function(){}));
@@ -6504,7 +6555,7 @@ var qrcode = function() {
     return ls; }
   function lbUp(){ try{ if(window.aspLblUp) window.aspLblUp(); }catch(e){} }
   window.aspLbl={
-    ready:function(){ return !!db&&!dead; }, staff:function(){ return isStaff(); }, inr:function(x){ return inr(x); }, ch:chName, prods:function(){ return mrProds(); },
+    ready:function(){ return !!db&&!dead&&!!seen.sales&&!!seen.purchases; }, staff:function(){ return isStaff(); }, inr:function(x){ return inr(x); }, ch:chName, prods:function(){ return mrProds(); },
     match:function(ch,sku,name){ return mrMatch(ch,sku,name,mrProds()); }, ps:psOf,
     left:function(prod){ var k=key(prod), s=stock().filter(function(x){ return key(x.name)===k; })[0]; return s?s.inq+s.adj-s.out:null; },
     // har label line: sold = order no. app mein hai; hand = haath se likhi entry jaisi
@@ -6532,7 +6583,7 @@ var qrcode = function() {
         // wahi order, wahi SKU, doosra packet: alag id, warna pehli entry mit jaati
         function nid(o){ var b="mr_"+o.ch+"_s_", h=o.ch+"|"+o.order+"|"+key(o.sku), d=b+mrHash(h), i=1; if(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)); while(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)+"|"+(++i)); used[d]=1; return d; }
         return Promise.all(todo.map(function(o){ var q=o.qty*psOf(o.prod), a=r2(o.amt); pcs+=q;
-          return db.collection("sales").doc(nid(o)).set({date:t,partyId:pid[o.ch],product:o.prod,qty:q,amount:a,fees:mrFee({fee:null,prod:o.prod,amt:a,qty:o.qty},o.ch),billNo:o.order,src:"label",mrSku:o.sku,awb:o.awb||"",createdAt:now}); }).concat(mrLinkJobs(link)))
+          return db.collection("sales").doc(nid(o)).set({date:t,partyId:pid[o.ch],product:o.prod,qty:q,amount:a,fees:mrFee({fee:null,prod:o.prod,amt:a,qty:o.qty},o.ch),billNo:o.order,src:"label",feesEst:true,mrSku:o.sku,awb:o.awb||"",createdAt:now}); }).concat(mrLinkJobs(link)))
         .then(function(){ audMute--; var u={}, v={}, w, nn; todo.forEach(function(o){ u[o.ch+o.order]=1; v[o.pk||o.ch+o.order]=1; }); nn=Object.keys(v).length; w=Object.keys(u).length<nn?"packet":"order"; audLog("add","sales",{txt:"Label se "+nn+" "+w+" ki bikri jodi"+(link.length?", "+link.length+" haath wali entry se mile":"")}); try{ prodStock(); renderStock(); renderHome(); }catch(e){} return {n:nn,w:w,pcs:pcs,link:link.length}; },function(e){ audMute--; throw e; });
       });
     }
@@ -6647,7 +6698,7 @@ var qrcode = function() {
     var now=new Date().toISOString(), ch=P.ch, jobs=[], pay=$("py-pay")&&$("py-pay").checked;
     P.rows.forEach(function(x){ if(!x.rows.length) return; var pos=x.rows.filter(function(s){ return n(s.amount)>0; }), base=0; pos.forEach(function(s){ base+=n(s.amount); });
       var given=0; pos.forEach(function(s,i){ var share=base?n(s.amount)/base:1/pos.length, fs=i===pos.length-1?r2(x.fee-given):r2(x.fee*share); given+=fs;
-        jobs.push(function(){ return db.collection("sales").doc(s.id).update({fees:fs,feesReal:true,tcs:r2(x.tcs*share),tds:r2(x.tds*share)}); }); });
+        jobs.push(function(){ return db.collection("sales").doc(s.id).update({fees:fs,feesReal:true,feesEst:null,tcs:r2(x.tcs*share),tds:r2(x.tds*share)}); }); });
       x.rows.filter(function(s){ return n(s.amount)<=0&&n(s.fees); }).forEach(function(s){ jobs.push(function(){ return db.collection("sales").doc(s.id).update({fees:0,feesReal:true}); }); }); });
     var oth=P.other.filter(function(o){ return !o.dup; });
     oth.forEach(function(o){ jobs.push(function(){ return db.collection("expenses").doc(o.id).set({date:o.date,cat:"mkt",amount:r2(-o.amt),gst:0,mode:"Marketplace",ch:ch,note:String(o.desc).slice(0,100),src:"report",createdAt:now}); }); });
@@ -6700,11 +6751,43 @@ var qrcode = function() {
     .then(function(list){ $("mr-res").innerHTML='<div class="q-done"><h4>✓ '+T2("Ho gaya","Done")+'</h4><ul>'+list.map(function(x){ return "<li>"+x+"</li>"; }).join("")+'<li>'+T2("Yahi file dobara daaloge to kuch dobara nahi judega.","Uploading the same file again will not add anything twice.")+'</li></ul><div class="btnrow"><label class="btn" for="mr-file" style="cursor:pointer">'+T2("Ek aur file","Another file")+'</label><button class="btn ghost" type="button" id="mr-cancel">'+T2("Band karo","Close")+'</button></div></div>'; mrPlanNow=null; try{ renderAll(); }catch(e){} },
       function(){ b.disabled=false; msg.className="formmsg err"; msg.textContent=T2("Entry nahi judi. Internet check karke dobara try karo.","Could not add. Check internet and try again."); });
   }
-  function safeBk(r){ return autoBackup(r).catch(function(e){ if(e&&e.code==="too_big") return; throw e; }); }
+  // staff ko backup likhne ki permission nahi hai (malik ke app mein roz banta hai), isliye uski entry backup ke bina judti hai
+  function safeBk(r){ return isStaff()?Promise.resolve():autoBackup(r); }
+  // ---------- v46: "dhyan do" dabba, tabhi jab kuch theek karna ho ----------
+  function fxNew(s){ var c=costOf(s.product,"flipkart"), q=Math.max(1,n(s.qty)/psOf(s.product)); return Math.round(n(s.amount)*c.comm/100+c.fixed*q); }
+  // sirf wahi bikri jisme app ne khud delivery ka andaza joda tha. Haath se likhi ya payment report ki fees ko haath nahi lagta.
+  function fxList(){ var g={}; return D.sales.filter(function(s){ if((s.src!=="label"&&s.src!=="report")||s.feesReal||!(n(s.qty)>0)||!(n(s.amount)>0)||!(n(s.fees)>0)) return false;
+      if(!(s.partyId in g)) g[s.partyId]=chOfName(pname(s.partyId)); if(g[s.partyId]!=="flipkart") return false;
+      var c=costOf(s.product,"flipkart"), q=Math.max(1,n(s.qty)/psOf(s.product)), a=n(s.amount)*c.comm/100, f=n(s.fees);
+      return f>fxNew(s)&&(f===Math.round(50*q)||c.ship>0&&f===Math.round(a+(c.fixed+c.ship)*q)); }); }
+  function fxNo(v){ try{ if(v) localStorage.setItem("aspire_fx46","no"); return localStorage.getItem("aspire_fx46")==="no"; }catch(e){ return false; } }
+  var fxBusy=false, fxDone="";
+  function renderFix(){
+    var hb=$("h-fix"), sb=$("st-fix"); if(!hb||!sb||fxBusy) return;
+    var neg=stock().map(function(x){ return {name:x.name,left:Math.round((x.inq-x.out+x.adj)*100)/100}; }).filter(function(x){ return x.left<0; }).sort(function(a,b){ return a.left-b.left; }), m="";
+    if(neg.length) m='<div class="banner fx-neg"><b>'+T2("Stock minus mein hai: itne piece ki kharid abhi nahi likhi","Stock is below zero: these pieces have no purchase entry")+'</b>'+neg.slice(0,5).map(function(x){ return esc(x.name)+": "+(-x.left)+" piece"; }).join("<br>")+(neg.length>5?"<br>+ "+(neg.length-5):"")+'<div class="help" style="margin-top:6px">'+T2("Jitna maal party se aaya tha wo Maal kharida mein likho. Kharid likh chuke ho aur ginti alag hai to Stock ginti karo.","Enter the goods you received under Maal kharida. If purchases are entered but the count differs, do a stock count.")+'</div><div class="btnrow">'+(isStaff()?"":'<button type="button" class="btn sm" data-qgo="buy">'+T2("Maal kharida likho","Enter purchase")+'</button>')+'<button type="button" class="btn ghost sm" data-fxcnt="1">'+T2("Stock ginti","Stock count")+'</button></div></div>';
+    sb.innerHTML=m; sb.hidden=!m;
+    var f="", L=isStaff()||!got.sales||fxNo()?[]:fxList();
+    if(fxDone) f='<div class="banner" data-tone="info">'+fxDone+'</div>';
+    else if(L.length){ var a=0, b=0, d=0, mo=today().slice(0,7); L.forEach(function(s){ var x=fxNew(s); a+=n(s.fees); b+=x; if(String(s.date).slice(0,7)===mo) d+=n(s.fees)-x; });
+      f='<div class="banner fx-fee"><b>'+T2("Flipkart ki fees zyada likhi hui hai","Flipkart fees are written too high")+'</b>'+T2(L.length+" bikri mein app ne andaze se delivery ka kharcha bhi kaata tha. Aapke Flipkart panel ke hisaab se delivery ka paisa customer alag se deta hai.","In "+L.length+" sale(s) the app also subtracted an estimated delivery charge. Your Flipkart panel shows that the customer pays delivery separately.")+'<div class="pl" style="margin-top:8px">'+lr(T2("Abhi likhi fees","Fees now"),inr(a))+lr(T2("Theek karne par","After the fix"),inr(b))+(d?lr(T2("Is mahine ka munafa","Profit this month"),inr(NOWP)+" → "+inr(NOWP+d)):"")+'</div><div class="help" style="margin-top:6px">'+T2("Ye bhi andaza hai. Payment report daalne par asli fees aa jayegi. Bikri, stock aur rakam nahi badlegi.","This is still an estimate. Real fees come when you upload the payment report. Sales, stock and amounts do not change.")+'</div><div class="btnrow"><button type="button" class="btn sm" id="fx-yes">'+T2("Haan, theek karo","Yes, fix it")+'</button><button type="button" class="btn ghost sm" id="fx-no">'+T2("Nahi, aise hi rehne do","No, leave it")+'</button></div><div class="formmsg" id="fx-msg" aria-live="polite"></div></div>'; }
+    hb.innerHTML=f+m; hb.hidden=!(f||m);
+  }
+  function fxGo(){
+    var L=fxList().map(function(s){ return {id:s.id,o:n(s.fees),f:fxNew(s)}; }), m=$("fx-msg"); if(!L.length||fxBusy||!db||dead) return; fxBusy=true; $("fx-yes").disabled=$("fx-no").disabled=true; m.textContent=T2("Backup ban raha hai, phir fees theek hogi…","Making a backup, then fixing the fees…");
+    function put(k){ return pool(L.map(function(x){ return function(){ return db.collection("sales").doc(x.id).update({fees:x[k],feesEst:true}).catch(function(e){ if(e&&e.code==="not-found") return; throw e; }); }; })); }
+    safeBk(T2("Flipkart fees theek karne se pehle","Before fixing Flipkart fees")).then(function(){ return put("f"); }).then(function(){
+      try{ var cf=costCfg(), ch=cf.ch.flipkart.ship>0, pr=Object.keys(cf.prod).some(function(k){ var x=(cf.prod[k]||{}).flipkart; return x&&n(x.ship)>0; }); if(ch||pr) costWrite(function(c){ c.ch.flipkart.ship=0; Object.keys(c.prod).forEach(function(k){ if(c.prod[k]&&c.prod[k].flipkart) c.prod[k].flipkart.ship=0; }); }); }catch(e){}
+      audLog("edit","fees",{txt:"Flipkart ki "+L.length+" bikri ki andaze wali fees theek ki"}); fxBusy=false; renderFix();
+      toast(T2(L.length+" bikri ki fees theek ho gayi.","Fees fixed on "+L.length+" sale(s)."),T2("Wapas lao","Undo"),function(){ fxNo(true); put("o").catch(function(){ toast(T2("Wapas nahi hua, internet check karo.","Could not undo, check the internet.")); }); });
+    }).catch(function(e){ fxBusy=false; $("fx-yes").disabled=$("fx-no").disabled=false; m.className="formmsg err"; m.textContent=bkErr(e,T2("Poora nahi hua. Internet check karke dobara dabao.","Not finished. Check the internet and press again.")); });
+  }
+  document.addEventListener("click",function(e){ var t=e.target; if(t.id==="fx-yes") fxGo(); else if(t.id==="fx-no"){ fxNo(true); renderFix(); } else if(t.dataset&&t.dataset.fxcnt){ location.hash="#stock"; setTimeout(function(){ openCount(false); },80); } });
+  if(window.aspTest) window.aspTest.v46={fix:fxList,bk:autoBackup,read:bkRead,D:D,avg:feeAvg,cost:costOf,set:function(a,b){ BKMAX=a; BKPART=b; }};
   // ----- poori financial report (Report tab) -----
   var FIN={cap:0}, rpOpen="";
   function exNet(e){ return n(e.amount)/(1+n(e.gst)/100); }
-  function exSum(R,flt){ var t=0; (D.expenses||[]).forEach(function(e){ var d=String(e.date||""); if(d<R[0]||d>R[1]) return; if(flt&&!flt(e)) return; t+=exNet(e); }); return t; }
+  function exSum(R){ return exAgg(R).total; } // Home aur Report mein kharcha ek jaisa
   // ads ka kharcha do jagah se aa sakta hai (payment report + ads report). Do baar na jude isliye har marketplace ka bada wala lete hain.
   function exAgg(R){
     var cat={}, ads={}, mk={}, itc=0, list=[];
@@ -6866,7 +6949,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 45 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 46 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -6878,11 +6961,13 @@ var qrcode = function() {
     try{ db.doc("settings/seller").onSnapshot(function(sn){ sellerGot=true; if(sn.exists){ var d=sn.data()||{}; Object.keys(SF).forEach(function(k){ if(d[k]!=null&&!(d[k]===""&&/^(gstin|addr|state|phone)$/.test(k))) seller[k]=d[k]; }); } fillSeller(); qSync(); },function(){}); }catch(err){}
     COLS.forEach(function(c){
       db.collection(c).onSnapshot(function(snap){
-        D[c]=snap.docs.map(function(d){ var o=Object.assign({},d.data()); o.id=d.id; return o; });
-        if(!snap.metadata.fromCache) got[c]=1;
+        var same=false; try{ same=!!seen[c]&&!!snap.docChanges&&snap.docChanges().length===0; }catch(e){}
+        if(!same){ D[c]=snap.docs.map(function(d){ var o=Object.assign({},d.data()); o.id=d.id; return o; });
+          if(c==="backups"){ BKP=D[c].filter(function(o){ return o.bk; }); D[c]=D[c].filter(function(o){ return !o.bk; }); } }
+        seen[c]=1; var nw=!snap.metadata.fromCache&&!got[c]; if(nw) got[c]=1;
         if(Object.keys(got).length===COLS.length){ clearTimeout(timer); status(""); safeBackup(); dailyBackup(); }
-                renderAll(); var sig=D.parties.map(function(p){ return p.id+p.name+p.kind; }).join("|"); if(sig!==formSig){ formSig=sig; refreshForm(); } else calcLine(); diag();
-      },function(){ dead=true; clearTimeout(timer); status("Khata se connection toot gaya. Page dobara kholo."); diag(); });
+        if(!same) drawSoon(); else if(nw) diag();
+      },function(e){ dead=true; clearTimeout(timer); status(e&&e.code==="resource-exhausted"?T2("Online khate ki aaj ki free limit poori ho gayi. Data surakshit hai, kal apne aap chalu ho jayega.","Today's free online limit is used up. Your data is safe; it starts again tomorrow."):"Khata se connection toot gaya. Page dobara kholo."); diag(); });
     });
   }).catch(function(){ clearTimeout(timer); status("Online khata load nahi hua."); });
   use("downloads").then(function(x){ if(x) dl=x; diag(); }).catch(function(){});
@@ -7221,10 +7306,10 @@ var qrcode = function() {
   function warn(){ var h="", w=$("lp-warn"); if(!w) return; if(!last){ w.innerHTML=""; return; }
     var mu=multi(last.L), pr=Object.keys(PRTD); if(pr.length) h+='<div class="lp-w"><b>⚠ '+en(pr.length+" label pehle chhap chuke hain",pr.length+" label(s) were printed before")+'</b><ul>'+pr.slice(0,6).map(function(k){ var a=k.split("|"); return '<li>'+NAME[a[0]]+' '+esc(a[1]||a[2])+(a[1]&&mu[a[0]+"|"+a[1]]&&a[2]?' ('+en("packet","packet")+' ..'+esc(a[2].slice(-5))+')':'')+' <span>'+esc(when(PRTD[k]))+'</span></li>'; }).join("")+(pr.length>6?'<li>+ '+(pr.length-6)+'</li>':'')+'</ul><button type="button" class="btn ghost sm" id="lp-ex">'+en("Inhe hatao, sirf naye rakho","Remove these, keep only new ones")+'</button></div>';
     if(br()){ var m=needs(lines()), bad=Object.keys(m).filter(function(k){ return m[k].left!=null&&m[k].need>0&&m[k].need>m[k].left; });
-      if(bad.length) h+='<div class="lp-w r"><b>'+en("Stock kam hai","Not enough stock")+'</b><ul>'+bad.map(function(k){ return '<li>'+esc(k)+' <span>'+en("chahiye "+m[k].need+", stock mein "+Math.max(0,m[k].left),"need "+m[k].need+", in stock "+Math.max(0,m[k].left))+'</span></li>'; }).join("")+'</ul></div>'; }
+      if(bad.length) h+='<div class="lp-w r"><b>'+en("Stock kam hai","Not enough stock")+'</b><ul>'+bad.map(function(k){ return '<li>'+esc(k)+' <span>'+en("chahiye "+m[k].need+", stock mein "+m[k].left,"need "+m[k].need+", in stock "+m[k].left)+'</span></li>'; }).join("")+'</ul></div>'; }
     w.innerHTML=h; }
   function stk(z,m,ls){ if(!B) return ""; var ps=[]; ls.forEach(function(l){ if(l.sku.toLowerCase()===z.sku.toLowerCase()&&l.prod&&ps.indexOf(l.prod)<0) ps.push(l.prod); }); if(!ps.length) return '-';
-    return ps.map(function(p){ var q=m[p]; if(q.left==null) return '<span class="lp-nm">'+en("likha nahi","not entered")+'</span>'; var a=q.left-q.need; return a<0&&q.need?'<b class="neg">'+Math.max(0,q.left)+'</b><div class="lp-nm neg">'+(-a)+' '+en("kam","short")+'</div>':'<b>'+Math.max(0,q.left)+'</b>'+(a<=5&&q.need?'<div class="lp-nm">'+en("bachenge ","left after ")+a+'</div>':''); }).join("<br>"); }
+    return ps.map(function(p){ var q=m[p]; if(q.left==null) return '<span class="lp-nm">'+en("likha nahi","not entered")+'</span>'; var a=q.left-q.need; return a<0&&q.need?'<b class="neg">'+q.left+'</b><div class="lp-nm neg">'+(-a)+' '+en("kam","short")+'</div>':'<b'+(q.left<0?' class="neg"':'')+'>'+q.left+'</b>'+(a<=5&&q.need?'<div class="lp-nm">'+en("bachenge ","left after ")+a+'</div>':''); }).join("<br>"); }
   // app ka kaunsa product: dikhao, aur galat ho to badalne do
   function chg(z,ls){ var d={}; return ls.map(function(l){ var k=l.ch+"|"+l.sku.toLowerCase(); if(!z.sku||l.sku.toLowerCase()!==z.sku.toLowerCase()||!l.prod||d[k]) return ""; d[k]=1; return '<div class="lp-nm">App: '+esc(l.prod)+' <button type="button" class="lp-chg" data-k="'+esc(k)+'">'+en("badlo","change")+'</button></div>'; }).join(""); }
   $("lp-pkb").addEventListener("click",function(e){ var k=e.target.dataset&&e.target.dataset.k; if(!k) return; CHG[k]=1; side(); $("lp-map").scrollIntoView({block:"nearest"}); });
