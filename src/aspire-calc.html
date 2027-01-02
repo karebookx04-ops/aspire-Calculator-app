@@ -3922,7 +3922,7 @@ var qrcode = function() {
     if($("h-buy")){ $("h-buy").textContent=inr(tv); $("h-buy-s").textContent=pcs?pcs+" piece pade hain":"stock khali hai"; $("h-hero").textContent=inr(tv); }
   }
 
-  function renderAll(){ renderSummary(); renderParties(); renderLedger(); renderStock(); renderBin(); renderBills(); renderHome(); qSync(); prodStock(); renderActual(); renderPO(); renderDaily(); renderStore(); soRun(); renderFix(); var ae=document.activeElement; if(!(ae&&ae.closest&&ae.closest("#lp-map"))) lbUp(); }
+  function renderAll(){ renderSummary(); renderParties(); renderLedger(); renderStock(); renderBin(); renderBills(); renderHome(); qSync(); prodStock(); renderActual(); renderPO(); renderDaily(); renderStore(); soRun(); renderFix(); lbUp(); }
   // kai entry ek saath aane par (26 label, report) screen baar baar nahi, ek hi baar banti hai
   var drawT=null, drawAt=0;
   function drawNow(){ clearTimeout(drawT); drawT=null; drawAt=0; renderAll(); var sig=D.parties.map(function(p){ return p.id+p.name+p.kind; }).join("|"); if(sig!==formSig){ formSig=sig; refreshForm(); } else calcLine(); diag(); }
@@ -6088,7 +6088,7 @@ var qrcode = function() {
     if(e.target.id==="dc-save"){ detSave(false); return; }
     if(e.target.id==="dc-all"){ detSave(true); return; }
     if(e.target.id==="dc-ps-save"){ packSave(); return; }
-    var cb=e.target.closest&&e.target.closest("[data-ch]"); if(cb){ try{ localStorage.setItem("aspire_ch",cb.dataset.ch); }catch(err){} unfocus(); renderStock(); return; }
+    var cb=e.target.closest&&e.target.closest(".ch-seg [data-ch]"); if(cb){ try{ localStorage.setItem("aspire_ch",cb.dataset.ch); }catch(err){} unfocus(); renderStock(); return; }
   });
   document.addEventListener("change",function(e){
     if(e.target.id!=="led-terms"||!sel||!db) return; var p0=party(sel); if(!p0) return;
@@ -6812,7 +6812,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 47 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 48 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -7179,7 +7179,7 @@ var qrcode = function() {
   function side(){ var s=$("lp-sale"), u=$("lp-map"); if(!s||!u) return; if(!last||!br()){ s.innerHTML=u.innerHTML=""; return; }
     var ls=lines(), un={}, ps=null; ls.forEach(function(l){ if(!l.prod||CHG[l.ch+"|"+l.sku.toLowerCase()]) un[l.ch+"|"+l.sku.toLowerCase()]=l; }); var uk=Object.keys(un);
     if(uk.length) ps=B.prods();
-    u.innerHTML=!uk.length?"":'<div class="mr-unk"><b>'+en("Ye app ke kaunse product hain? Ek baar chuno, aage yaad rahega.","Which app products are these? Choose once; it is remembered.")+'</b>'+uk.map(function(k){ var l=un[k]; return '<div class="mr-u"><span>'+esc(l.sku)+'<small>'+NAME[l.ch]+(l.name?' · '+esc(l.name.slice(0,60)):'')+'</small></span><select data-ch="'+l.ch+'" data-sku="'+esc(l.sku)+'" aria-label="'+esc(l.sku)+'"><option value="">'+en("Product chuno","Choose product")+'</option>'+ps.map(function(p){ return '<option'+(p===l.prod?' selected':'')+'>'+esc(p)+'</option>'; }).join("")+'</select></div>'; }).join("")+'</div>';
+    u.innerHTML=!uk.length?"":'<div class="mr-unk"><b>'+en("Ye app ke kaunse product hain? Ek baar chuno, aage yaad rahega.","Which app products are these? Choose once; it is remembered.")+'</b>'+uk.map(function(k){ var l=un[k]; return '<div class="mr-u"><span>'+esc(l.sku)+'<small>'+NAME[l.ch]+(l.name?' · '+esc(l.name.slice(0,60)):'')+'</small></span><select data-ch="'+l.ch+'" data-sku="'+esc(l.sku)+'" aria-label="'+esc(l.sku)+'"><option value="">'+en("Product chuno","Choose product")+'</option>'+ps.map(function(p){ return '<option'+(p===l.prod?' selected':'')+'>'+esc(p)+'</option>'; }).join("")+'</select>'+(l.prod?'<button type="button" class="btn ghost sm" data-keep="'+esc(k)+'">'+en("Yahi rakho","Keep this")+'</button>':'')+'</div>'; }).join("")+'</div>';
     // ek order ke saare product pata hon tabhi wo order judta hai
     var no={}; ls.forEach(function(l){ if(!l.prod||!(l.amt>0)) no[l.pk]=1; });
     var ok=ls.filter(function(l){ return l.order&&!l.sold&&!no[l.pk]; }), hn=ok.filter(function(l){ return l.hand; }), lk=addH?[]:hn, go=ok.filter(function(l){ return addH||!l.hand; }), cnt=function(a){ var m={}; a.forEach(function(l){ m[l.pk]=1; }); return Object.keys(m).length; }, wd=function(a){ var m={}; a.forEach(function(l){ m[l.ch+l.order]=1; }); return Object.keys(m).length<cnt(a)?"packet":"order"; };
@@ -7198,7 +7198,10 @@ var qrcode = function() {
     if(rest>0) h+='<div class="help">'+en(rest+" label abhi nahi jud sakte: upar product chuno. Product chuna hua hai to label se SKU ya rakam nahi mili.",rest+" label(s) cannot be added yet: choose the product above. If it is chosen, the SKU or amount was not found on the label.")+'</div>';
     s.innerHTML=h; s._go=go; s._lk=lk; s._ls=ls; }
   function refresh(){ if(last) showPack(last.pk,last.L,last.cod,last.pre); warn(); }
-  window.aspLblUp=function(){ if(!busyS) refresh(); };
+  var upW=false; function picking(){ var a=document.activeElement; return !!(a&&a.tagName==="SELECT"&&a.closest("#lp-map")); }
+  window.aspLblUp=function(){ if(busyS) return; if(picking()){ upW=true; return; } refresh(); };
+  $("lp-map").addEventListener("focusout",function(){ setTimeout(function(){ if(upW&&!picking()){ upW=false; if(!busyS) refresh(); } },250); });
+  $("lp-map").addEventListener("click",function(e){ var k=e.target.dataset&&e.target.dataset.keep; if(!k) return; CHG[k]=0; refresh(); });
   $("lp-warn").addEventListener("click",function(e){ if(e.target.id!=="lp-ex"||busy) return; EX=EX||{}; Object.keys(PRTD).forEach(function(k){ EX[k]=1; }); run(); });
   $("lp-map").addEventListener("change",function(e){ var t=e.target; if(!t.dataset.sku||!t.value||!br()) return; CHG[t.dataset.ch+"|"+t.dataset.sku.toLowerCase()]=0; var p=B.map(t.dataset.ch,t.dataset.sku,t.value); if(p&&p.catch) p.catch(function(){}); refresh(); });
   $("lp-sale").addEventListener("change",function(e){ if(e.target.id==="lp-hand"){ addH=e.target.checked; ask=false; refresh(); } });
