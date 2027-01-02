@@ -542,6 +542,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
 .lp-ck{display:flex;gap:8px;align-items:center;font-size:.86rem}.lp-ck input{width:16px;height:16px;flex:none;margin:0}
 .lp-nm{font-size:.78rem;color:var(--muted);font-weight:400}
 #lp-pk td{vertical-align:top}
+.lp-mn{background:var(--warn-soft);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:10px;font-size:.86rem}.lp-mr{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}.lp-th{flex:none;width:72px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in;overflow:hidden}.lp-th img{display:block;width:100%;height:auto}.lp-mr.big{flex-direction:column}.lp-mr.big .lp-th{width:100%;max-width:420px;cursor:zoom-out}.lp-mf{flex:1;min-width:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp-mf label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted)}.lp-mf .w,.lp-mf .t,.lp-mf .n{grid-column:1/-1}.lp-mf small{color:var(--muted);word-break:break-word}.lp-mf select,.lp-mf input{width:100%;min-width:0}.lp-mf .n{font-size:.78rem;color:var(--muted)}.lp-mf .n:empty{display:none}
 #lp-pk table.cnt{min-width:0}#lp-pk td.l,#lp-pk th.l{text-align:left;white-space:normal}#lp-pk td{padding:8px 6px}.lp-w{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:.86rem;margin-bottom:8px}.lp-w>b{color:var(--warn)}.lp-w.r>b{color:var(--bad)}.lp-w ul{margin:6px 0;padding-left:18px}.lp-w li span{color:var(--muted)}#lp-warn:empty,#lp-map:empty,#lp-sale:empty{display:none}#lp-map{margin-bottom:10px}#lp-sale{display:flex;flex-direction:column;gap:8px;margin-top:12px}#lp-sale>.btn{align-self:flex-start}.lp-cr{flex:1 0 100%;font-size:.84rem;color:var(--ink)}.lp-cf{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}.lp-cf ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.lp-cf li{display:flex;justify-content:space-between;gap:12px}.lp-cf li span:last-child{text-align:right;white-space:nowrap}.lp-cf small{display:block;color:var(--muted)}.lp-chg{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}.lp-fh{flex:1 0 100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.85rem}.lp-more{color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}.lp-clr{background:none;border:0;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline;padding:0}.lp-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.8rem;padding:0 0 0 4px;line-height:1}.lp-x:hover{color:#b3261e}.lp-drop{position:relative}.lp-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.lp-pickb{align-self:center;pointer-events:none;border:1px solid var(--line);padding:7px 16px;border-radius:10px;background:#fff;font-weight:700;color:var(--ink);margin-top:6px}
 </style>
 
@@ -901,8 +902,9 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
           <div class="lp-files" id="lp-pks"></div>
           <div id="lp-map"></div>
           <div class="tscroll"><table class="cnt"><thead><tr><th class="l">SKU / Product</th><th>Kahan</th><th>Order</th><th>Qty</th><th id="lp-sth" hidden>Stock</th></tr></thead><tbody id="lp-pkb"></tbody></table></div>
+          <div id="lp-man"></div>
           <div id="lp-sale"></div>
-          <div class="help" style="margin-top:8px">SKU label ke text se padha gaya hai. "SKU nahi mila" wale label khud dekh lo.</div>
+          <div class="help" style="margin-top:8px">SKU label ke text se padha gaya hai. "SKU nahi mila" wale label ka product khud chuno.</div>
         </div>
       </div>
     </div>
@@ -1033,7 +1035,7 @@ small.pk{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
   if(L!=="en") return;
   document.documentElement.lang="en";
   var EX={
-"Label banao":"Make labels","Sticker sheet (4)":"Sticker sheet (4)","Kis par chhapna hai":"Print on","A4: jitne aa sakein":"A4: as many as fit","A4: 1 label":"A4: 1 label","Packing / courier list (A4)":"Packing / courier list (A4)","Thermal printer ka 4x6 inch (100 × 150 mm) roll. Har page par ek label. Packing aur courier list alag A4 PDF mein milegi.":"4x6 inch (100 × 150 mm) roll for a thermal printer. One label per page. Packing and courier lists come in a separate A4 PDF.","A4 ST-4 sheet, ek sticker 99.1 × 139.6 mm. Har label apne sticker ke beech mein aayega.":"A4 ST-4 sheet, each sticker 99.1 × 139.6 mm. Every label sits in the middle of its own sticker.","Amazon, Flipkart, Meesho ki label PDF daalo. Sirf label kaat ke A4 par jitne aa sakein laga deta hai, saath mein packing list.":"Add Amazon, Flipkart, Meesho label PDFs. Only the labels are cut out and as many as fit go on each A4 page, with a packing list.","Label wali PDF yahan chhodo ya chuno":"Drop label PDFs here or choose","ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.":"one or many, Amazon / Flipkart / Meesho mixed too. Labels are made as soon as you choose.","Packing list bhi banao":"Also make a packing list","Courier list bhi banao (pickup pe sign)":"Also make a courier list (sign at pickup)","Ek jaise product ke label saath (SKU se)":"Keep the same product's labels together (by SKU)","Ek hi packet ka label do baar aaye to ek hi":"Same packet twice: keep one label","Packing list":"Packing list","kya pack karna hai":"what to pack","SKU / Product":"SKU / Product","SKU label ke text se padha gaya hai. \"SKU nahi mila\" wale label khud dekh lo.":"SKU is read from the label text. Check the labels marked \"SKU not found\" yourself.","SKU nahi mila":"SKU not found","✂ Label banao":"✂ Make labels","Label":"Labels",
+"Label banao":"Make labels","Sticker sheet (4)":"Sticker sheet (4)","Kis par chhapna hai":"Print on","A4: jitne aa sakein":"A4: as many as fit","A4: 1 label":"A4: 1 label","Packing / courier list (A4)":"Packing / courier list (A4)","Thermal printer ka 4x6 inch (100 × 150 mm) roll. Har page par ek label. Packing aur courier list alag A4 PDF mein milegi.":"4x6 inch (100 × 150 mm) roll for a thermal printer. One label per page. Packing and courier lists come in a separate A4 PDF.","A4 ST-4 sheet, ek sticker 99.1 × 139.6 mm. Har label apne sticker ke beech mein aayega.":"A4 ST-4 sheet, each sticker 99.1 × 139.6 mm. Every label sits in the middle of its own sticker.","Amazon, Flipkart, Meesho ki label PDF daalo. Sirf label kaat ke A4 par jitne aa sakein laga deta hai, saath mein packing list.":"Add Amazon, Flipkart, Meesho label PDFs. Only the labels are cut out and as many as fit go on each A4 page, with a packing list.","Label wali PDF yahan chhodo ya chuno":"Drop label PDFs here or choose","ek ya kai saari, Amazon / Flipkart / Meesho mila ke bhi. Chunte hi label ban jaayenge.":"one or many, Amazon / Flipkart / Meesho mixed too. Labels are made as soon as you choose.","Packing list bhi banao":"Also make a packing list","Courier list bhi banao (pickup pe sign)":"Also make a courier list (sign at pickup)","Ek jaise product ke label saath (SKU se)":"Keep the same product's labels together (by SKU)","Ek hi packet ka label do baar aaye to ek hi":"Same packet twice: keep one label","Packing list":"Packing list","kya pack karna hai":"what to pack","SKU / Product":"SKU / Product","SKU label ke text se padha gaya hai. \"SKU nahi mila\" wale label ka product khud chuno.":"SKU is read from the label text. Choose the product yourself for labels marked \"SKU not found\".","SKU nahi mila":"SKU not found","✂ Label banao":"✂ Make labels","Label":"Labels",
 "(PDF se apne aap bhi pehchan leta hai)":"(also detected from the PDF)","Label ka hissa khud set karo (sirf agar label kata hua aaye)":"Set the label area yourself (only if the label comes out cut)","Label apne aap dhundo (sahi tarika)":"Find the label automatically (recommended)","Ye tick hatane par neeche wala naap lagega: page ka kitna % hissa label hai (":"Untick to use the size below: which % of the page is the label (","). Har marketplace ka alag yaad rehta hai.":"). Remembered separately for each marketplace.","Label print (A4 printer)":"Label print (A4 printer)","sirf label, bina invoice":"only the label, no invoice","Kahan ka order":"Order from","Label wali PDF (ek ya kai saari)":"Label PDF (one or many)","Ek A4 page par":"On one A4 page","Jitne aa sakein":"As many as fit","1 label":"1 label","Katne ki line":"Cut lines","Submit: final label PDF":"Submit: final label PDF","+ Aur PDF jodo":"+ Add more PDFs","Sab hatao":"Remove all","📄 PDF chuno":"📄 Choose PDFs","Ek saath kai saari chuno, ya kai baar mein jodte jao. Amazon / Flipkart / Meesho mila ke bhi.":"Choose many at once, or keep adding in steps. Amazon / Flipkart / Meesho mixed is fine.","Label ke neeche product ka naam (rang, size)":"Product name under each label (colour, size)","Label ka hissa theek karo (agar label kata hua aaye)":"Adjust the label area (if the label comes out cut)","Page ka kitna % hissa label hai. Har marketplace ka alag yaad rehta hai.":"Which % of the page is the label. Remembered separately for each marketplace.","Upar se %":"From top %","Neeche tak %":"Down to %","Baayen se %":"From left %","Daayen tak %":"Right up to %","Pehle jaisa karo":"Reset","Label PDF banao":"Make label PDF","Print karte waqt paper A4 aur scale 100% (Actual size) rakho, \"Fit to page\" nahi. File kahin upload nahi hoti.":"When printing, use A4 paper and 100% scale (Actual size), not \"Fit to page\". The file is never uploaded.","Bana rahe hain...":"Making...","Pehle label wali PDF chuno.":"First choose the label PDF.","GST Excel (CA ke liye)":"GST Excel (for CA)","GSTR-1 aur GSTR-3B ka summary, upar chuni hui date ka.":"GSTR-1 and GSTR-3B summary for the period chosen above.","Purchase order (party ko order bhejo)":"Purchase order (send an order to a party)","Factory ya party ko maal ka order PDF mein bhejo. Isse stock ya khata nahi badalta, maal aane par \"Maal kharida\" se entry karo.":"Send a goods order to the factory or party as a PDF. It does not change stock or the ledger; when the goods arrive, enter them with \"Bought goods\".","Kis party ko":"To which party","Rate ₹ (GST ke bina)":"Rate ₹ (excl. GST)","Note (delivery date, colour, kuch bhi)":"Note (delivery date, colour, anything)","Order save karo":"Save order","roz ke 7 + khaas 5":"7 daily + 5 special","ho to":"if any","Roz ka backup (apne aap)":"Daily backup (automatic)",
 "Report PDF":"Report PDF","Pichhle 6 mahine":"Last 6 months","bikri aur munafa":"sales and profit","Kahan se kitni bikri":"Sales by channel","QR label":"QR labels","Scan":"Scan","Bill PDF":"Bill PDF","UPI ID (bill par pay karne ka QR banega)":"UPI ID (adds a pay QR on the bill)","Khali chhodoge to bill par QR nahi aayega.":"Leave empty and the bill will have no QR.","jaise naam@okhdfcbank":"e.g. name@okhdfcbank","UPI ID sahi nahi lag rahi. Aisi hoti hai: naam@bank":"UPI ID does not look right. It looks like: name@bank",
 "+ Ek aur product":"+ Add another product","+ Maal becha (naya bill)":"+ Sold goods (new bill)","+ Maal kharida":"+ Bought goods","+ Naya marketplace (Amazon, Flipkart…)":"+ New marketplace (Amazon, Flipkart…)","+ Nayi party add karo":"+ Add new party","+ Party add karo":"+ Add party",
@@ -6378,9 +6380,11 @@ var qrcode = function() {
   // Har entry utni hi baar milti hai jitne piece usme hain: 1 piece ki entry se do packet "pehle se jude" nahi maane jaate.
   function lbMark(ls,bk){
     ls.forEach(function(l){ l.sold=false; l.hand=null; if(!bk[l.ch]) bk[l.ch]=mrBook(l.ch); });
+    // V49: label ki apni chhaap (lfp). Jis label par order no. ya SKU nahi mila, wahi label dobara daalne par isi se pakda jata hai.
+    ls.forEach(function(l){ if(!l.fp) return; var e=null; [l.ch,"amazon","flipkart","meesho"].forEach(function(c){ if(e) return; if(!bk[c]) bk[c]=mrBook(c); e=bk[c].sale.filter(function(e){ return e.left>0&&e.s.lfp===l.fp&&(!l.sku||!e.s.mrSku||key(e.s.mrSku)===key(l.sku)); })[0]; }); if(e){ l.sold=true; mrTake(e,l); } });
     [function(l,e){ return !!l.awb&&e.s.awb===l.awb&&e.sku===key(l.sku); },
      function(l,e){ return e.sku&&e.sku===key(l.sku)&&!(l.awb&&e.s.awb&&e.s.awb!==l.awb); },
-     function(l,e){ return e.s.src!=="label"&&!!l.prod&&key(e.s.product)===key(l.prod); }].forEach(function(f){
+     function(l,e){ return (e.s.src!=="label"||!l.sku||!e.sku)&&!(l.fp&&e.s.lfp&&e.s.lfp!==l.fp&&!l.typed)&&!!l.prod&&key(e.s.product)===key(l.prod); }].forEach(function(f){
       ls.forEach(function(l){ if(l.sold||!l.order) return; var o=mrOrd(l.order), e=bk[l.ch].sale.filter(function(e){ return !e.hand&&e.left>0&&e.ord===o&&f(l,e); })[0]; if(e){ l.sold=true; mrTake(e,l); } }); });
     return ls; }
   function lbUp(){ try{ if(window.aspLblUp) window.aspLblUp(); }catch(e){} }
@@ -6390,8 +6394,8 @@ var qrcode = function() {
     left:function(prod){ var k=key(prod), s=stock().filter(function(x){ return key(x.name)===k; })[0]; return s?s.inq+s.adj-s.out:null; },
     // har label line: sold = order no. app mein hai; hand = haath se likhi entry jaisi
     check:function(ls){ var bk={}, t=today(); ls.forEach(function(l){ l.date=t; }); lbMark(ls,bk);
-      [true,false].forEach(function(x){ ls.forEach(function(l){ if(l.sold||l.hand||!l.order||!l.prod) return; var e=mrByHand(bk[l.ch].sale,l,x); if(e){ l.hand=e.s; mrTake(e,l); } }); });
-      ls.other=0; Object.keys(bk).forEach(function(c){ bk[c].sale.forEach(function(e){ if(e.hand&&e.s.date===t&&e.left===Math.abs(n(e.s.qty))) ls.other++; }); }); return ls; },
+      [true,false].forEach(function(x){ ls.forEach(function(l){ if(l.sold||l.hand||!(l.order||l.fp)||!l.prod||!(l.qty>0)) return; var e=mrByHand(bk[l.ch].sale.filter(function(e){ return !(l.fp&&e.s.lfp); }),l,x); if(e){ l.hand=e.s; mrTake(e,l); } }); });
+      ls.other=0; Object.keys(bk).forEach(function(c){ bk[c].sale.forEach(function(e){ if(e.hand&&!e.s.lfp&&e.s.date===t&&e.left===Math.abs(n(e.s.qty))) ls.other++; }); }); return ls; },
     amt:function(prod,q){ var p=prodRow(prod); return p?r2(n(p[3])*q):0; },
     map:function(ch,sku,prod){ var m={}; m[ch+"|"+key(sku)]=prod; Object.assign(MRMAP,m); return db.doc("settings/skumap").set({map:m},{merge:true}); },
     printed:function(k){ return LPRT[k]||""; },
@@ -6406,15 +6410,15 @@ var qrcode = function() {
       if(!db||dead) return Promise.reject(new Error("off"));
       var now=new Date().toISOString(), t=today(), pid={}, chs=[]; rows.forEach(function(o){ if(chs.indexOf(o.ch)<0) chs.push(o.ch); });
       var al=all||rows, cp=lbMark(al.map(function(o){ return Object.assign({},o); }),{});
-      var todo=rows.filter(function(o){ var i=al.indexOf(o); return o.order&&o.prod&&!(i>=0&&cp[i].sold); }); if(!todo.length&&!link.length) return Promise.resolve({n:0,pcs:0,w:"order"});
+      var todo=rows.filter(function(o){ var i=al.indexOf(o); return (o.order||o.fp)&&o.prod&&o.qty>0&&o.amt>0&&!(i>=0&&cp[i].sold); }); if(!todo.length&&!link.length) return Promise.resolve({n:0,pcs:0,w:"order"});
       return safeBk(T2("Label se bikri jodne se pehle","Before adding sales from labels")).then(function(){
         return chs.reduce(function(pr,ch){ return pr.then(function(){ var f=null; D.parties.forEach(function(p){ if(!f&&p.kind==="marketplace"&&chOfName(p.name)===ch) f=p.id; }); return f||findOrAdd(chName(ch),"marketplace","",now); }).then(function(id){ pid[ch]=id; }); },Promise.resolve());
       }).then(function(){ var pcs=0, used={}; D.sales.forEach(function(s){ used[s.id]=1; }); audMute++;
         // wahi order, wahi SKU, doosra packet: alag id, warna pehli entry mit jaati
-        function nid(o){ var b="mr_"+o.ch+"_s_", h=o.ch+"|"+o.order+"|"+key(o.sku), d=b+mrHash(h), i=1; if(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)); while(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)+"|"+(++i)); used[d]=1; return d; }
+        function nid(o){ var b="mr_"+o.ch+"_s_", h=o.ch+"|"+(o.order||"lfp"+o.fp)+"|"+key(o.sku), d=b+mrHash(h), i=1; if(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)); while(used[d]) d=b+mrHash(h+"|"+(o.awb||o.pk)+"|"+(++i)); used[d]=1; return d; }
         return Promise.all(todo.map(function(o){ var q=o.qty*psOf(o.prod), a=r2(o.amt); pcs+=q;
-          return db.collection("sales").doc(nid(o)).set({date:t,partyId:pid[o.ch],product:o.prod,qty:q,amount:a,fees:mrFee({fee:null,prod:o.prod,amt:a,qty:o.qty},o.ch),billNo:o.order,src:"label",feesEst:true,mrSku:o.sku,awb:o.awb||"",createdAt:now}); }).concat(mrLinkJobs(link)))
-        .then(function(){ audMute--; var u={}, v={}, w, nn; todo.forEach(function(o){ u[o.ch+o.order]=1; v[o.pk||o.ch+o.order]=1; }); nn=Object.keys(v).length; w=Object.keys(u).length<nn?"packet":"order"; audLog("add","sales",{txt:"Label se "+nn+" "+w+" ki bikri jodi"+(link.length?", "+link.length+" haath wali entry se mile":"")}); try{ prodStock(); renderStock(); renderHome(); }catch(e){} return {n:nn,w:w,pcs:pcs,link:link.length}; },function(e){ audMute--; throw e; });
+          return db.collection("sales").doc(nid(o)).set({date:t,partyId:pid[o.ch],product:o.prod,qty:q,amount:a,fees:mrFee({fee:null,prod:o.prod,amt:a,qty:o.qty},o.ch),billNo:o.order||"",src:"label",feesEst:true,mrSku:o.sku||"",awb:o.awb||"",lfp:o.fp||"",createdAt:now}); }).concat(mrLinkJobs(link)))
+        .then(function(){ audMute--; var u={}, v={}, w, nn; todo.forEach(function(o){ u[o.ch+(o.order||o.pk)]=1; v[o.pk||o.ch+o.order]=1; }); nn=Object.keys(v).length; w=Object.keys(u).length<nn?"packet":"order"; audLog("add","sales",{txt:"Label se "+nn+" "+w+" ki bikri jodi"+(link.length?", "+link.length+" haath wali entry se mile":"")}); try{ prodStock(); renderStock(); renderHome(); }catch(e){} return {n:nn,w:w,pcs:pcs,link:link.length}; },function(e){ audMute--; throw e; });
       });
     }
   };
@@ -6812,7 +6816,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 48 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 49 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -6865,7 +6869,7 @@ var qrcode = function() {
   function seg(box,attr,cb){ box.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x===b?"true":"false"); }); cb(b.getAttribute(attr)); }); }
   function press(box,attr,v){ box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",x.getAttribute(attr)===String(v)?"true":"false"); }); }
   function pick(v){ ch=v; press($("lp-ch"),"data-ch",v); fill(); }
-  seg($("lp-ch"),"data-ch",function(v){ pick(v); });
+  var chSet=false; seg($("lp-ch"),"data-ch",function(v){ chSet=true; pick(v); });
   function perUi(){ $("lp-sthelp").hidden=O.per!==4; $("lp-thhelp").hidden=O.per!==46; $("lp-cutl").hidden=O.per===4||O.per===46; }
   seg($("lp-per"),"data-per",function(v){ if(O.per===+v) return; O.per=+v; keepO(); perUi(); if(!$("lp-dl").hidden){ btns(false); say("Kaagaz badla hai, phir se \"Submit\" dabao."); } });
   function btns(on){ $("lp-dl").hidden=$("lp-pr").hidden=!on; $("lp-ls").hidden=!(on&&lurl); }
@@ -6945,10 +6949,14 @@ var qrcode = function() {
 
   // Look at the rendered page and find the label: the printed block above the dashed tear line (or above the first big blank gap).
   // opt.all: label is the whole printed area (Amazon). opt.cut: label ends at this row (Meesho: above "TAX INVOICE").
+  var LFP="";
+  function fpOf(d,W,H){ var a=5381, b=52711; for(var i=0;i<d.length;i+=32){ var v=0; for(var j=0;j<32&&i+j<d.length;j++) v=(v<<1)|d[i+j]; a=(Math.imul(a,33)^v)|0; b=(Math.imul(b,31)+(v^(v>>>15)))|0; } return W+"x"+H+"-"+(a>>>0).toString(36)+(b>>>0).toString(36); }
+  function thumb(cv,f){ try{ var x=f?f.x0:0, y=f?f.y0:0, w=f?f.x1-f.x0:cv.width, h=f?f.y1-f.y0:cv.height, c=document.createElement("canvas"), k=Math.min(1,420/w); c.width=Math.round(w*k); c.height=Math.round(h*k); var g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,x,y,w,h,0,0,c.width,c.height); return c.toDataURL("image/jpeg",.6); }catch(e){ return ""; } }
   function findLabel(cv,opt){ opt=opt||{};
     var W=cv.width, H=cv.height, d=cv.getContext("2d").getImageData(0,0,W,H).data;
     var dark=new Uint8Array(W*H), rowN=new Int32Array(H), rowRuns=new Int32Array(H), total=0;
     for(var y=0;y<H;y++){ var prev=0; for(var x=0;x<W;x++){ var i=(y*W+x)*4, v=(d[i]+d[i+1]+d[i+2]<510&&d[i+3]>100)?1:0; dark[y*W+x]=v; rowN[y]+=v; if(v&&!prev) rowRuns[y]++; prev=v; } total+=rowN[y]; }
+    LFP=fpOf(dark,W,H);
     if(total<W*H*0.002) return { blank:true };
     var y0=0; while(y0<H&&rowN[y0]===0) y0++;
     var cut=-1, gap=Math.round(H*0.025), blankRun=0;
@@ -7005,7 +7013,7 @@ var qrcode = function() {
       for(p=0;p<pages.length;p++){
         var page=pages[p], mb=page.getMediaBox(), jp=await pj.getPage(p+1), site=null, f=null, txt="", tc=TX[p];
         if(tc){ txt=tc.items.map(function(t){ return t.str; }).join(" "); site=whichSite(txt); }
-        site=site||fsite||ch; var info=readInfo(txt,site), k=idOf(info);
+        var sg=!site&&!fsite; site=site||fsite||(chSet||txt.trim()?ch:"amazon"); var info=readInfo(txt,site), k=idOf(info);
         // Amazon: label page (picture, no text) + bill page after it. Bill is not printed; its order/SKU/qty go to its label.
         if(site==="amazon"&&/bill of supply|tax invoice/i.test(txt)&&!/ship to/i.test(txt)){
           var lb=null; for(var z=L.length-1;z>=0;z--){ if(L[z].fi===i&&L[z].site==="amazon"){ lb=L[z]; break; } }
@@ -7020,7 +7028,8 @@ var qrcode = function() {
         if(bare&&pend){ info=pend; pend=null; k=idOf(info); bare=false; }
         if(O.dup&&k&&seenK[site+"|"+k]){ dup++; continue; }
         var rot=((jp.rotate||0)%360+360)%360, a4=mb.height/mb.width>1.3&&mb.height/mb.width<1.5&&mb.width>500, box;
-        if(!manual()&&rot===0){
+        LFP="";
+        if((!manual()&&rot===0)||!info.order||!info.items.length){
           var vp=jp.getViewport({scale:RS}); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
           var cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,cv.width,cv.height);
           await jp.render({canvasContext:cx,viewport:vp}).promise;
@@ -7028,8 +7037,10 @@ var qrcode = function() {
           if(site==="amazon") fo.all=true;
           else if(site==="meesho"&&tc){ tc.items.some(function(t){ if(!/^\s*tax invoice\s*$/i.test(t.str)) return false; var q=vp.convertToViewportPoint(t.transform[4],t.transform[5]), fh=Math.hypot(t.transform[2],t.transform[3])||8; fo.cut=q[1]-fh*RS*1.3; return true; }); }
           f=findLabel(cv,fo);
+          if(manual()||rot!==0) f=null; // kaatne ka hissa user ka chuna hua hai, yahan sirf chhaap chahiye thi
           if(f&&f.blank){ blank++; continue; }
         }
+        var fp=LFP, th=info.items.length?"":thumb(cv,f);
         if(k) seenK[site+"|"+k]=1; seen[site]=(seen[site]||0)+1;
         if(f&&!(a4&&f.whole)){
           var pad=4;
@@ -7037,7 +7048,7 @@ var qrcode = function() {
                 top:Math.min(mb.y+mb.height,mb.y+mb.height-f.y0/RS+pad), bottom:Math.max(mb.y,mb.y+mb.height-Math.min(f.y1+1+pad*RS,Math.max(f.y1+1,f.cut-RS))/RS) }; // Flipkart ki apni dashed line label mein na aaye (cut line do baar dikhti thi)
         } else if(a4){ box=pctBox(mb,crop(site)); if(!manual()) guess++; }
         else box={ left:mb.x, right:mb.x+mb.width, bottom:mb.y, top:mb.y+mb.height };
-        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length, fi:i, bare:bare });
+        L.push({ e:await out.embedPage(page,box), w:box.right-box.left, h:box.top-box.bottom, site:site, info:info, n:L.length, fi:i, bare:bare, fp:fp, th:th, sg:sg });
       }
       pj.destroy();
     }
@@ -7162,8 +7173,31 @@ var qrcode = function() {
   function br(){ B=window.aspLbl&&window.aspLbl.ready()?window.aspLbl:null; return B; }
   function en(h,e){ return window.aspLang==="en"?e:h; }
   // har order ki line: app ka product, piece, rakam, pehle se Maal becha mein hai ya nahi
-  function lines(){ if(!last||!br()) return []; var o=[], dn={}; last.L.forEach(function(x){ var ch=x.site; var pk=kOf(x); if(dn[pk]) return; dn[pk]=1; x.info.items.forEach(function(it){ var p=B.match(ch,it.sku,it.name);
-      o.push({ch:ch,order:x.info.order,awb:x.info.awb,pk:pk,sku:it.sku,name:it.name,prod:p,qty:it.qty,amt:it.amt!=null?it.amt:p?B.amt(p,it.qty):0,approx:it.amt==null}); }); }); return B.check(o); }
+  // V49: jis label par SKU ya rakam nahi mili uski line user khud bharta hai. MAN: label ki chhaap -> {prod,qty,amt,ord}
+  var MAN={};
+  function lines(){ if(!last||!br()) return []; var o=[], dn={}; last.L.forEach(function(x,i){ var ch=x.site, pk=kOf(x), d2=idOf(x.info)?"":"fp"+x.fp; if(dn[pk]||(x.fp&&d2&&dn[d2])) return; dn[pk]=1; if(d2) dn[d2]=1;
+      function row(r){ r.ch=r.mch||ch; r.awb=x.info.awb; r.pk=pk; r.fp=x.fp; r.no=i+1; r.th=x.th; r.noOrd=!x.info.order; r.order=x.info.order; o.push(r); }
+      if(!x.info.items.length){ var k=(x.fp||pk)+"|", m=MAN[k]||{}; row({man:"all",mk:k,mch:m.ch,sg:x.sg,sku:"",name:"",prod:m.prod||"",qty:m.qty!=null?m.qty:1,amt:m.amt||0}); if(!x.info.order&&m.ord){ o[o.length-1].order=m.ord; o[o.length-1].typed=true; } return; }
+      x.info.items.forEach(function(it){ var p=B.match(ch,it.sku,it.name), a=it.amt!=null?it.amt:p?B.amt(p,it.qty):0, k=(x.fp||pk)+"|"+it.sku.toLowerCase(), m=MAN[k]||{}, man=!!p&&!(a>0);
+        row({sku:it.sku,name:it.name,prod:p,qty:it.qty,amt:man?m.amt||0:a,approx:!man&&it.amt==null,man:man?"amt":"",mk:k}); }); }); return B.check(o); }
+  // Jin label ki jaankari nahi mili unka form. Sirf tab dobara banta hai jab list badle, taaki likhte waqt khana na band ho.
+  var manSig="";
+  function manBox(ls){ var w=$("lp-man"); if(!w) return; var a=ls.filter(function(l){ return l.man&&(!l.sold||l.typed); }), ps=B.prods(), sg=a.map(function(l){ return l.no+l.mk+l.man+(l.man==="amt"?l.prod:""); }).join("~")+"#"+ps.join("~");
+    if(!a.length){ w.innerHTML=""; manSig=""; w._a=a; return; }
+    if(sg!==manSig){ manSig=sg;
+      w.innerHTML='<div class="lp-mn"><b>'+en("In label ki jaankari khud bharo, phir bikri mein jod sakte ho","Fill in these labels yourself, then add them to sales")+'</b>'+a.map(function(l,i){ var m=MAN[l.mk]||{}, id="lp-m"+i;
+        return '<div class="lp-mr" data-i="'+i+'">'+(l.th?'<button type="button" class="lp-th" aria-label="'+en("Label bada karke dekho","Show label bigger")+'"><img src="'+l.th+'" alt=""></button>':'')+'<div class="lp-mf"><div class="t"><b>'+(l.sg?'Label ':NAME[l.ch]+' label ')+l.no+'</b> <small>'+(l.man==="amt"?esc(l.sku)+" · "+esc(l.prod)+" × "+l.qty:l.order&&!l.typed?"Order "+esc(l.order):"")+'</small></div>'
+          +(l.sg?'<label class="w">'+en("Kahan ka order hai","Order from")+'<select data-f="ch">'+["amazon","flipkart","meesho"].map(function(c){ return '<option value="'+c+'"'+(c===l.ch?' selected':'')+'>'+NAME[c]+'</option>'; }).join("")+'</select></label>':'')
+          +(l.man==="all"?'<label class="w">'+en("Product","Product")+'<select data-f="prod"><option value="">'+en("Product chuno","Choose product")+'</option>'+ps.map(function(p){ return '<option'+(p===m.prod?' selected':'')+'>'+esc(p)+'</option>'; }).join("")+'</select></label><label>'+en("Kitne","Qty")+'<input data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="'+(m.qty!=null?m.qty:1)+'"></label>':'')
+          +'<label>'+en("Kul rakam ₹","Total amount ₹")+'<input data-f="amt" type="number" min="0" step="any" inputmode="decimal" value="'+(m.amt||"")+'"></label>'
+          +(l.man==="all"&&l.noOrd?'<label class="w">'+en("Order no. (pata ho to)","Order no. (if known)")+'<input data-f="ord" type="text" maxlength="40" autocomplete="off" value="'+esc(m.ord||"")+'"></label>':'')
+          +'<div class="n" aria-live="polite"></div></div></div>'; }).join("")+'<button type="button" class="btn ghost sm" id="lp-same" hidden>'+en("Yahi product aur rakam baaki label mein bhi bharo","Use this product and amount for the other labels too")+'</button></div>'; }
+    w._a=a; var full=a.filter(function(l){ return l.man==="all"; })[0], fm=full&&MAN[full.mk]||{};
+    $("lp-same").hidden=!(full&&fm.prod&&fm.amt>0&&a.some(function(l){ return l.man==="all"&&!(MAN[l.mk]&&MAN[l.mk].prod); }));
+    a.forEach(function(l,i){ var r=w.querySelector('[data-i="'+i+'"] .n'), m=MAN[l.mk]||{}, t=""; if(!r) return;
+      if(l.sold) t=en("Ye order no. pehle se bikri mein hai, dobara nahi judega.","This order no. is already in sales and will not be added again.");
+      else if(m.auto&&m.amt>0) t=en("App ka daam bhara hai. Customer ne alag daam diya ho to badlo.","Filled with the app price. Change it if the customer paid a different price.");
+      r.textContent=t; }); }
   function needs(ls){ var m={}; ls.forEach(function(l){ if(!l.prod) return; var z=m[l.prod]||(m[l.prod]={prod:l.prod,need:0,left:B.left(l.prod)}); if(!l.sold&&(!l.hand||addH)) z.need+=l.qty*B.ps(l.prod); }); return m; }
   function when(iso){ var d=new Date(iso), t=new Date(); if(isNaN(d)) return ""; return (d.toDateString()===t.toDateString()?en("aaj","today"):d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}))+" "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}); }
   function warn(){ var h="", w=$("lp-warn"); if(!w) return; if(!last){ w.innerHTML=""; return; }
@@ -7177,13 +7211,14 @@ var qrcode = function() {
   function chg(z,ls){ var d={}; return ls.map(function(l){ var k=l.ch+"|"+l.sku.toLowerCase(); if(!z.sku||l.sku.toLowerCase()!==z.sku.toLowerCase()||!l.prod||d[k]) return ""; d[k]=1; return '<div class="lp-nm">App: '+esc(l.prod)+' <button type="button" class="lp-chg" data-k="'+esc(k)+'">'+en("badlo","change")+'</button></div>'; }).join(""); }
   $("lp-pkb").addEventListener("click",function(e){ var k=e.target.dataset&&e.target.dataset.k; if(!k) return; CHG[k]=1; side(); $("lp-map").scrollIntoView({block:"nearest"}); });
   function side(){ var s=$("lp-sale"), u=$("lp-map"); if(!s||!u) return; if(!last||!br()){ s.innerHTML=u.innerHTML=""; return; }
-    var ls=lines(), un={}, ps=null; ls.forEach(function(l){ if(!l.prod||CHG[l.ch+"|"+l.sku.toLowerCase()]) un[l.ch+"|"+l.sku.toLowerCase()]=l; }); var uk=Object.keys(un);
+    var ls=lines(), un={}, ps=null; ls.forEach(function(l){ if(l.sku&&(!l.prod||CHG[l.ch+"|"+l.sku.toLowerCase()])) un[l.ch+"|"+l.sku.toLowerCase()]=l; }); var uk=Object.keys(un);
     if(uk.length) ps=B.prods();
     u.innerHTML=!uk.length?"":'<div class="mr-unk"><b>'+en("Ye app ke kaunse product hain? Ek baar chuno, aage yaad rahega.","Which app products are these? Choose once; it is remembered.")+'</b>'+uk.map(function(k){ var l=un[k]; return '<div class="mr-u"><span>'+esc(l.sku)+'<small>'+NAME[l.ch]+(l.name?' · '+esc(l.name.slice(0,60)):'')+'</small></span><select data-ch="'+l.ch+'" data-sku="'+esc(l.sku)+'" aria-label="'+esc(l.sku)+'"><option value="">'+en("Product chuno","Choose product")+'</option>'+ps.map(function(p){ return '<option'+(p===l.prod?' selected':'')+'>'+esc(p)+'</option>'; }).join("")+'</select>'+(l.prod?'<button type="button" class="btn ghost sm" data-keep="'+esc(k)+'">'+en("Yahi rakho","Keep this")+'</button>':'')+'</div>'; }).join("")+'</div>';
+    manBox(ls);
     // ek order ke saare product pata hon tabhi wo order judta hai
-    var no={}; ls.forEach(function(l){ if(!l.prod||!(l.amt>0)) no[l.pk]=1; });
-    var ok=ls.filter(function(l){ return l.order&&!l.sold&&!no[l.pk]; }), hn=ok.filter(function(l){ return l.hand; }), lk=addH?[]:hn, go=ok.filter(function(l){ return addH||!l.hand; }), cnt=function(a){ var m={}; a.forEach(function(l){ m[l.pk]=1; }); return Object.keys(m).length; }, wd=function(a){ var m={}; a.forEach(function(l){ m[l.ch+l.order]=1; }); return Object.keys(m).length<cnt(a)?"packet":"order"; };
-    var nG=cnt(go), nS=cnt(ls.filter(function(l){ return l.sold; })), nH=cnt(lk), sl=ls.filter(function(l){ return l.sold; }), dk={}, rest, h=""; ok.concat(sl).forEach(function(l){ dk[l.pk]=1; }); rest=last.L.filter(function(x){ return !dk[kOf(x)]; }).length;
+    var no={}; ls.forEach(function(l){ if(!l.prod||!(l.amt>0)||!(l.qty>0)) no[l.pk]=1; });
+    var ok=ls.filter(function(l){ return (l.order||l.fp)&&!l.sold&&!no[l.pk]; }), hn=ok.filter(function(l){ return l.hand; }), lk=addH?[]:hn.filter(function(l){ return l.order; }), go=ok.filter(function(l){ return addH||!l.hand; }), cnt=function(a){ var m={}; a.forEach(function(l){ m[l.pk]=1; }); return Object.keys(m).length; }, wd=function(a){ var m={}; a.forEach(function(l){ m[l.ch+(l.order||l.pk)]=1; }); return Object.keys(m).length<cnt(a)?"packet":"order"; };
+    var nG=cnt(go), nS=cnt(ls.filter(function(l){ return l.sold; })), nH=cnt(lk), sl=ls.filter(function(l){ return l.sold; }), dk={}, rest, h=""; ok.concat(sl).forEach(function(l){ dk[l.pk]=1; }); rest=cnt(ls.filter(function(l){ return !dk[l.pk]; }));
     if(doneS) h+='<div class="formmsg ok">'+doneS+'</div>';
     if(nS&&!doneS) h+='<div class="help">✓ '+en(nS+" "+wd(sl)+" pehle se Maal becha mein hain, dobara nahi judenge.",nS+" "+wd(sl)+"(s) are already in sales and will not be added again.")+'</div>';
     if(hn.length) h+='<div class="help"><b>'+en(cnt(hn)+" order aapki haath se likhi entry se mil gaye",cnt(hn)+" order(s) match entries you typed")+'</b>: '+hn.slice(0,4).map(function(l){ return esc(l.prod)+' × '+l.qty; }).join(", ")+(hn.length>4?" …":"")+'. '+en("Dobara nahi judenge.","They will not be added again.")+'</div><label class="mr-chk"><input type="checkbox" id="lp-hand"'+(addH?" checked":"")+'> '+en("Ye alag order hain, inhe bhi jodo","These are different orders, add them too")+'</label>';
@@ -7195,7 +7230,7 @@ var qrcode = function() {
         +(ap?'<div class="help">'+en("Kuch order ki rakam bill mein nahi mili, wahan app ka daam lagaya hai.","Some amounts were not on the bill; the app price is used there.")+'</div>':'')
         +(hd?'<div class="help neg">'+en("Dhyan do: aaj ki "+hd+" haath se likhi bikri in label se nahi mili. Wahi order hon to mat jodo, warna do baar chadhegi.","Note: "+hd+" sale(s) you typed today did not match these labels. If they are these orders, do not add them again.")+'</div>':'')
         +'<div class="btnrow"><button type="button" class="btn" id="lp-yes"'+(busyS?" disabled":"")+'>'+en("Haan, jodo","Yes, add")+'</button><button type="button" class="btn ghost" id="lp-no"'+(busyS?" disabled":"")+'>'+en("Rehne do","Cancel")+'</button></div><div class="formmsg" id="lp-smsg"></div></div>'; }
-    if(rest>0) h+='<div class="help">'+en(rest+" label abhi nahi jud sakte: upar product chuno. Product chuna hua hai to label se SKU ya rakam nahi mili.",rest+" label(s) cannot be added yet: choose the product above. If it is chosen, the SKU or amount was not found on the label.")+'</div>';
+    if(rest>0) h+='<div class="help">'+en(rest+" label ka product ya rakam bharna baki hai. Upar bharte hi jodne ka button aa jayega.",rest+" label(s) still need a product or amount. Fill it in above and the add button appears.")+(last.L.some(function(x){ return x.site==="amazon"&&x.bare; })?" "+en("Amazon ki PDF mein label ke saath bill wala page bhi ho to SKU aur rakam apne aap aa jati hai.","If the Amazon PDF also has the bill page, the SKU and amount are read automatically."):"")+'</div>';
     s.innerHTML=h; s._go=go; s._lk=lk; s._ls=ls; }
   function refresh(){ if(last) showPack(last.pk,last.L,last.cod,last.pre); warn(); }
   var upW=false; function picking(){ var a=document.activeElement; return !!(a&&a.tagName==="SELECT"&&a.closest("#lp-map")); }
@@ -7208,7 +7243,15 @@ var qrcode = function() {
   $("lp-sale").addEventListener("click",function(e){ var id=e.target.id;
     if(id==="lp-add"){ ask=true; doneS=""; side(); } else if(id==="lp-no"){ ask=false; side(); }
     else if(id==="lp-yes"&&!busyS&&br()){ busyS=true; $("lp-yes").disabled=$("lp-no").disabled=true; $("lp-smsg").textContent=en("Backup ban raha hai, phir entry judegi...","Making a backup, then adding...");
-      B.add(this._go,this._lk,this._ls).then(function(r){ busyS=false; ask=false; doneS="✓ "+(!r.n?en(r.link+" order ka no. haath wali entry par likh diya. Stock nahi badla.","Order no. saved on "+r.link+" typed entries. Stock unchanged."):en(r.n+" "+r.w+" Maal becha mein jud gaye, stock "+r.pcs+" piece ghat gaya.",r.n+" "+r.w+"(s) added to sales, stock down by "+r.pcs+".")); refresh(); },function(){ busyS=false; side(); var m=$("lp-smsg"); if(m){ m.className="formmsg err"; m.textContent=en("Entry nahi judi. Internet check karke dobara try karo.","Could not add. Check internet and try again."); } }); } });
+      B.add(this._go,this._lk,this._ls).then(function(r){ busyS=false; ask=false; MAN={}; manSig=""; doneS="✓ "+(!r.n?en(r.link+" order ka no. haath wali entry par likh diya. Stock nahi badla.","Order no. saved on "+r.link+" typed entries. Stock unchanged."):en(r.n+" "+r.w+" Maal becha mein jud gaye, stock "+r.pcs+" piece ghat gaya.",r.n+" "+r.w+"(s) added to sales, stock down by "+r.pcs+".")); refresh(); },function(){ busyS=false; side(); var m=$("lp-smsg"); if(m){ m.className="formmsg err"; m.textContent=en("Entry nahi judi. Internet check karke dobara try karo.","Could not add. Check internet and try again."); } }); } });
+  var manT=0;
+  function manIn(e){ var t=e.target, f=t.dataset&&t.dataset.f, r=f&&t.closest("[data-i]"), w=$("lp-man"), l=r&&w._a&&w._a[+r.dataset.i]; if(!l||!br()) return; var m=MAN[l.mk]||(MAN[l.mk]={qty:l.qty});
+    if(f==="prod") m.prod=t.value; else if(f==="ch") m.ch=t.value; else if(f==="ord") m.ord=t.value.trim(); else if(f==="qty") m.qty=Math.max(0,Math.floor(num(t.value)||0)); else { m.amt=Math.max(0,num(t.value)||0); m.auto=false; }
+    if((f==="prod"||f==="qty")&&m.prod&&(!(m.amt>0)||m.auto)){ m.amt=B.amt(m.prod,m.qty); m.auto=m.amt>0; r.querySelector('[data-f="amt"]').value=m.amt||""; }
+    doneS=""; clearTimeout(manT); manT=setTimeout(function(){ if(!busyS) refresh(); },200); }
+  $("lp-man").addEventListener("input",manIn);
+  $("lp-man").addEventListener("click",function(e){ var b=e.target.closest(".lp-th"); if(b){ b.parentNode.classList.toggle("big"); return; }
+    if(e.target.id==="lp-same"){ var a=this._a.filter(function(l){ return l.man==="all"; }), m=MAN[a[0].mk]; a.forEach(function(l){ var z=MAN[l.mk]||(MAN[l.mk]={}); if(!z.prod){ z.prod=m.prod; z.qty=m.qty; z.amt=m.amt; z.auto=m.auto; } }); manSig=""; refresh(); } });
   function markP(){ if(last&&br()) B.mark(last.L.filter(function(x){ return idOf(x.info); }).map(kOf)); }
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
