@@ -6987,7 +6987,7 @@ var qrcode = function() {
     renderFin();
   }
   if(window.aspTest) window.aspTest.v34={fin:function(R){ return finCalc(R||["","9999"]); },bal:balNow,cash:function(){ return cashRows(["","9999"]); },html:finHtml};
-  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 49 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
+  function diag(){ var k=dead?"connection toota, page reload karo":(!db?"jud raha hai":(Object.keys(got).length<COLS.length?"load ho raha hai":"online ✓")); $("k-diag").textContent="Version 50 · Khata: "+k+" · Download: "+(dl?"chalu ✓":"is jagah band (copy se milega)")+(window.__aspErr?" · Error: "+window.__aspErr:""); }
   buildForm(); renderAll(); diag();
   var use=window.claude&&window.claude.use;
   if(!use){ status("Online khata yahan nahi chal raha. Is page ko Claude mein sign in karke kholo."); return; }
@@ -7455,8 +7455,10 @@ var qrcode = function() {
   }
   $("lp-go").onclick=run;
   function dlf(u,n){ var a=document.createElement("a"); a.href=u; a.download=n+"-"+new Date().toISOString().slice(0,10)+".pdf"; document.body.appendChild(a); a.click(); a.remove(); }
-  $("lp-dl").onclick=function(){ if(url){ dlf(url,O.per===46?"Labels-4x6":"Labels"); markP(); } };
-  $("lp-ls").onclick=function(){ if(lurl) dlf(lurl,"Packing-Courier-List"); };
+  // file ke naam mein marketplace: "Meesho-Labels-4x6-...", ek PDF mein kai hon to sabke naam
+  function coName(){ var a=[]; if(last) last.L.forEach(function(x){ var m=NAME[(MAN[(x.fp||kOf(x))+"|"]||{}).ch||x.site]; if(m&&a.indexOf(m)<0) a.push(m); }); return a.length?a.join("-")+"-":""; }
+  $("lp-dl").onclick=function(){ if(url){ dlf(url,coName()+(O.per===46?"Labels-4x6":"Labels")); markP(); } };
+  $("lp-ls").onclick=function(){ if(lurl) dlf(lurl,coName()+"Packing-Courier-List"); };
   $("lp-pr").onclick=function(){
     if(!url) return; markP();
     if(/Android|iPhone|iPad/i.test(navigator.userAgent)){ window.open(url,"_blank"); return; }
